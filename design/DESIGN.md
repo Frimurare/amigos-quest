@@ -152,3 +152,4 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - Ulf makes a picture: Amigo asleep in front of the stove. Shown when the last level is done, with its own tune.
 - Shows the points. A high score: write your name, the letters glitter.
 - Discreetly at the bottom: PRESS FIRE TO START AGAIN.
+- Picture: ref/ending.png (from Ulf) -> tools/ending.py, 40 x 22 cells, own palette for every part of the room, bricks and Amigo's face by hand; three text rows below. Not in the game yet. Ulf makes the tune. Wanted: fire that flickers.
