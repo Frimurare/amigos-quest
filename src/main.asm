@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 5
+NLEVELS = 9
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -24,8 +24,13 @@ i_wall  = LV+54                 ; three chars and three colours of wall behind e
 i_wcol  = LV+72
 lv_split = LV+90                ; raster line where the second set of colours starts
 lv_water = LV+91                ; Amigo swims from this height and down, 0 = no water
-lv_foe  = LV+93                 ; first sprite frame of the enemies, and their colour
-lv_foec = LV+94
+lv_foe  = LV+93                 ; per enemy: first sprite frame, colour, hits it takes, speed, 15 = bobs
+lv_foec = LV+95
+lv_hp   = LV+97
+lv_spd  = LV+99
+lv_bob  = LV+101
+lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
+lv_ey   = LV+104
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
 COLSRC  = $3800
 ATTR    = $3c00
@@ -137,7 +142,11 @@ main    lda tick
         jsr amigo
         jsr mice
         jsr items
-        jsr draw
+        jsr exit
+        bcc +
+        jsr nextlevel
+        jmp main
++       jsr draw
         jmp main
 
 ; the chars that move: two rings of 16 bytes roll up, the surface rolls sideways
@@ -326,7 +335,10 @@ startlevel
         sta $db00,x
         inx
         bne -
-        jsr restore             ; put things back after a lost game
+        lda open                ; shut the way out again
+        beq +
+        jsr swapexit
++       jsr restore             ; put things back after a lost game
         lda nitems
         clc
         adc #MICE
@@ -338,7 +350,12 @@ startlevel
         sta mxh,x
         lda m_y,x
         sta my,x
+        lda lv_hp,x
+        sta hp,x
+        lda lv_spd,x
+        sta mspd,x
         lda #0
+        sta mhurt,x
         sta mdir,x
         sta mstate,x
         sta mgone,x
@@ -357,6 +374,7 @@ startlevel
         sta spin
         lda lv_foec
         sta $d02a
+        lda lv_foec+1
         sta $d02c
         lda #0
         sta xh
@@ -468,6 +486,11 @@ amigo   ldx #<SPEED
         lda #1
         jsr startsfx
 .nobark ; left and right
+        ldx #2
+-       lda xf,x
+        sta oldx,x
+        dex
+        bpl -
         lda joy
         and #8
         beq .noright
@@ -515,7 +538,16 @@ amigo   ldx #<SPEED
 .nowalk lda #0
         sta anim
 
-.jump   lda lv_water
+.jump   lda swim
+        beq +
+        jsr solid
+        bcc +
+        ldx #2
+-       lda oldx,x
+        sta xf,x
+        dex
+        bpl -
++       lda lv_water
         beq .todry
         lda yl
         cmp lv_water
@@ -560,13 +592,24 @@ amigo   ldx #<SPEED
         sta vyl
         lda #0
         sta vyf
-+       clc
++       lda yl
+        sta oldfeet
+        clc
         lda yf
         adc vyf
         sta yf
         lda yl
         adc vyl
         sta yl
+        jsr solid
+        bcc +
+        lda oldfeet
+        sta yl
+        lda #0
+        sta yf
+        sta vyf
+        sta vyl
++       lda yl
         cmp #163                ; the bottom
         bcc +
         lda #163
@@ -596,6 +639,7 @@ stroke  lda #22                 ; the legs spin like a propeller, every push lif
         jmp startsfx
 spin    !byte 0
 speed   !word 0
+oldx    !fill 3,0
 swim    !byte 0
 
 .dry    lda ground
@@ -799,15 +843,17 @@ mice    ldx #MICE-1
         lsr
         lsr
         lsr
-        and #15
+        and lv_bob,x
         tay
         lda m_y,x
         clc
         adc bob,y
         sta my,x
-+       lda clock
-        and #1
-        beq .touch
++       lda macc,x
+        clc
+        adc mspd,x
+        sta macc,x
+        bcc .touch
         lda mdir,x
         bne .mleft
         inc mx,x
@@ -858,7 +904,28 @@ mice    ldx #MICE-1
         adc #15
         cmp #31
         bcs .fresh
-        lda #45                 ; knocked out, 300 points
+        lda mhurt,x
+        bne .fresh
+        dec hp,x
+        beq .out
+        lda #60                 ; a tough one: angry, faster, turns around
+        sta mhurt,x
+        lda mspd,x
+        clc
+        adc #42
+        bcc +
+        lda #255
++       sta mspd,x
+        lda mdir,x
+        eor #2
+        sta mdir,x
+        lda #4
+        jsr startsfx
+        ldy #3
+        lda #1
+        jsr score
+        jmp .next
+.out    lda #45                 ; knocked out, 300 points
         sta mgone,x
         lda #3
         ldy #3
@@ -977,7 +1044,14 @@ items   ldx nitems
         lda #2
         jsr score
         jmp .snd
-.bone   inc SCREEN+27
+.bone   inc SCREEN+27           ; two digits
+        lda SCREEN+27
+        cmp #DIGIT0+10
+        bcc +
+        lda #DIGIT0
+        sta SCREEN+27
+        inc SCREEN+26
++
         ldy #3
         lda #1
         jsr score
@@ -1052,8 +1126,130 @@ score   clc
 +       sta SCREEN+14,y
         rts
 
+exit    lda open                ; swims into the open pipe? -> carry set
+        beq .noex
+        lda xh
+        lsr
+        lda xl
+        ror
+        clc
+        adc #6
+        sec
+        sbc lv_ex
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #11
+        bcs .noex
+        lda yl
+        clc
+        adc #10
+        sec
+        sbc lv_ey
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #20
+        bcs .noex
+        dec open
+        sec
+        rts
+.noex   clc
+        rts
+swapexit                        ; the four chars of the grating and of the open pipe change places
+        txa                     ; keeps x
+        pha
+        lda open
+        eor #1
+        sta open
+        lda lv_ring
+        clc
+        adc #5
+        sta ptr
+        lda #0
+        ldx #3
+-       asl ptr
+        rol
+        dex
+        bne -
+        adc #>CHARS
+        sta ptr+1
+        ldy #31
+-       lda (ptr),y
+        pha
+        tya
+        ora #32
+        tay
+        lda (ptr),y
+        sta tmp
+        pla
+        sta (ptr),y
+        tya
+        and #31
+        tay
+        lda tmp
+        sta (ptr),y
+        dey
+        bpl -
+        pla
+        tax
+        rts
+open    !byte 0
+hp      !fill MICE,0
+mspd    !fill MICE,0
+macc    !fill MICE,0
+mhurt   !fill MICE,0
+
+; is Amigo's body in a wall (attribute 3)? -> carry set
+solid   ldx #2
+.sy     lda yl
+        clc
+        adc s_dy,x
+        lsr
+        lsr
+        lsr
+        tay
+        lda rowlo,y
+        sta ptr
+        lda rowhi,y
+        sta ptr+1
+        ldy #2
+.sx     sty tmp2
+        lda xl
+        clc
+        adc s_dx,y
+        sta frame
+        lda xh
+        adc #0
+        lsr
+        lda frame
+        ror
+        lsr
+        lsr
+        tay
+        lda (ptr),y
+        cmp #3
+        beq .hit
+        ldy tmp2
+        dey
+        bpl .sx
+        dex
+        bpl .sy
+        clc
+        rts
+.hit    sec
+        rts
+s_dx    !byte 4,12,19
+s_dy    !byte 4,11,19
+
 found   dec left
         bne +
+        lda lv_ex
+        beq .allof
+        jsr swapexit
+        lda #3
+        jmp startsfx
+.allof
         lda #0
         sta safe
         lda #1
@@ -1186,7 +1382,12 @@ draw    lda pose
         lda lv_water            ; a dead fish floats up
         beq .dhere
         dec my,x
-.dhere  lda tmp
+.dhere  lda mhurt,x             ; blinks when hit
+        beq +
+        dec mhurt,x
+        and #4
+        bne .dn2
++       lda tmp
         ora m_bit,x
         sta tmp
         lda clock
@@ -1199,10 +1400,10 @@ draw    lda pose
 +       and #1
         asl
         asl
-        adc lv_foe
+        adc lv_foe,x
         ldy mgone,x
         beq +
-        lda lv_foe              ; third frame = knocked out
+        lda lv_foe,x            ; third frame = knocked out
         clc
         adc #8
 +       clc

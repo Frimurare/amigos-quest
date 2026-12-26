@@ -5,7 +5,7 @@ BONE=[".KKK....KKK.","KYYYK..KYYYK","KYYYYKKYYYYK",".KYYYYYYYYK.",".KYYYYYYYYK."
 BALL=["..KKKK..",".KOOOOK.","KOYOOOOK","KOOOOOOK","KOOOOOOK","KOOOOOOK",".KOOOOK.","..KKKK.."]
 class Level:
     def __init__(s,p,number,name):
-        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foe=('MOUSE1',12)
+        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0)
         p.rect(0,15,320,1,Y)
         for c,t,k in((1,'AMIGO',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
@@ -19,8 +19,9 @@ class Level:
     def keep(s,col,row): s.wall.append([[s.p.p[row*8+y][x] for x in range(c*8,c*8+8)] for c in range(col,col+3) for y in range(8)])
     def bone(s,col,row,line=K): s.keep(col,row); s.p.art(col*8,row*8,BONE,{'K':line,'Y':Y}); s.items.append((col,row,0,12))
     def ball(s,col,row,line=K): s.keep(col,row); s.p.art(col*8,row*8,BALL,{'K':line,'O':O,'Y':Y}); s.items.append((col,row,1,8))
-    def mouse(s,x,row,lo,hi): s.mice.append((x,row*8-21,lo,hi))
-    def fish(s,x,y,lo,hi): s.mice.append((x,y,lo,hi)); s.foe=('FISH1',14)
+    def mouse(s,x,row,lo,hi): s.mice.append((x,row*8-21,lo,hi)); s.foes.append(('MOUSE1',12,1,128,0))
+    def fish(s,x,y,lo,hi,colour=14,speed=128,bob=15): s.mice.append((x,y,lo,hi)); s.foes.append(('FISH1',colour,1,speed,bob))
+    def crab(s,x,y,lo,hi): s.mice.append((x,y,lo,hi)); s.foes.append(('CRAB1',R,4,128,0))
     def write(s,room,floor,start):       # room, floor = d021,d022,d023; start = x, row
         chars,scr,col,bad=s.p.convert(list(font.CHARS)+s.ring)
         s.p.image().resize((960,600),0).save(f'../build/{s.name}.png')
@@ -41,6 +42,10 @@ class Level:
             P+=([f(i) for i in s.items]+[0]*6)[:6]
         P+=(wc+[0]*18)[:18]+(wk+[0]*18)[:18]
         P+=[s.split,s.water,len(font.CHARS) if s.ring else 0]
-        P+=[int(re.search(r'F_%s = (\d+)'%s.foe[0],open('../build/frames.inc').read())[1]),s.foe[1]]
+        fr=open('../build/frames.inc').read(); e=s.foes or [('MOUSE1',12,1,128,0)]*2
+        P+=[int(re.search(r'F_%s = (\d+)'%z[0],fr)[1]) for z in e]
+        for i in(1,2,3,4): P+=[z[i] for z in e]
+        P+=list(s.exit)
+        assert len(P)==105
         pad=lambda b,n: bytes(b).ljust(n,b'\0')
         open(f'../build/l{s.n}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))

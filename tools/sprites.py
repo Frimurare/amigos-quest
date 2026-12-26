@@ -80,6 +80,11 @@ SHEET.append(('mousedead',dead,12))
 FISH=["..............gg........","..........gggggggg......","gg....gggggggggggggg....","gggg..ggggggggggggggg...","..ggggggggggggggg##ggg..","..ggggwwggwwggwwggggggg.","..ggggwwwwwwwwwwwwwwgg..","gggg..wwwwwwwwwwwwww....","gg......wwwwwwwwww......","..........gg............"]
 FISH2=["..............gg........","..........gggggggg......","......gggggggggggggg....","..gg..ggggggggggggggg...","..ggggggggggggggg##ggg..","..ggggwwggwwggwwggggggg.","..ggggwwwwwwwwwwwwwwgg..","..gg..wwwwwwwwwwwwww....","........wwwwwwwwww......","..........gg............"]
 for k,v in (('fish1',FISH),('fish2',FISH2),('fishdead',FISH[::-1])): SHEET.append((k,edge(norm(["."*24]*6+v+["."*24]*5)),14))
+CRAB=["..ww................ww..".replace('w','g'),".gggg..............gggg.","gg..gg............gg..gg","gg..gg...##..##...gg..gg","gggggg..wwww..wwww..gggggg"[:24],".gggg...w##w..w##w..gggg"[:24],"..gg....wwww..wwww..gg..","..gggg...##....##.gggg..","....gg.gggggggggg.gg....","....gggggggggggggggg....","...gggggggggggggggggg...",
+ "..gggggggggggggggggggg..","..ggggpp##pppp##ppgggg..","..gggggg########gggggg..","...gggggggggggggggggg...","....gggggggggggggggg...."]
+LEG1=[".gg.gg..gggggggg..gg.gg.","gg..gg............gg..gg","gg...gg..........gg...gg"]
+LEG2=["..gg.gg.gggggggg.gg.gg..",".gg..gg..........gg..gg.",".gg.gg............gg.gg."]
+SHEET.append(('crab1',norm(["."*24]*2+CRAB+LEG1),2)); SHEET.append(('crab2',norm(["."*24]*2+CRAB+LEG2),2)); SHEET.append(('crabdead',norm(["."*24]*2+(CRAB+LEG1)[::-1]),2))
 for k,v in (('cloud',CLOUD),('puff',PUFF)): SHEET.append((k,norm(v),13))
 def preview(path,bg=4,z=8):
     n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])

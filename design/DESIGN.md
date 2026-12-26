@@ -93,3 +93,9 @@ THE SPA WORLD, ULF'S WISHES (TG 20573, 20575, 20576), NOT BUILT:
 - The whole game should take 10-15 minutes for a fairly good player.
 PLAN: hot tub -> below the bubbles (way out = a jet) -> pipes 1 -> pipes 2 -> the crab at the last jet -> out of the tub.
 Needs: an exit that opens when everything is found, walls that stop Amigo when he swims (attribute 3), an enemy with 4 lives.
+
+NAME (Ulf TG 20585): AMIGO'S QUEST.
+v0.8 (2026-12-26): levels 6-9 (tools/pipes.py): below the bubbles, two levels of pipes, the crab (4 farts, faster after every hit). Gratings open when everything is found.
+Walls = attribute 3 (only checked while swimming). Enemies have own frame, colour, hits, speed, bob. Bone counter has two digits. Test: tools/play6.py.
+WANTED: splash screen after ref/splash.jpg with Amigo MUCH bigger (TG 20586, 20589), "PRESS FIRE ON JOYSTICK TO START", "CREATED BY MANVARG", own tune = Bark Bit Blues (TG 20588).
+Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; pack the levels and load a whole world at once (TG 20581).
