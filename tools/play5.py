@@ -55,7 +55,7 @@ def hunt(n,climb):
 
 def pic(n): v.poke(0x16,[0]); time.sleep(.1); shot(n)
 SP=L['spin']; SW=L['swim']
-v.poke(0x4d,[5]); nextlev(6,14,7); shot('h0')
+v.poke(0x4d,[5]); nextlev(6,14,7); v.poke(L['gon'],[0,0]); shot('h0')     # the red fish have their own tests (21, 22)
 v.joy(16); time.sleep(.1); v.joy(0); time.sleep(.1); print('bark on the rim (want 0):',z(0x13),z(0x4b))
 v.joy(8); wait(lambda s:v.peek(SW)[0]==1,5); v.joy(0); print('in the water',st())
 y0=st()['y']; time.sleep(1.5); print('sinks',y0,'->',st()['y'])

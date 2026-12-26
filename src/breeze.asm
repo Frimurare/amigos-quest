@@ -1,5 +1,5 @@
 ; ---------------------------------------------------------------- Pixel Breeze, the ending. breeze_init, then breeze once a frame.
-; voice 3 plays what else is struck in the recording.
+; voice 3 plays snare and hat, and what else is struck in the recording.
 ; a waltz: the length of every half pulse is in p_dur (it swings, and slows down at the end). Voice 1 the melody, 2 the bass, 3 a musical box that breaks the chords
 pz_p    = $50                   ; position in the tables, 2
 pz_t    = $52                   ; frames left of the half pulse
@@ -9,6 +9,10 @@ pz_note = $56
 pz_bar  = $57
 pz_pw   = $58
 pz_ptr  = $5a                   ; 2
+pz_dr   = $5c                   ; drum 1-3, 0 none
+pz_dage = $5d                   ; frames since it began
+pz_box  = $5e                   ; note of voice 3
+pz_bn   = $5f                   ; note of the bass
 
 breeze_init
         ldx #$18
@@ -16,7 +20,7 @@ breeze_init
 -       sta $d400,x
         dex
         bpl -
-        ldx #$0b
+        ldx #$0f
 -       sta pz_p,x
         dex
         bpl -
@@ -74,6 +78,12 @@ breeze  inc pz_age
         jsr pz_get
         sta pz_t
         ldy #0
+        sty pz_dage
+        lda #<p_drum
+        ldx #>p_drum
+        jsr pz_get
+        sta pz_dr
+        ldy #0
         lda #<p_lead
         ldx #>p_lead
         jsr pz_get
@@ -104,19 +114,22 @@ breeze  inc pz_age
         beq .box
         cmp #255
         bne +
-        lda #$10
+        lda #$40
         sta $d40b
         bne .box
 +       tax
+        stx pz_bn
         lda p_lo,x
         sta $d407
         lda p_hi,x
         sta $d408
-        lda #$11
+        lda #$08
+        sta $d40a
+        lda #$41
         sta $d40b
-        lda #$0a
+        lda #$09
         sta $d40c
-        lda #$a8
+        lda #$98
         sta $d40d
 .box    ldy #0                  ; the second voice of the recording, else a note of the chord
         lda #<p_box
@@ -136,18 +149,7 @@ breeze  inc pz_age
 .n1     ldx p_n1,y
         bne .play
 .n0     ldx p_n0,y
-.play   lda p_lo,x
-        sta $d40e
-        lda p_hi,x
-        sta $d40f
-        lda #$06
-        sta $d411
-        lda #$41
-        sta $d412
-        lda #$08
-        sta $d413
-        lda #$00
-        sta $d414
+.play   stx pz_box
 
 .run    inc pz_pw               ; the melody breathes: slow pulse width, late vibrato
         lda pz_pw
@@ -186,10 +188,61 @@ breeze  inc pz_age
         lda #0
         sta $d40c
         sta $d40d
-        lda #$10
+        lda #$40
         sta $d40b
 +       rts
-.vib    lda pz_age
+.vib    ldx pz_dage             ; the kick is the first two frames of the bass note, so nothing comes late
+        inc pz_dage
+        lda pz_dr
+        cmp #1
+        bne .dr3
+        cpx #2
+        bcc .kick
+        bne .dr3
+        ldy pz_bn
+        lda p_lo,y
+        sta $d407
+        lda p_hi,y
+        sta $d408
+        lda #$41
+        sta $d40b
+        bne .dr3
+.kick   lda k_wave,x
+        sta $d40b
+        lda k_freq,x
+        sta $d408
+.dr3    txa                     ; voice 3: a hat is one frame before the note, a snare takes the whole half pulse
+        ldx pz_dr
+        cmp d_len,x
+        beq .tone
+        bcs .lead
+        adc d_ofs,x
+        tay
+        lda d_wave,y
+        sta $d412
+        lda d_freq,y
+        sta $d40f
+        lda #0
+        sta $d413
+        lda d_sr,x
+        sta $d414
+        bne .lead
+.tone   cpx #2
+        beq .lead
+        ldx pz_box
+        lda p_lo,x
+        sta $d40e
+        lda p_hi,x
+        sta $d40f
+        lda #$06
+        sta $d411
+        lda #$09
+        sta $d413
+        lda #$20
+        sta $d414
+        lda #$41
+        sta $d412
+.lead   lda pz_age
         cmp #14
         bcc .r
         and #7
@@ -205,6 +258,14 @@ breeze  inc pz_age
         adc #0
         sta $d401
 .r      rts
+;             -  kick snare hat
+d_len   !byte 0, 0, 5, 1
+d_ofs   !byte 0, 0, 0, 5
+d_sr    !byte 0, 0,$70,$40
+d_wave  !byte $41,$81,$81,$81,$80, $81
+d_freq  !byte $1a,$30,$48,$38,$30, $f0
+k_wave  !byte $81,$41
+k_freq  !byte $30,$0c
 .which  !byte 0,2,1,2,1,2
 .wave   !byte 0,14,26,30,26,14,4,0
         !source "src/breeze.inc"
