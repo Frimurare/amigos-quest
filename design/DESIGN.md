@@ -117,3 +117,14 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - Two mice come out when the tunnel is open. The cellar door in the shed opens when everything is found; it will lead to the server corner in the basement.
 - The title tune is now an overlay in `ti` ($9400), so the program ends at $2d4e. Sprites end at $7100, packed levels load at $7200.
 - Tests: `tools/vice.sh tools/play8.py build/t8` (the level), `play9.py` (the snow is back after game over). Next: the server corner.
+
+## v0.12 (2026-12-26): the uninvited (Ulf: a little too easy)
+- `src/guests.asm`: guests cannot be killed, only stunned by a fart; stars circle the head (sprite 7), 50 points the first three times. Mice that have been barked at see stars too.
+- Kitchen: a wasp comes in through the window after a while, drifts to the height where Amigo is, never down to the floor. Level 5: a lever on the wall opens the garage door; a fox runs in, but there is also a meatball in the snow (1000 points and a heart). No lever, no fox. Pipes: two bacteria in each level.
+- The fox carries a diamond (sprite 7). The first fart makes it drop and bounce away; 5000 points for the one who takes it. More gems in the levels to come (Ulf).
+- The crab takes 8 farts. After four it is angry, orange with sparks (sprite 7, double size), and swims after Amigo, round the rocks, a little faster for every hit.
+- More animals than sprites: `lv_mux` is a raster line where sprites 2-5 become two other animals; `lv_slot` says who is above and who is below. A guest and an animal that share sprites must stay in their own half.
+- The door: attribute bit 7 = cell that shows only door, `opens` in tools/garage.py makes what is outside. A new game unpacks the room again.
+- Sprites end at $79ff, packed levels load at $7a00. Program ends at $3593 (limit $3700).
+- Tests: play10 wasp, play11 fox, play12 bacteria, play13 crab; `tools/all.sh` runs everything, two at a time.
+- WANTED (Ulf): an ending when all 30 levels are done; 3 lives with 3 hearts each, 5 lives if there are more levels.

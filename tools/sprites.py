@@ -1,6 +1,7 @@
 """Two-layer sprites: a hires black sprite on top of a multicolor sprite (white, pink, own colour).
 One letter = one hires pixel: # black, w white, p pink, g own colour, o outline (dark levels only), . transparent.
 In the multicolor layer pixels go in pairs (even+odd column); black covers, so only other colours must agree."""
+import math
 from PIL import Image
 from c64pic import PAL
 def norm(rows):
@@ -115,6 +116,35 @@ def turn(rows):
 B1,B2=(edge48(wide(z)) for z in (BLOW,turn(BLOW)))
 for n,a,b in (('blowa',0,24),('blowb',24,48)): SHEET.append((n,[z[a:b] for z in B1],8)); LEFT[n]=[z[a:b] for z in B2]
 for k,v in (('cloud',CLOUD),('puff',PUFF)): SHEET.append((k,norm(v),13))
+# the uninvited: a wasp in the kitchen, a fox in the garage, bacteria in the pipes. They cannot be killed, only stunned
+WASP=[".wwww..www..","..wwwwwww...","...wwwww.gg.","..gKgKgKgggg",".ggKgKgKggKK","KggKgKgKggKK","..gKgKgKgggg","...gKgKg.gg.","....K.K..K.."]
+WASP2=["............","wwwwwwwww...",".wwwwwww.gg."]+WASP[3:8]+["...K.K..K..."]
+FOX=["........g..g","........gg.g","ww......gggg","wwg....ggKgK",".ggg...ggggg",".ggg..ggwwwK","..gggggggww.","..gggggggg..","...gggggww.."]
+FL1=["..gggggggg..",".ggg....ggg.","KKg......gKK"]
+FL2=["...gggggg...","....gg.gg...","....KK.KK..."]
+BACT=["..g..gg...g.","...gggggg.g.","g.gggggggg..",".ggwwggwwgg.",".ggwKggwKggg","gggggggggg..",".gggKKKKggg.",".ggppggggg..","..ggppggg.g.",".g.gggggg...","....g..g...."]
+BACT2=[".g...gg..g..",".g.gggggg...","..gggggggg.g",".ggwwggwwgg.","gggwKggwKgg.",".gggggggggg.","ggggKKKKggg.",".gggggppgg.g","..gggppgg...","...gggggg.g.","..g..g......"]
+def put(rows,top): return edge(norm(["."*24]*top+wide(rows)+["."*24]*(21-top-len(rows))))
+for k,v,top,c in (('wasp1',WASP,6,7),('wasp2',WASP2,6,7),('fox1',FOX+FL1,9,8),('fox2',FOX+FL2,9,8),('bact1',BACT,5,5),('bact2',BACT2,5,5)): SHEET.append((k,put(v,top),c))
+STAR=["..#..","..#..","#####",".###.",".#.#."]
+def stars(f):                                   # three stars that go round a dizzy head, one hires sprite
+    g=[[0]*24 for _ in range(21)]
+    for i in range(3):
+        t=math.radians(120*i+30*f); X=round(9.5+9.5*math.cos(t)); Y=round(4+4*math.sin(t))
+        for y,z in enumerate(STAR):
+            for x,ch in enumerate(z):
+                if ch=='#': g[Y+y][X+x]=1
+    return [sum(z[B*8+b]<<(7-b) for b in range(8)) for z in g for B in range(3)]
+def sparks(f):                                  # round an angry crab: rays that jump about, hires, shown at double size
+    g=[[0]*24 for _ in range(21)]
+    for i in range(9):
+        t=math.radians(40*i+17*f+(i*7+f*5)%4*6); a=.70+.10*((i+f)%3); 
+        for k in range(3+(i+f)%2):
+            q=a+k*.09; X=round(11.5+11.5*min(q,1)*math.cos(t+(k%2)*.16)); Y=round(10+10*min(q,1)*math.sin(t+(k%2)*.16)); g[Y][X]=1
+    return [sum(z[B*8+b]<<(7-b) for b in range(8)) for z in g for B in range(3)]
+GEM=["..gggggg....",".gwwgwgpg...","gwwgwwgppg..","gggggggggg..",".gwwgwgpg...","..gwgwgg....","...gwgg.....","....gg......"]
+GEM2=["..gggggg....",".gwwwwgpg...","gwwwwgwwpg..","gggggggggg..",".gpwwgwwg...","..gpgwwg....","...gpwg.....","....gg......"]
+def gem(rows): return multi([z.ljust(24,'.') for z in (''.join(c*2 for c in r) for r in rows)]+["."*24]*(21-len(rows)),'gem')
 def preview(path,bg=4,z=8):
     n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])
     for i,(k,r,own) in enumerate(SHEET):
@@ -132,5 +162,8 @@ if __name__=='__main__':
     b=b''
     for k,r,_ in SHEET:
         for q in (r,LEFT.get(k) or flip(r)): b+=bytes(black(q)+[0])+bytes(multi(q,k)+[0])
+    for f in range(4): b+=bytes(stars(f)+[0])
+    for f in range(4): b+=bytes(sparks(f)+[0])
+    for f in (GEM,GEM2,GEM,GEM2): b+=bytes(gem(f)+[0])
     open('../build/sprites.bin','wb').write(b)
-    open('../build/frames.inc','w').write(''.join(f'F_{k.upper()} = {i*4+64}\n' for i,(k,_,_) in enumerate(SHEET)))
+    open('../build/frames.inc','w').write(''.join(f'F_{k.upper()} = {i*4+64}\n' for i,(k,_,_) in enumerate(SHEET))+f'F_STARS = {len(SHEET)*4+64}\nF_SPARKS = {len(SHEET)*4+68}\nF_GEM = {len(SHEET)*4+72}\n')

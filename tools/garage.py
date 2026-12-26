@@ -19,7 +19,7 @@ class Garage:
         r(0,184,320,1,DG)
         s.tile([(c,row) for c in range(40) for row in(23,24)],lambda:[(q.randrange(4)*2,q.randrange(1,8),2,q.choice((DG,LG,LG))) for _ in range(q.choice((1,2,3,4)))],9)
     def door(s,c0,c1,whiteto=999):                    # roller door with white edges on the panels, not behind a black car
-        x,w=c0*8,(c1-c0)*8
+        s.d=(c0,c1,whiteto); x,w=c0*8,(c1-c0)*8
         for y in range(56,184,24): s.r(x,y,w,1,DG); s.r(x,y+1,w if y<120 else min(w,whiteto-x),2,W)
         for a in (x,x+w-8):
             s.r(a,40,2,144,DG); s.r(a+6,40,2,144,DG)
@@ -59,6 +59,34 @@ class Garage:
         for a,w in pillars: s.r(min(X(a),X(a+w-2)),126,w,20,body) if False else [s.r(X(a+i),round(at(glass,a+i)),2,146-round(at(glass,a+i)),body) for i in range(0,w,2)]
         for kind,x,y,w,h,c in extras: s.r(min(X(x),X(x+w-2)),y,w,h,c)
         for cx,R,n in wheels: s.wheel(X(cx),184-R,R,n)
+    def opens(s,c0,c1,lever,meat):            # call last: remembers which cells show only door, and what is outside
+        door=Garage.__new__(Garage); door.p=Pic(BANDS,hires_rows=(0,1)); door.r=door.p.rect; Garage.door(door,*s.d)
+        cell=lambda p,c,r:[p.p[r*8+y][c*8:c*8+8] for y in range(8)]
+        for row in range(5,23):
+            for c in range(c0+1,c1-1):
+                if cell(s.p,c,row)==cell(door.p,c,row): assert s.L.attr[row*40+c]==0; s.L.attr[row*40+c]=128
+        p=Pic(BANDS,hires_rows=(0,1)); r=p.rect; q=random.Random(5)          # two columns, 18 rows of winter
+        r(0,40,16,144,LG)
+        for y in range(40,120,8):
+            for x in (0,8): r(x+q.randrange(4)*2,y+q.randrange(8),2,1,W)      # it snows
+        for x,h in enumerate((0,3,7,12,16,11,6,2)): r(x*2,136-h,2,h,G)       # spruces
+        r(0,136,16,8,G)
+        for x,h in enumerate((1,2,2,3,4,4,3,2)): r(x*2,136+h,2,1,DG); r(x*2,137+h,2,7-h,LG)
+        r(0,144,16,40,W)
+        for y in range(144,184,8): r(q.randrange(8)*2,y+q.randrange(8),2,1,LG)
+        rows=[]
+        for row in range(5,23):
+            a,b=p.cell(0,row),p.cell(1,row); assert a and b,row; a=(a[0],a[1]); k=a[1] if any(a[0]) else b[1]; rows.append((a[0],b[0],k if k&8 else 8|1))
+        lc,lr=lever; X,Y0=lc*8,lr*8; r=s.r
+        def draw(down):
+            r(X,Y0,16,16,LG); r(X+2,Y0+4,12,8,DG); r(X+4,Y0+5,8,6,O)
+            r(X+6,Y0+(3 if not down else 7),4,6,DG); r(X+4,Y0+(0 if not down else 12),8,4,DG); r(X+6,Y0+(0 if not down else 12),4,4,R)
+            r(X+6,Y0+(10 if not down else 5),4,1,R)                       # a red dot, so that all four cells are red in both positions
+        grab=lambda:[s.p.cell(lc+i,lr+j)[0] for j in(0,1) for i in(0,1)]
+        draw(1); pulled=grab(); draw(0); assert grab()
+        mc,mr=meat; b=Pic(BANDS,hires_rows=(0,1)); b.rect(0,0,320,200,W); b.art(mc*8,mr*8,BALL,{'K':DG,'O':O,'Y':W})
+        s.L.guest=2; s.L.mux=150; s.L.slots=[2,10,8,0]; s.L.guests=[(-24,163,0,296,0)]
+        s.L.door=(rows,(pulled,lever,(lc*4+4,lr*8+8)),([b.cell(mc+i,mr)[0] for i in(0,1)],meat,(mc*4+4,mr*8+4)))
     def finish(s,start=(18,23)): s.L.stand(23,0,40,2); s.L.write(BANDS[1][1:],BANDS[2][1:],start)
 
 # ---------------------------------------------------------------- level 3, left door
@@ -101,4 +129,4 @@ for x in range(0,48,2): y=58+int((abs(x-23)/23)**3*8); g.r(248+x,y,2,3,Y); g.r(2
 g.r(248,66,2,6,Y); g.r(294,66,2,6,Y); g.r(248,71,48,1,DG)
 g.tin(19,10,R); g.tin(20,10,Y,2); g.tin(29,10,Y); g.tin(33,10,B,2); g.tin(39,10,R); g.tin(29,5,O,2); g.tin(33,5,R); g.tin(38,5,Y,2)
 g.L.bone(3,15,DG); g.L.bone(24,9,DG); g.L.bone(35,4,DG) if False else g.L.bone(30,4+0,DG) if False else g.L.bone(36,9,DG); g.L.ball(20,14,DG)
-g.L.mouse(230,11,150,290); g.L.mouse(180,23,90,290); g.finish()
+g.L.mouse(230,11,150,290); g.L.mouse(180,23,90,290); g.opens(1,17,(33,16),(8,22)); g.finish()

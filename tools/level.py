@@ -5,7 +5,7 @@ BONE=[".KKK....KKK.","KYYYK..KYYYK","KYYYYKKYYYYK",".KYYYYYYYYK.",".KYYYYYYYYK."
 BALL=["..KKKK..",".KOOOOK.","KOYOOOOK","KOOOOOOK","KOOOOOOK","KOOOOOOK",".KOOOOK.","..KKKK.."]
 class Level:
     def __init__(s,p,number,name):
-        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]
+        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None
         p.rect(0,15,320,1,Y)
         for c,t,k in((1,'AMIGO',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
@@ -24,7 +24,7 @@ class Level:
     def rat(s,x,row,lo,hi):               # two halves side by side, cannot be hurt
         for i,h in enumerate('AB'): s.mice.append((x+24*i,row*8-21,lo+24*i,hi+24*i)); s.foes.append(('RAT%s1'%h,9,0,215,0))
     def thing(s,col,row,art,key,kind): s.keep(col,row); s.p.art(col*8,row*8,art,key); s.items.append((col,row,kind,12))
-    def crab(s,x,y,lo,hi): s.mice.append((x,y,lo,hi)); s.foes.append(('CRAB1',R,4,128,0))
+    def crab(s,x,y,lo,hi,lives): s.mice.append((x,y,lo,hi)); s.foes.append(('CRAB1',R,lives,128,0))
     def write(s,room,floor,start):       # room, floor = d021,d022,d023; start = x, row
         chars,scr,col,bad=s.p.convert(list(font.CHARS)+s.ring)
         s.p.image().resize((960,600),0).save(f'../build/{s.name}.png')
@@ -57,5 +57,18 @@ class Level:
         P+=list(s.exit)+[s.kind]
         assert len(P)==106
         P+=(bc+[0]*6)[:6]+(bk+[0]*6)[:6]
+        P+=[s.guest,s.mux]+s.slots          # uninvited guests, src/guests.asm: x, y, min, max, bob
+        gs=(s.guests+[(0,0,0,0,0)]*2)[:2]; q=lambda f:[f(m)&255 for m in gs]
+        for f in (lambda m:m[0],lambda m:m[0]>>8,lambda m:m[1],lambda m:m[2],lambda m:m[2]>>8,lambda m:m[3],lambda m:m[3]>>8,lambda m:m[4]): P+=q(f)
+        assert len(P)==140
+        if s.door:                          # rows of (even, odd, colour), lever, meatball: cells as 8 bytes
+            def ch(z):
+                if z not in chars: chars.append(z)
+                return chars.index(z)
+            rows,lever,bonus=s.door
+            for i in(0,1): P+=[ch(z[i]) for z in rows]
+            P+=[z[2] for z in rows]
+            for cells,(c0,r0),(x,y) in (lever,bonus): a=0x4800+r0*40+c0; P+=[ch(z) for z in cells]+[a&255,a>>8,x,y]
+            assert len(P)==208 and len(chars)<=256; print(s.name,len(chars),'chars with the open door')
         pad=lambda b,n: bytes(b).ljust(n,b'\0')
         open(f'../build/l{s.n}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))

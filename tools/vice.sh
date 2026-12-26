@@ -1,7 +1,9 @@
 #!/bin/sh
-# usage: vice.sh script.py outdir  - run the d64 in VICE on c64lab
+# usage: vice.sh script.py outdir  - run the d64 in VICE on c64lab; several can run at the same time
 cd "$(dirname "$0")/.."; mkdir -p "$2"
-ssh c64lab 'rm -rf /tmp/amigo; mkdir -p /tmp/amigo'
-scp -q amigo.d64 build/labels.txt "$1" tools/vicemon.py c64lab:/tmp/amigo/
-ssh c64lab "cd /tmp/amigo && DISPLAY=:99 timeout 400 python3 vicemon.py amigo.d64 $(basename "$1")"
-scp -q 'c64lab:/tmp/amigo/*.png' "$2/"
+N=$(basename "$1" .py); D=/tmp/amigo_$N; P=$((6510+$(printf %s "$N" | cksum | cut -d" " -f1)%400))
+ssh c64lab "rm -rf $D; mkdir -p $D"
+sed "s#/tmp/amigo/#$D/#g" "$1" > "$2/$N.run.py"
+scp -q ${SNAP:-.}/amigo.d64 ${SNAP:-build}/labels.txt tools/vicemon.py c64lab:$D/; scp -q "$2/$N.run.py" c64lab:$D/run.py
+ssh c64lab "cd $D && VICEPORT=$P DISPLAY=:99 timeout 400 python3 vicemon.py amigo.d64 run.py"
+scp -q "c64lab:$D/*.png" "$2/"

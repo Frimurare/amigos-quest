@@ -32,6 +32,8 @@ lv_bob  = LV+101
 lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
 lv_ey   = LV+104
 lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow
+lv_mux  = LV+119                ; raster line between two sets of enemies, 0 = one set; others see guests.asm
+lv_slot = LV+120                ; first sprite of each enemy and guest: 2, 4 upper, 8, 10 lower half
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
 COLSRC  = $3800
 ATTR    = $3c00
@@ -126,6 +128,8 @@ level   = $4d
         sta $d027,x
         dex
         bpl -
+        lda #7                  ; yellow stars
+        sta $d02e
         ldx #$18
         lda #0
 -       sta $d400,x
@@ -150,6 +154,7 @@ main    lda tick
         jsr sink
         jsr amigo
         jsr mice
+        jsr guests
         jsr items
         jsr exit
         bcc +
@@ -300,7 +305,7 @@ loadlevel
         lda #>LV
         sta u_dst+1
         jmp unpack
-PACKED  = $7200
+PACKED  = $7a00
 
 ; picture, sprites and interrupts on
 showlevel
@@ -344,7 +349,14 @@ hud     !fill 20,0
 
 sprcol  !byte 0,15,0,12,0,12,13
 
-newgame lda #3
+newgame lda door                ; the garage door is open: unpack the room again
+        beq +
+        jsr loadlevel
+        lda #0
+        sta door
+        jsr newgame
+        jmp showlevel
++       lda #3
         sta hearts
         lda #DIGIT0
         ldx #5
@@ -431,6 +443,7 @@ startlevel
         sta ground
         lda #100
         sta safe
+        jsr guestinit
         jmp snowinit
 
 ; ---------------------------------------------------------------- joystick, port 2
@@ -872,6 +885,7 @@ under   lsr
         lsr
         tay
         lda (ptr),y
+        and #3                  ; bit 7 = part of the garage door
         rts
 
 ; ---------------------------------------------------------------- mice
@@ -884,7 +898,15 @@ mice    ldx #MICE-1
         beq .runs
         dec mstate,x
         jmp .touch
-.runs   lda lv_water            ; fish swim up and down a little
+.runs   lda lv_foe,x            ; the crab has had enough: it comes after him
+        cmp #F_CRAB1
+        bne +
+        lda hp,x
+        cmp #ANGRY+1
+        bcs +
+        jsr chase
+        jmp .touch
++       lda lv_water            ; fish swim up and down a little
         beq +
         txa
         asl
@@ -1042,7 +1064,13 @@ mice    ldx #MICE-1
         jmp .next
 .bites  lda safe
         bne .next
-        lda #4
+        jsr hurt
+.far
+.next   dex
+        bmi +
+        jmp .m
++       rts
+hurt    lda #4                  ; a heart less; the last one: back to the main loop with a new game
         jsr startsfx
         lda #100
         sta safe
@@ -1050,12 +1078,10 @@ mice    ldx #MICE-1
         lda #0
         sta SCREEN+7,y
         dec hearts
-        bne .next
+        bne +
+        pla
+        pla
         jmp newgame
-.far
-.next   dex
-        bmi +
-        jmp .m
 +       rts
 
 ; ---------------------------------------------------------------- bones and meatballs
@@ -1110,14 +1136,8 @@ items   ldx nitems
         jsr score
         jmp .snd
 .ball
-        lda hearts              ; meatball: a new heart, or points when full
-        cmp #3
-        bcs .full
-        inc hearts
-        tay
-        lda #HEART
-        sta SCREEN+8,y
-.full   ldy #3
+        jsr heal
+        ldy #3
         lda #2
         jsr score
         jmp .snd
@@ -1138,6 +1158,15 @@ items   ldx nitems
 .no     dex
         bmi +
         jmp .i
++       rts
+
+heal    lda hearts              ; meatball: a new heart, or points when full
+        cmp #3
+        bcs +
+        inc hearts
+        tay
+        lda #HEART
+        sta SCREEN+8,y
 +       rts
 
 erase   jsr i_ptr               ; remember the three cells, then the wall behind them
@@ -1438,6 +1467,8 @@ draw    lda pose
         lda #0
         sta tmp
 +       lda #0
+        sta n_on
+        sta n_msb
         sta tmp2                ; x bit 8
         lda xl
         clc
@@ -1468,9 +1499,7 @@ draw    lda pose
         dec mhurt,x
         and #4
         bne .dn2
-+       lda tmp
-        ora m_bit,x
-        sta tmp
++       jsr onbit
         lda clock
         lsr
         lsr
@@ -1489,7 +1518,7 @@ draw    lda pose
         adc #8
 +       clc
         adc mdir,x
-        ldy m_spr,x
+        ldy lv_slot,x
         sta s_ptr,y
         adc #1
         sta s_ptr+1,y
@@ -1510,9 +1539,7 @@ draw    lda pose
         lda oldfeet
         adc #0
         beq +
-        lda tmp2
-        ora m_bit,x
-        sta tmp2
+        jsr msbbit
 +       lda my,x
         clc
         adc #50
@@ -1521,7 +1548,8 @@ draw    lda pose
 .dn2    dex
         bmi +
         jmp .dm
-+       lda gas                 ; the cloud
++       jsr drawguests
+        lda gas                 ; the cloud
         beq .nogas
         dec gas
         lda lv_water            ; under water it rises
@@ -1565,6 +1593,30 @@ draw    lda pose
         sta s_on
         lda tmp2
         sta s_msb
+        lda n_on
+        sta l_on
+        lda n_msb
+        sta l_msb
+        rts
+onbit   ldy lv_slot,x           ; the sprites of enemy x: upper or lower half of the picture
+        lda m_bit,y
+        cpy #8
+        bcs +
+        ora tmp
+        sta tmp
+        rts
++       ora n_on
+        sta n_on
+        rts
+msbbit  ldy lv_slot,x
+        lda m_bit,y
+        cpy #8
+        bcs +
+        ora tmp2
+        sta tmp2
+        rts
++       ora n_msb
+        sta n_msb
         rts
 
 ; ---------------------------------------------------------------- sound effects, voice 3
@@ -1625,13 +1677,13 @@ sound   ldy sfx
         sta s_now
 +       rts
 s_now   !byte 0
-;             bark jump take hurt snore fart splash stroke
-s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8
-s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6
-s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2
-s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11
-s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02
-s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84
+;             bark jump take hurt snore fart splash stroke buzz rumble
+s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8, 44, 14
+s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6, 9, 5
+s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2, 0, 1
+s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81
+s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02, $44, $02
+s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6
 
         !source "src/music.asm"
 
@@ -1644,7 +1696,20 @@ irq_bottom                      ; line 251: score line colours, sprites
         sta $d016
         lda #0
         sta $d021
-        ldx #6
+        lda lv_mux
+        beq +
+        lda scol+2
+        sta $d02a
+        lda scol+4
+        sta $d02c
++       lda s7_col
+        sta $d02e
+        lda s7_mc
+        sta $d01c
+        lda s7_exp
+        sta $d017
+        sta $d01d
+        ldx #7
 -       txa
         asl
         tay
@@ -1658,15 +1723,17 @@ irq_bottom                      ; line 251: score line colours, sprites
         bpl -
         lda s_msb
         sta $d010
+        sta f_msb               ; draw makes new ones before the picture is done
         lda s_on
         sta $d015
+        sta f_on
         inc tick
         jsr sound               ; here, so that a busy frame never delays the music
         jsr music
         lda #64
         ldx #<irq_room
         ldy #>irq_room
-        bne setirq
+        jmp setirq
 irq_room                        ; the last score line is all yellow, change there
         ldx lv_bg
         ldy lv_bg+2
@@ -1679,10 +1746,40 @@ irq_room                        ; the last score line is all yellow, change ther
         sty $d023
         lda lv_bg+1
         sta $d022
-        lda lv_split
+        lda lv_mux
+        beq tofloor
+        ldx #<irq_mux
+        ldy #>irq_mux
+        jmp setirq
+tofloor lda lv_split
         ldx #<irq_floor
         ldy #>irq_floor
-        bne setirq
+        jmp setirq
+irq_mux ldx #3                  ; halfway down sprites 2-5 become two other animals
+-       txa
+        asl
+        tay
+        lda s_x+8,x
+        sta $d004,y
+        lda s_y+8,x
+        sta $d005,y
+        lda s_ptr+8,x
+        sta SPRPTR+2,x
+        dex
+        bpl -
+        lda f_msb
+        and #%11000011
+        ora l_msb
+        sta $d010
+        lda f_on
+        and #%11000011
+        ora l_on
+        sta $d015
+        lda scol+8
+        sta $d02a
+        lda scol+10
+        sta $d02c
+        jmp tofloor
 irq_floor                       ; black line above the checkered floor
         ldx lv_bg+3
         ldy lv_bg+5
@@ -1717,15 +1814,24 @@ setirq  sta $d012
         sta $d019
         jmp $ea81
 
-s_x     !fill 7,0
-s_y     !fill 7,0
-s_ptr   !fill 7,F_STAND
+s_x     !fill 12,0              ; 8-11 = sprites 2-5 in the lower half
+s_y     !fill 12,0
+s_ptr   !fill 12,F_STAND
+scol    !fill 12,0
+s7_col  !byte 7                 ; sprite 7: stars, sparks or a diamond
+s7_mc   !byte %01101010
+s7_exp  !byte 0
 s_on    !byte 0
 s_msb   !byte 0
+f_on    !byte 0
+f_msb   !byte 0
+l_on    !byte 0
+l_msb   !byte 0
+n_on    !byte 0
+n_msb   !byte 0
 
 ; ---------------------------------------------------------------- tables
-m_bit   !byte %001100,%110000
-m_spr   !byte 2,4
+m_bit   !byte 0,0,%001100,0,%110000,0,0,0,%001100,0,%110000        ; by first sprite, see lv_slot
 k_lo    !for i,0,5 { !byte <(keep+i*3) }
 taken   !fill 6,0
 rowlo   !for i,0,24 { !byte <(ATTR+i*40) }
@@ -1735,6 +1841,9 @@ keep    !fill 18,0
         !source "src/fastload.asm"
         !zone z_snow {
         !source "src/snow.asm"
+        }
+        !zone z_guests {
+        !source "src/guests.asm"
         }
         !zone z_sink {
         !source "src/sink.asm"

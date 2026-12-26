@@ -3,14 +3,14 @@
 usage: vicemon.py disk.d64 script.py [-warp]      (the script gets the helpers below as globals)"""
 import socket, struct, subprocess, sys, time, os, zlib
 
-PORT = 6502
+PORT = int(os.environ.get('VICEPORT', 6502))
 
 class Vice:
     def __init__(self, disk, warp=True, extra=()):
         env = dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':99'))
         args = ['x64sc', '-controlport1device', '37', '-controlport2device', '37', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{PORT}', '+sound'] \
                + (['-warp'] if warp else []) + list(extra) + ['-autostart', disk]
-        self.p = subprocess.Popen(args, env=env, stdout=open('/tmp/vice.log', 'w'), stderr=subprocess.STDOUT)
+        self.p = subprocess.Popen(args, env=env, stdout=open(f'/tmp/vice{PORT}.log', 'w'), stderr=subprocess.STDOUT)
         for _ in range(100):
             try: self.s = socket.create_connection(('127.0.0.1', PORT), timeout=30); break
             except OSError: time.sleep(.2)

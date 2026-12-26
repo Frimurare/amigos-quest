@@ -87,4 +87,5 @@ for c in range(20):
 L.bone(27,10); L.bone(35,10); L.ball(30,16)
 L.stand(12,19,29); L.stand(12,32,40); L.stand(13,0,13); L.stand(17,13,40); L.stand(23,0,40,2)
 L.mouse(200,12,152,208); L.mouse(200,23,110,290)
+L.guest=1; L.mux=200; L.slots=[2,10,4,0]; L.guests=[(60,54,4,290,0)]      # the wasp, above the mouse on the floor
 L.write(BANDS[1][1:],BANDS[2][1:],(50,23))
