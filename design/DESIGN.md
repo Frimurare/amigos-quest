@@ -105,3 +105,9 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - Loading picture `tools/face.py` + `src/screens.asm`: Amigo's face, "LOADING THE ...", twelve bones that turn yellow as the sectors come in.
 - Levels are packed (`tools/pack.py`) and loaded one place at a time: g1 kitchen, g2 carport and garages, g3 hot tub and pipes, at $6900. New levels: add to GROUPS and the text list in pack.py.
 - To do: way out of the tub after the crab, kitchen sink with the rat, snow with the snowblower, server corner, the rest of the 30 levels.
+
+## v0.10 (2026-12-26): level 2 = the kitchen sink
+- `tools/sink.py` (picture), `src/sink.asm` (water), level parameter `lv_kind` = 1. The later levels moved up one: 3 carport, 4-5 garages, 6-10 hot tub, pipes and crab.
+- The surface is the raster split line, so the water rises and falls a line at a time. Thing kinds: 2 = tap, 3 = plug (sits tight until the sink is full). hp 0 = cannot be hurt.
+- The big rat is two foes side by side (frames RATA/RATB). Sprites now end at $6f00, packed levels load at $7000.
+- Test: `tools/vice.sh tools/play7.py build/t7`. Next: the snow level with the snowblower.

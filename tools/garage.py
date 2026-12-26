@@ -1,4 +1,4 @@
-"""Levels 3 and 4: Ulf's garage has two doors, one level each. Left door: white Tesla Model 3. Right door: black Mercedes W177.
+"""Levels 4 and 5: Ulf's garage has two doors, one level each. Left door: white Tesla Model 3. Right door: black Mercedes W177.
 No badges and no number plates on the cars."""
 import math,random
 from c64pic import Pic
@@ -62,7 +62,7 @@ class Garage:
     def finish(s,start=(18,23)): s.L.stand(23,0,40,2); s.L.write(BANDS[1][1:],BANDS[2][1:],start)
 
 # ---------------------------------------------------------------- level 3, left door
-g=Garage(3,'tesla',3); g.lamp(5,13); g.lamp(24,32); g.door(1,29)
+g=Garage(4,'tesla',3); g.lamp(5,13); g.lamp(24,32); g.door(1,29)
 top=[(0,158),(4,154),(14,151),(46,147),(56,144),(82,131),(100,128),(116,128),(136,132),(158,142),(172,146),(176,152)]
 glass=[(62,143),(84,134),(100,131),(116,131),(134,135),(148,142)]
 g.car(56,top,glass,[(102,4)],W,DG,DG,LG,[(34,14,5),(140,14,5)],176,extras=[
@@ -79,7 +79,7 @@ g.L.bone(3,9,DG); g.L.bone(31,9,DG); g.L.bone(36,17,DG); g.L.ball(32,4,DG) if Fa
 g.L.mouse(250,11,216,294); g.L.mouse(200,23,100,290); g.finish()
 
 # ---------------------------------------------------------------- level 4, right door
-g=Garage(4,'mercedes',4); g.lamp(3,11); g.lamp(19,27); g.door(1,17,88)
+g=Garage(5,'mercedes',4); g.lamp(3,11); g.lamp(19,27); g.door(1,17,88)
 g.shelf(11,18,40,(22,30)); g.shelf(6,28,40,())
 top=[(0,157),(4,152),(18,149),(50,146),(78,131),(98,128),(134,129),(150,134),(160,146),(166,152)]
 glass=[(60,143),(82,133),(98,131),(132,132),(146,137),(152,143)]

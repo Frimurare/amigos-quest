@@ -4,7 +4,7 @@ from c64pic import Pic
 from level import *
 N=13                                              # light green
 BANDS=[(0,K,DG,O),(2,Y,DG,O),(8,G,DG,N)]
-p=Pic(BANDS,hires_rows=(0,1)); L=Level(p,5,'hottub'); r=p.rect; q=random.Random(22)
+p=Pic(BANDS,hires_rows=(0,1)); L=Level(p,6,'hottub'); r=p.rect; q=random.Random(22)
 L.split=113; L.water=54
 # ---- yellow brick wall, glass veranda, folded black cover at the far edge
 for row in range(2,7):

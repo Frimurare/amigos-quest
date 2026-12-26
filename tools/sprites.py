@@ -85,6 +85,24 @@ CRAB=["..ww................ww..".replace('w','g'),".gggg..............gggg.","gg
 LEG1=[".gg.gg..gggggggg..gg.gg.","gg..gg............gg..gg","gg...gg..........gg...gg"]
 LEG2=["..gg.gg.gggggggg.gg.gg..",".gg..gg..........gg..gg.",".gg.gg............gg.gg."]
 SHEET.append(('crab1',norm(["."*24]*2+CRAB+LEG1),2)); SHEET.append(('crab2',norm(["."*24]*2+CRAB+LEG2),2)); SHEET.append(('crabdead',norm(["."*24]*2+(CRAB+LEG1)[::-1]),2))
+# the big rat: two sprites side by side, rata = the left one, ratb = the right one. One letter = two pixels
+RAT=["........................","...............pp.......","......ggggg...gppg.gg...","....gggggggggggppggggg..","...gggggggggggggpgggggg.","..gggggggggggggggggKggg.","..gggggggggggggggggKgggp",
+ ".ggggggggggggggggggggggp",".gggggggggggggggggggggg.","pggggggggggggggggggwKw..","pggggggggggggggggggwKw..","pgggggggggggggwwggg.....","pggggggwwwwwwwwwwg......","p.ggggwwwwwwwwwwgg......"]
+RL1=["pp.gggg.......ggg.......",".p..ggg.......gg........",".pp..gg........gg.......","..p..ppp.......ppp......","..pp...................."]
+RL2=["pp..gggg.....gggg.......",".p...ggg......ggg.......","pp..gg........gg........","p...ppp.......ppp.......","pp......................"]
+def wide(rows): return [''.join(('#' if c=='K' else c)*2 for c in z) for z in rows]
+def edge48(rows):
+    o=[list(z) for z in rows]
+    for y in range(21):
+        for x in range(48):
+            if rows[y][x]=='.' and any(0<=y+j<21 and 0<=x+i<48 and rows[y+j][x+i] not in '.#' for i,j in((0,1),(0,-1),(1,0),(-1,0))): o[y][x]='#'
+    return [''.join(z) for z in o]
+LEFT={}
+RATS=[('1',edge48(wide(["."*24]*2+RAT+RL1))),('2',edge48(wide(["."*24]*2+RAT+RL2)))]; RATS.append(('dead',RATS[0][1][::-1]))
+for half in 'ab':
+    for k,v in RATS:
+        n='rat'+half+k; m=[z[::-1] for z in v]; a,b=(0,24) if half=='a' else (24,48)
+        SHEET.append((n,[z[a:b] for z in v],9)); LEFT[n]=[z[a:b] for z in m]
 for k,v in (('cloud',CLOUD),('puff',PUFF)): SHEET.append((k,norm(v),13))
 def preview(path,bg=4,z=8):
     n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])
@@ -102,6 +120,6 @@ if __name__=='__main__':
     # frame n: right black, right multi, left black, left multi -> 4 x 64 bytes, load at $5000
     b=b''
     for k,r,_ in SHEET:
-        for q in (r,flip(r)): b+=bytes(black(q)+[0])+bytes(multi(q,k)+[0])
+        for q in (r,LEFT.get(k) or flip(r)): b+=bytes(black(q)+[0])+bytes(multi(q,k)+[0])
     open('../build/sprites.bin','wb').write(b)
     open('../build/frames.inc','w').write(''.join(f'F_{k.upper()} = {i*4+64}\n' for i,(k,_,_) in enumerate(SHEET)))

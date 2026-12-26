@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 9
+NLEVELS = 10
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -31,6 +31,7 @@ lv_spd  = LV+99
 lv_bob  = LV+101
 lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
 lv_ey   = LV+104
+lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
 COLSRC  = $3800
 ATTR    = $3c00
@@ -146,6 +147,7 @@ main    lda tick
         jsr winner
         jmp main
 +       jsr readjoy
+        jsr sink
         jsr amigo
         jsr mice
         jsr items
@@ -157,7 +159,9 @@ main    lda tick
         jmp main
 
 ; the chars that move: two rings of 16 bytes roll up, the surface rolls sideways
-bubbles lda lv_ring
+bubbles lda lv_kind
+        bne .bdone
+        lda lv_ring
         beq .bdone
         sta ptr
         lda #0
@@ -295,7 +299,7 @@ loadlevel
         lda #>LV
         sta u_dst+1
         jmp unpack
-PACKED  = $6900
+PACKED  = $7000
 
 ; picture, sprites and interrupts on
 showlevel
@@ -369,7 +373,8 @@ startlevel
         lda open                ; shut the way out again
         beq +
         jsr swapexit
-+       jsr restore             ; put things back after a lost game
++       jsr sinkinit
+        jsr restore             ; put things back after a lost game
         lda nitems
         clc
         adc #MICE
@@ -387,6 +392,7 @@ startlevel
         sta mspd,x
         lda #0
         sta mhurt,x
+        sta macc,x
         sta mdir,x
         sta mstate,x
         sta mgone,x
@@ -570,6 +576,7 @@ amigo   ldx #<SPEED
         sta anim
 
 .jump   lda swim
+        ora lv_kind             ; the empty sink has walls too
         beq +
         jsr solid
         bcc +
@@ -937,6 +944,8 @@ mice    ldx #MICE-1
         bcs .fresh
         lda mhurt,x
         bne .fresh
+        lda hp,x                ; the big rat does not mind
+        beq .fresh
         dec hp,x
         beq .out
         lda #60                 ; a tough one: angry, faster, turns around
@@ -995,6 +1004,8 @@ mice    ldx #MICE-1
         lda tmp2
         cmp #20
         bcs .nob
+        lda hp,x
+        beq .nob
         lda #200
         sta mstate,x
 .nob    lda tmp
@@ -1036,7 +1047,9 @@ mice    ldx #MICE-1
 items   ldx nitems
         dex
 .i      lda taken,x
-        bne .no
+        beq +
+.nojmp  jmp .no
++
         lda xh                  ; item x and Amigo x in half pixels
         lsr
         lda xl
@@ -1049,7 +1062,7 @@ items   ldx nitems
         eor #$ff
         adc #1
 +       cmp #11
-        bcs .no
+        bcs .nojmp
         lda yl
         clc
         adc #10
@@ -1059,11 +1072,29 @@ items   ldx nitems
         eor #$ff
         adc #1
 +       cmp #13
-        bcs .no
-        inc taken,x
+        bcs .nojmp
+        lda i_kind,x
+        cmp #3                  ; the plug sits tight until the sink is full
+        bne +
+        lda phase
+        cmp #2
+        bne .nojmp
++       inc taken,x
         jsr erase
         lda i_kind,x
         beq .bone
+        cmp #2
+        bcc .ball
+        beq +
+        lda #3                  ; plug out: phase 3
+        bne ++
++       lda #1                  ; tap: phase 1
+++      sta phase
+        ldy #3
+        lda #2
+        jsr score
+        jmp .snd
+.ball
         lda hearts              ; meatball: a new heart, or points when full
         cmp #3
         bcs .full
@@ -1090,8 +1121,9 @@ items   ldx nitems
         jsr startsfx
         jsr found
 .no     dex
-        bpl .i
-        rts
+        bmi +
+        jmp .i
++       rts
 
 erase   jsr i_ptr               ; remember the three cells, then the wall behind them
         lda ptr
@@ -1274,6 +1306,8 @@ s_dx    !byte 4,12,19
 s_dy    !byte 4,11,19
 
 found   dec left
+        bne +
+        lda lv_kind             ; the sink opens when the water is gone
         bne +
         lda lv_ex
         beq .allof
@@ -1669,6 +1703,9 @@ rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
 keep    !fill 18,0
         !source "src/fastload.asm"
+        !zone z_sink {
+        !source "src/sink.asm"
+        }
         !zone z_screens {
         !source "src/screens.asm"
         }

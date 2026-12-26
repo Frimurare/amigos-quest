@@ -55,7 +55,7 @@ def hunt(n,climb):
 
 def pic(n): v.poke(0x16,[0]); time.sleep(.1); shot(n)
 SP=L['spin']; SW=L['swim']
-v.poke(0x4d,[4]); nextlev(5,14,7); shot('h0')
+v.poke(0x4d,[5]); nextlev(6,14,7); shot('h0')
 v.joy(16); time.sleep(.1); v.joy(0); time.sleep(.1); print('bark on the rim (want 0):',z(0x13),z(0x4b))
 v.joy(8); wait(lambda s:v.peek(SW)[0]==1,5); v.joy(0); print('in the water',st())
 y0=st()['y']; time.sleep(1.5); print('sinks',y0,'->',st()['y'])
@@ -93,4 +93,4 @@ for n in (0,1):
         time.sleep(.9)
     print('fish',n,'gone' if st()['mg'][n] else 'STILL THERE',st(),flush=True)
 shot('h6'); s=st(); print('END 5',s)
-v.joy(0); time.sleep(.4); v.joy(16); time.sleep(.15); v.joy(0); time.sleep(.5); print('round to level 1',wait(lambda s:v.peek(0x4d)[0]==1 and s['left']==5 and s['h']==3,40))
+v.joy(0); time.sleep(.4); v.joy(16); time.sleep(.15); v.joy(0); time.sleep(.5); print('on to level 7',wait(lambda s:v.peek(0x4d)[0]==7 and s['left']==7,40))

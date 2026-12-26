@@ -28,7 +28,7 @@ def jump(x=None):               # straight up, then steer to x in the air
         v.joy(1|b); wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x),4)
     v.joy(1); s=wait(lambda s:s['g']!=0,4); v.joy(0); return s
 
-go(110); v.poke(0x4800+19,[28]); v.poke(0x1c,[1]); time.sleep(.3)           # pretend the kitchen is done, score 000001
+go(110); v.poke(0x4800+19,[28]); v.poke(0x4d,[2]); v.poke(0x1c,[1]); time.sleep(.3)           # pretend the kitchen is done, score 000001
 v.joy(16); time.sleep(.15); v.joy(0); t0=time.time(); time.sleep(.5)
 s=wait(lambda s:s['x']==20 and s['won']==0 and s['left']==6,40); print('level 2 after',round(time.time()-t0,1),s,'level',v.peek(0x4d),'score',[c-27 for c in v.peek(0x480e,6)]); time.sleep(2.2); shot('c1')
 print('woodpile',jump(50)); print('shelf',jump(40)); shot('c2')

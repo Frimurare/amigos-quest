@@ -1,4 +1,4 @@
-"""Levels 6-9: below the bubbles, two levels of pipes, and the crab at the last jet. All under water, walls = attribute 3.
+"""Levels 7-10: below the bubbles, two levels of pipes, and the crab at the last jet. All under water, walls = attribute 3.
 Start with everything solid, cut out the water, then draw the walls from the distance to the water."""
 import random,math
 from c64pic import Pic
@@ -72,8 +72,8 @@ class Water:
     def finish(s,x,row):
         s.L.write(s.B[1][1:],s.B[2][1:],(x,row))
 
-# ---------------------------------------------------------------- level 6: below the bubbles
-g=Water(6,'below',G,N,'marble',6)
+# ---- level 7: below the bubbles
+g=Water(7,'below',G,N,'marble',6)
 g.cut(2,3,37,8); g.cut(2,9,9,21); g.cut(15,3,24,21); g.cut(30,9,37,21); g.cut(2,17,37,21)
 g.walls()
 g.column(17,5,20,RA); g.column(18,5,20,RA,1); g.column(22,5,20,RB); g.column(4,10,20,RB,1); g.jet(17,21,2); g.jet(22,21); g.jet(4,21)
@@ -83,7 +83,7 @@ g.L.bone(5,12,DG); g.L.bone(3,4,DG); g.L.bone(33,4,DG); g.L.bone(19,12,DG); g.L.
 g.L.fish(80,34,20,270,14,150,7); g.L.fish(200,140,24,240,14,170,7)
 g.finish(140,6)
 # ---------------------------------------------------------------- level 7: the pipes
-g=Water(7,'pipes1',C,LG,'pipe',7)
+g=Water(8,'pipes1',C,LG,'pipe',7)
 g.cut(0,3,31,7); g.cut(26,3,31,14); g.cut(4,10,37,14); g.cut(4,10,9,22); g.cut(4,18,39,22)
 g.walls()
 g.stream(5,1,24); g.stream(12,11,24); g.stream(20,11,35)
@@ -92,7 +92,7 @@ g.L.bone(14,4,DG); g.L.bone(34,12,DG); g.L.bone(6,16,DG); g.L.bone(22,21,DG)
 g.L.fish(190,35,70,210,B,150,0); g.L.fish(60,91,48,240,B,170,0)
 g.finish(10,7)
 # ---------------------------------------------------------------- level 8: up and down the pipes
-g=Water(8,'pipes2',C,LG,'pipe',8)
+g=Water(9,'pipes2',C,LG,'pipe',8)
 g.cut(0,18,11,22); g.cut(6,3,11,22); g.cut(6,3,22,7); g.cut(17,3,22,22); g.cut(17,18,33,22); g.cut(28,3,33,22); g.cut(28,3,39,7); g.cut(17,11,25,14)
 g.walls()
 g.column(7,8,21,RA); g.column(20,8,17,RB); g.column(32,8,21,RA,1); g.jet(7,22); g.jet(32,22)
@@ -102,7 +102,7 @@ g.L.bone(8,12,DG); g.L.bone(14,3,DG); g.L.bone(23,12,DG); g.L.bone(25,21,DG); g.
 g.L.fish(120,35,50,156,B,180,0); g.L.fish(190,155,138,244,B,190,0)
 g.finish(4,22)
 # ---------------------------------------------------------------- level 9: the crab
-g=Water(9,'crab',G,N,'marble',9)
+g=Water(10,'crab',G,N,'marble',9)
 g.cut(2,3,37,22); g.walls()
 def rock(c0,r0,c1,r1):
     for row in range(r0,r1+1):

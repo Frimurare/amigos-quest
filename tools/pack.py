@@ -46,7 +46,7 @@ def unpack(s):
         else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
         for _ in range(L): o.append(o[-off])
     return bytes(o)
-GROUPS=[(1,),(2,3,4),(5,6,7,8,9)]; BASE=0x6900
+GROUPS=[(1,2),(3,4,5),(6,7,8,9,10)]; BASE=0x7000
 if __name__=='__main__':
     B='../build/'
     for g,ls in enumerate(GROUPS,1):

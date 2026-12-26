@@ -3,7 +3,7 @@ import math
 from c64pic import Pic
 from level import *
 BANDS=[(0,K,DG,O),(2,LG,DG,O),(23,MG,DG,LG)]
-p=Pic(BANDS,hires_rows=(0,1)); L=Level(p,2,'carport')
+p=Pic(BANDS,hires_rows=(0,1)); L=Level(p,3,'carport')
 r=p.rect
 def disc(cx,cy,ry,c,y0=0,y1=199,ri=0):         # round on screen: hires radius = ry, drawn in 2 pixel steps
     for y in range(cy-ry,cy+ry):
