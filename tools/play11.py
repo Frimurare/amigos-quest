@@ -111,4 +111,4 @@ go(max(0,min(290,g[1]-6))); time.sleep(.2); print('diamond taken',gm(),a,'->',sc
 a=sc(); go(66); time.sleep(.2); print('meatball in the snow',a,'->',sc(),'left',st()['left']); v.poke(0x16,[0]); time.sleep(.2); shot('f6')
 v.poke(0x17,[1]); v.poke(0x16,[0]); print('game over...'); e=time.time()+30
 while time.time()<e and gst()['door']: time.sleep(.1)
-time.sleep(1.5); print('new game',st(),gst(),sc()); shot('f7')
+time.sleep(1.5); print('life lost',st(),gst(),sc(),'lives',v.peek(L['lives'])[0]); shot('f7')

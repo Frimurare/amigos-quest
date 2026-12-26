@@ -43,6 +43,7 @@ SPRPTR  = $4bf8
 DIGIT0  = 27                    ; char number of "0"
 HEART   = 43
 MICE    = 2
+LIVES   = 3
 
 ; --- zero page ---
 tick    = $02
@@ -349,15 +350,68 @@ hud     !fill 20,0
 
 sprcol  !byte 0,15,0,12,0,12,13
 
-newgame lda door                ; the garage door is open: unpack the room again
+; no hearts left: one life less and the level again, or the whole game
+die     dec lives
+        beq gameover
+again   lda door                ; the garage door is open: unpack the room again
         beq +
+        jsr loadlevel
+        lda #0
+        sta door
+        jsr +
+        jmp showlevel
++       ldx #5                  ; points and bones as when the level began
+-       lda atstart,x
+        sta SCREEN+14,x
+        dex
+        bpl -
+        lda atstart+6
+        sta SCREEN+26
+        lda atstart+7
+        sta SCREEN+27
+        jmp newlife
+gameover
+        ldx #11
+-       lda t_over,x
+        sta SCREEN,x
+        lda #1
+        sta $d800,x
+        dex
+        bpl -
+        lda #4
+        jsr startsfx
+        lda #0
+        sta s_on
+        sta l_on
+        ldx #75                 ; a moment, then fire
+-       jsr oneframe
+        dex
+        bne -
+-       jsr oneframe
+        jsr readjoy
+        lda joyold
+        eor #$ff
+        and joy
+        and #$10
+        beq -
+        lda #1
+        sta level
         jsr loadlevel
         lda #0
         sta door
         jsr newgame
         jmp showlevel
-+       lda #3
-        sta hearts
+oneframe
+        lda tick
+-       cmp tick
+        beq -
+        rts
+t_over  !byte 7,1,13,5,0,15,22,5,18,0,0,0      ; GAME OVER
+lives   !byte 0
+atstart !fill 8,0
+
+newgame lda #LIVES
+        sta lives
         lda #DIGIT0
         ldx #5
 -       sta SCREEN+14,x
@@ -365,11 +419,26 @@ newgame lda door                ; the garage door is open: unpack the room again
         bpl -
         sta SCREEN+26
         sta SCREEN+27
+newlife lda #3
+        sta hearts
         lda #HEART
         sta SCREEN+8
         sta SCREEN+9
         sta SCREEN+10
 startlevel
+        lda lives
+        clc
+        adc #DIGIT0
+        sta SCREEN+6
+        ldx #5
+-       lda SCREEN+14,x
+        sta atstart,x
+        dex
+        bpl -
+        lda SCREEN+26
+        sta atstart+6
+        lda SCREEN+27
+        sta atstart+7
         ldx #0
         stx won
         stx sfx
@@ -1081,7 +1150,7 @@ hurt    lda #4                  ; a heart less; the last one: back to the main l
         bne +
         pla
         pla
-        jmp newgame
+        jmp die
 +       rts
 
 ; ---------------------------------------------------------------- bones and meatballs
@@ -1839,17 +1908,21 @@ rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
 keep    !fill 18,0
         !source "src/fastload.asm"
-        !zone z_snow {
-        !source "src/snow.asm"
-        }
         !zone z_guests {
         !source "src/guests.asm"
-        }
-        !zone z_sink {
-        !source "src/sink.asm"
         }
         !zone z_screens {
         !source "src/screens.asm"
         }
         !if >n_spr != >(n_title+1) { !error "names on two pages" }
+mainend
         !if * > LV { !error "too long" }
+        * = $4c00               ; between the level and the sprites: loaded with the sprites, see build.sh
+        !zone z_snow {
+        !source "src/snow.asm"
+        }
+        !zone z_sink {
+        !source "src/sink.asm"
+        }
+        !if * > $5000 { !error "too long: $4c00" }
+extraend

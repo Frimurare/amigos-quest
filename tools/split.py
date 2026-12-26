@@ -1,0 +1,7 @@
+"""The program has two parts: from $0801, and $4c00-$4fff which is loaded together with the sprites (sp)."""
+import re
+L={m[1]:int(m[2],16) for m in re.finditer(r'(\w+)\s*=\s*\$([0-9a-f]+)',open('build/labels.txt').read())}
+b=open('build/amigo.prg','rb').read(); a=0x801
+extra=b[2+0x4c00-a:].ljust(0x400,b'\0'); assert len(extra)==0x400
+open('build/sp.bin','wb').write(extra+open('build/sprites.bin','rb').read())
+open('build/amigo.prg','wb').write(b[:2+L['mainend']-a]); print('program ends at $%04x (limit $3700), extra part at $%04x (limit $5000)'%(L['mainend'],L['extraend']))

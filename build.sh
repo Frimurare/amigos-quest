@@ -7,4 +7,5 @@ rm -f build/amigo.prg amigo.d64            # never test an old disk after a fail
 ${ACME:-$HOME/bin/acme} title/blues_ovl.asm
 (cd tools && python3 sprites.py && python3 kitchen.py && python3 sink.py && python3 carport.py && python3 garage.py && python3 hottub.py && python3 pipes.py && python3 snow.py && python3 music.py && python3 face.py && python3 pack.py)
 ${ACME:-$HOME/bin/acme} $ACMEFLAGS -l build/labels.txt src/main.asm
-python3 tools/mkd64.py amigo.d64 "amigo" "amigo=build/amigo.prg" ti=build/ti.bin@8000 sp=build/sprites.bin@5000 g1=build/g1.bin@7a00 g2=build/g2.bin@7a00 g3=build/g3.bin@7a00 g4=build/g4.bin@7a00
+python3 tools/split.py
+python3 tools/mkd64.py amigo.d64 "amigo" "amigo=build/amigo.prg" ti=build/ti.bin@8000 sp=build/sp.bin@4c00 g1=build/g1.bin@7a00 g2=build/g2.bin@7a00 g3=build/g3.bin@7a00 g4=build/g4.bin@7a00

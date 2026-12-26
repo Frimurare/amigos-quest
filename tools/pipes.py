@@ -81,6 +81,7 @@ g.tin(272,160)
 g.way_out(36,10,13,'left')
 g.L.bone(5,12,DG); g.L.bone(3,4,DG); g.L.bone(33,4,DG); g.L.bone(19,12,DG); g.L.bone(12,19,DG)
 g.L.fish(80,34,20,270,14,150,7); g.L.fish(200,140,24,240,14,170,7)
+g.L.guest=4; g.L.mux=150; g.L.slots=[2,10,8,4]; g.L.guests=[(272,150,106,163,0),(24,60,26,74,0)]     # red fish: one below, one above
 g.finish(140,6)
 # ---------------------------------------------------------------- level 7: the pipes
 g=Water(8,'pipes1',C,LG,'pipe',7)

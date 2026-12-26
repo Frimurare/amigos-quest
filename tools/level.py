@@ -7,7 +7,7 @@ class Level:
     def __init__(s,p,number,name):
         s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None
         p.rect(0,15,320,1,Y)
-        for c,t,k in((1,'AMIGO',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
+        for c,t,k in((0,'AMIGOx3',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
         for i,ch in enumerate(t):
             g=font.glyph(ch)

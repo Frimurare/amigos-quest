@@ -1,5 +1,6 @@
 ; ---------------------------------------------------------------- the uninvited: they sting and bite, a fart stuns them, nothing kills them
-; 1 = a wasp that comes in through the kitchen window, 2 = a fox, if somebody opens the garage door, 3 = bacteria in the pipes
+; 1 = a wasp that comes in through the kitchen window, 2 = a fox, if somebody opens the garage door, 3 = bacteria in the pipes,
+; 4 = red fish that swim slowly after Amigo; these can be killed
 g_kind  = LV+118
 g_x     = LV+124                ; as for the mice: start, and how far they go
 g_xh    = LV+126
@@ -32,6 +33,8 @@ gy      !fill 2,0
 gdir    !fill 2,0
 gon     !fill 2,0
 gstun   !fill 2,0
+gslide  !fill 2,0               ; frames it swims round a rock
+gdead   !fill 2,0               ; frames it still floats, belly up
 gpaid   !fill 2,0               ; points only the first times
 gacc    !fill 2,0
 gbase   !byte 0
@@ -76,10 +79,12 @@ guestinit
         lda #0
         sta gdir,x
         sta gstun,x
+        sta gdead,x
+        sta gslide,x
         sta gacc,x
         ldy g_kind
         cpy #3
-        bne +
+        bcc +
         lda #1
 +       sta gon,x
         lda #3
@@ -89,11 +94,11 @@ guestinit
         lda gy
         sta gbase
         rts
-;             -  wasp fox bacteria
-k_col   !byte 0, 7, 8, 5
-k_frm   !byte 0, F_WASP1, F_FOX1, F_BACT1
-k_anim  !byte 0, 2, 8, 16       ; bit of the clock that moves them
-k_spd   !byte 0, 200, 100, 90   ; pixels a frame / 256, the fox one more
+;             -  wasp fox bacteria fish
+k_col   !byte 0, 7, 8, 5, 2
+k_frm   !byte 0, F_WASP1, F_FOX1, F_BACT1, F_FISH1
+k_anim  !byte 0, 2, 8, 16, 8       ; bit of the clock that moves them
+k_spd   !byte 0, 200, 100, 90, 120   ; pixels a frame / 256, the fox one more
 
 guests  ldy g_kind
         bne +
@@ -125,6 +130,13 @@ guests  ldy g_kind
 .g      lda gon,x
         bne +
         jmp .next
++       lda gdead,x             ; a dead fish floats up
+        beq +
+        dec gy,x
+        dec gdead,x
+        bne ++
+        dec gon,x
+++      jmp .next
 +       lda gstun,x
         beq +
         dec gstun,x             ; dizzy: stands still, harmless
@@ -140,12 +152,18 @@ guests  ldy g_kind
         adc k_spd,y
         sta gacc,x
         bcc +
-        jsr step
+        cpy #4
+        bne ++
+        jsr seek
+        jmp +
+++      jsr step
 +       ldy g_kind
         dey
         beq .wasp
         dey
         beq .hit
+        dey
+        bne .hit
         lda clock               ; bacteria float up and down
         lsr
         lsr
@@ -187,7 +205,9 @@ guests  ldy g_kind
 
 .hit    jsr .dist
         lda gas                 ; in the cloud?
-        beq .bite
+        bne .y0_207
+        jmp .bite
+.y0_207
         sec
         lda gx,x
         sbc gasx
@@ -212,7 +232,18 @@ guests  ldy g_kind
         adc #15
         cmp #31
         bcs .far
-        lda #STUN
+.caught lda g_kind
+        cmp #4
+        bne +
+        lda #40                 ; 300 points, not needed to get on
+        sta gdead,x
+        lda #3
+        tay
+        jsr score
+        lda #4
+        jsr startsfx
+        jmp .next
++       lda #STUN
         sta gstun,x
         lda gem                 ; the fox drops his diamond
         cmp #1
@@ -305,6 +336,92 @@ facing    sec
         sta gdir,x
         rts
 
+; one pixel closer to Amigo, but not through walls and not out of its half of the picture (g_min, g_max = lines)
+seek    lda gx,x
+        cmp xl
+        lda gxh,x
+        sbc xh
+        lda #0
+        bcc +
+        lda gx,x
+        eor xl
+        beq .updown
+        lda #2
++       sta gdir,x
+        jsr .side
+        jsr .wall
+        bcc .updown
+        lda gdir,x              ; back again
+        eor #2
+        jsr .side
+        lda #34
+        sta gslide,x
+.updown lda gy,x
+        sta .old
+        ldy gslide,x
+        beq +
+        dec gslide,x
+        ldy lv_slot+2,x         ; the upper fish over the rock, the lower one under it
+        cpy #8
+        jmp ++
++       cmp yl
+        beq .r3
+        bcc .down
+        bcs .rise
+++      bcc .rise
+.down   lda gy,x
+        cmp g_max,x
+        bcs .r3
+        inc gy,x
+        bne ++
+.rise   lda gy,x
+        cmp g_min,x
+        beq .r3
+        bcc .r3
+        dec gy,x
+++      jsr .wall
+        bcc .r3
+        lda .old
+        sta gy,x
+.r3     rts
+.old    !byte 0
+.side   cmp #0                  ; a = 0 right, 2 left
+        bne +
+        inc gx,x
+        bne .r3
+        inc gxh,x
+        rts
++       lda gx,x
+        bne +
+        dec gxh,x
++       dec gx,x
+        rts
+.wall   lda gx,x                ; guest x in a wall? the mouse code asks, with place 0 borrowed. carry set = yes
+        sta .w
+        lda gxh,x
+        sta .w+1
+        lda gy,x
+        sta .w+3
+        jsr .lend
+        txa
+        pha
+        jsr solid
+        pla
+        tax
+.lend   php                     ; Amigo and the guest change places
+        ldy #3                  ; xl, xh, yf, yl
+-       lda .w,y
+        pha
+        lda xl,y
+        sta .w,y
+        pla
+        sta xl,y
+        dey
+        bpl -
+        plp
+        rts
+.w      !byte 0,0,0,0
+
 ; one pixel on, turn at the end
 step    lda gdir,x
         bne .back
@@ -312,12 +429,16 @@ step    lda gdir,x
         bne +
         inc gxh,x
 +       lda gxh,x
-        bmi .stay               ; still outside the picture
+        bpl .z417
+        jmp .stay
+.z417
         lda gx,x
         cmp g_max,x
         lda gxh,x
         sbc g_maxh,x
-        bcc .stay
+        bcs .z422
+        jmp .stay
+.z422
         lda #2
         sta gdir,x
         rts
@@ -329,7 +450,9 @@ step    lda gdir,x
         cmp gx,x
         lda g_minh,x
         sbc gxh,x
-        bcc .stay
+        bcs .z434
+        jmp .stay
+.z434
         lda #0
         sta gdir,x
         rts
@@ -565,10 +688,14 @@ drawguests
         sta s7_exp
         sta .star               ; nobody dizzy yet
         lda g_kind
-        beq .mstars
+        bne .y0_676
+        jmp .mstars
+.y0_676
         ldx #1
 .d      lda gon,x
-        beq .dn
+        bne .y0_679
+        jmp .dn
+.y0_679
         lda gstun,x
         beq +
         inc .star
@@ -593,7 +720,13 @@ drawguests
 +       lda #0
         bcc +
         lda #4
-+       clc
++       sta .fr
+        lda gdead,x
+        beq +
+        lda #8
+        sta .fr
++       lda .fr
+        clc
         adc k_frm,y
         adc gdir,x
         ldy lv_slot+2,x
@@ -621,7 +754,9 @@ drawguests
         sta s_y,y
         sta s_y+1,y
 .dn     dex
-        bpl .d
+        bmi .z732
+        jmp .d
+.z732
 .mstars lda gem                 ; the diamond; with stars at the same time they take turns
         beq .nogem
         cmp #3
@@ -729,6 +864,7 @@ drawguests
         bpl -
 .r2     rts
 .star   !byte 0
+.fr     !byte 0
 .wx     !byte 0,0,0
 .wear   lda gx,x
         sta .wx

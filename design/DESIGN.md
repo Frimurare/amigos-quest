@@ -127,4 +127,9 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - The door: attribute bit 7 = cell that shows only door, `opens` in tools/garage.py makes what is outside. A new game unpacks the room again.
 - Sprites end at $79ff, packed levels load at $7a00. Program ends at $3593 (limit $3700).
 - Tests: play10 wasp, play11 fox, play12 bacteria, play13 crab; `tools/all.sh` runs everything, two at a time.
-- WANTED (Ulf): an ending when all 30 levels are done; 3 lives with 3 hearts each, 5 lives if there are more levels.
+- WANTED (Ulf): an ending when all 30 levels are done. 5 lives instead of 3 if that many levels need it (LIVES in main.asm).
+
+## v0.13
+- 3 lives with 3 hearts each, shown as AMIGOx3. A lost life starts the level again with the points and bones it began with; no lives left = GAME OVER, fire starts from level 1.
+- Two red fish in the second pipe level swim slowly after Amigo and find their way round the rocks. One fart kills them, 300 points, not needed to get on.
+- The program has two parts: $0801-$3458 (limit $3700) and $4c00-$4f67 (limit $5000, snow and sink code, loaded with the sprites; tools/split.py).
