@@ -67,4 +67,4 @@ envelope 0 two frames before each note, then gate on BEFORE writing attack/decay
 tools/solo.py records one voice at a time for timing checks. Cause 2 = a few lead notes placed wrong, corrected against the MP3.
 v0.4 (TG 20529, 20541, 20543): fart cloud; "snoring" in the MP3 was Amigo asleep (11 s in), now softer and half as often; build flag NOSNORE for recordings.
 Voice 3 (drums + chords) was silent up to v0.3: the SID envelope never rises during sustain, the gate must be cut before each drum. Fixed,
-but Ulf approved the music WITHOUT it, so it is off by default. ACMEFLAGS=-DDRUMS=1 ./build.sh turns it on. OPEN: Ulf picks A (without) or B (with).
+but Ulf approved the music WITHOUT it, so it is off by default. ACMEFLAGS=-DDRUMS=1 ./build.sh turns it on. DECIDED (TG 20551): B, with drums and chords; now always on, the flag is gone.

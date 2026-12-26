@@ -184,9 +184,6 @@ music   inc z_lage
         beq .v3
         rts
 .v3
-!ifndef DRUMS {                 ; Ulf picks: with or without drums and chords
-        rts
-}
         lda z_step              ; two frames before a drum: gate off, envelope 0
         cmp #3
         bcs .v3on
