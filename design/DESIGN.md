@@ -99,3 +99,9 @@ v0.8 (2026-12-26): levels 6-9 (tools/pipes.py): below the bubbles, two levels of
 Walls = attribute 3 (only checked while swimming). Enemies have own frame, colour, hits, speed, bob. Bone counter has two digits. Test: tools/play6.py.
 WANTED: splash screen after ref/splash.jpg with Amigo MUCH bigger (TG 20586, 20589), "PRESS FIRE ON JOYSTICK TO START", "CREATED BY MANVARG", own tune = Bark Bit Blues (TG 20588).
 Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; pack the levels and load a whole world at once (TG 20581).
+
+## v0.9 (2026-12-26): title, loading picture, packed levels
+- Name: AMIGO'S QUEST. Title picture `tools/splash.py` (multicolor bitmap), tune "Bark Bit Blues" by Manvarg as SID (`src/blues.asm`, data `src/blues.inc`), fire starts.
+- Loading picture `tools/face.py` + `src/screens.asm`: Amigo's face, "LOADING THE ...", twelve bones that turn yellow as the sectors come in.
+- Levels are packed (`tools/pack.py`) and loaded one place at a time: g1 kitchen, g2 carport and garages, g3 hot tub and pipes, at $6900. New levels: add to GROUPS and the text list in pack.py.
+- To do: way out of the tub after the crab, kitchen sink with the rat, snow with the snowblower, server corner, the rest of the 30 levels.

@@ -1,0 +1,395 @@
+; ---------------------------------------------------------------- unpacker, see tools/pack.py. u_src, u_dst set
+u_src   = $61
+u_dst   = $63
+u_cp    = $65
+unpack  ldy #0
+.next   lda (u_src),y
+        beq .end
+        inc u_src
+        bne +
+        inc u_src+1
++       cmp #128
+        bcs .copy
+        tax
+.lit    lda (u_src),y
+        sta (u_dst),y
+        inc u_src
+        bne +
+        inc u_src+1
++       inc u_dst
+        bne +
+        inc u_dst+1
++       dex
+        bne .lit
+        beq .next
+.copy   cmp #192
+        bcs .far
+        sbc #125                ; carry is clear: minus 126
+        tax
+        lda u_dst
+        clc
+        sbc (u_src),y
+        sta u_cp
+        lda u_dst+1
+        sbc #0
+        sta u_cp+1
+        jmp .off
+.far    sbc #189
+        tax
+        sec
+        lda u_dst
+        sbc (u_src),y
+        sta u_cp
+        inc u_src
+        bne +
+        inc u_src+1
++       lda u_dst+1
+        sbc (u_src),y
+        sta u_cp+1
+.off    inc u_src
+        bne .cl
+        inc u_src+1
+.cl     lda (u_cp),y
+        sta (u_dst),y
+        inc u_cp
+        bne +
+        inc u_cp+1
++       inc u_dst
+        bne +
+        inc u_dst+1
++       dex
+        bne .cl
+        beq .next
+.end    rts
+
+; ---------------------------------------------------------------- title: picture (screen $5c00, bitmap $6000), tune, until fire
+TITLEP  = $8000
+title   lda #<n_title
+        jsr load
+        sei
+        lda #<TITLEP
+        sta u_src
+        lda #>TITLEP
+        sta u_src+1
+        lda #<$5800
+        sta u_dst
+        lda #>$5800
+        sta u_dst+1
+        jsr unpack
+        ldx #0
+-       lda $5800,x
+        sta $d800,x
+        lda $5900,x
+        sta $d900,x
+        lda $5a00,x
+        sta $da00,x
+        lda $5b00,x
+        sta $db00,x
+        inx
+        bne -
+        lda #2
+        sta $dd00
+        lda #$78
+        sta $d018
+        lda #$7f
+        sta $dc0d
+        lda $dc0d
+        jsr blues_init
+        lda #0
+        sta $d020
+        sta $d021
+        lda #$d8
+        sta $d016
+        lda #251
+-       cmp $d012
+        bne -
+        lda #$3b
+        sta $d011
+        ldx #1
+        stx intitle
+.frame  lda #226                ; the text is hires
+-       cmp $d012
+        bne -
+        lda #$c8
+        sta $d016
+        lda #251
+-       cmp $d012
+        bne -
+        lda #$d8
+        sta $d016
+        jsr blues
+        lda $dc00
+        and #$10
+        bne .up
+        lda intitle
+        cmp #2
+        bne .frame              ; fire must be let go of first
+        lda #0
+        sta intitle
+        ldx #$18
+-       sta $d400,x
+        dex
+        bpl -
+        sta $d011
+        rts
+.up     lda #2
+        sta intitle
+        bne .frame
+intitle !byte 0
+
+; ---------------------------------------------------------------- loading picture: Amigo's face, text, twelve bones that turn yellow
+; bank 3: screen $cc00, bitmap $e000. a = group 1-3
+LSCR    = $cc00
+LBMP    = $e000
+LTMP    = $6900
+BONEROW = 21
+showload
+        sei
+        sta t_grp
+        lda #0
+        sta $d01a
+        sta $d015
+        sta $d011
+        sta p_n
+        sta p_acc
+        tax
+        ldy #$20                ; empty bitmap
+        lda #>LBMP
+        sta .clr+2
+        txa
+.clr    sta LBMP,x
+        inx
+        bne .clr
+        inc .clr+2
+        dey
+        bne .clr
+-       sta LSCR,x
+        sta LSCR+$100,x
+        sta LSCR+$200,x
+        sta LSCR+$300,x
+        sta $d800,x
+        sta $d900,x
+        sta $da00,x
+        sta $db00,x
+        inx
+        bne -
+        lda #<face
+        sta u_src
+        lda #>face
+        sta u_src+1
+        lda #<LTMP
+        sta u_dst
+        lda #>LTMP
+        sta u_dst+1
+        jsr unpack
+        ; the face: 16 rows of 20 cells at column 10, row 1
+        lda #<LTMP
+        sta u_src
+        lda #>LTMP
+        sta u_src+1
+        lda #<(LBMP+320+80)
+        sta u_dst
+        lda #>(LBMP+320+80)
+        sta u_dst+1
+        ldx #16
+.fr     ldy #159
+-       lda (u_src),y
+        sta (u_dst),y
+        dey
+        cpy #255
+        bne -
+        clc
+        lda u_src
+        adc #160
+        sta u_src
+        bcc +
+        inc u_src+1
++       clc
+        lda u_dst
+        adc #<320
+        sta u_dst
+        lda u_dst+1
+        adc #>320
+        sta u_dst+1
+        dex
+        bne .fr
+        lda #<(LSCR+50)
+        sta u_dst
+        sta u_cp
+        lda #>(LSCR+50)
+        sta u_dst+1
+        lda #>($d800+50)
+        sta u_cp+1
+        ldx #16
+.fc     ldy #19
+-       lda (u_src),y
+        sta (u_dst),y
+        dey
+        bpl -
+        inc u_src+1             ; the colours are 320 bytes further on
+        tya
+        clc
+        adc #65                 ; y = 255: 64
+        tay
+-       lda (u_src),y
+        sty .y
+        pha
+        tya
+        sec
+        sbc #64
+        tay
+        pla
+        sta (u_cp),y
+        ldy .y
+        iny
+        cpy #84
+        bne -
+        dec u_src+1
+        clc
+        lda u_src
+        adc #20
+        sta u_src
+        bcc +
+        inc u_src+1
++       clc
+        lda u_dst
+        adc #40
+        sta u_dst
+        sta u_cp
+        bcc +
+        inc u_dst+1
+        inc u_cp+1
++       dex
+        bne .fc
+        ; the text, letters two cells wide, row 18
+        lda #<(LBMP+18*320)
+        sta u_dst
+        lda #>(LBMP+18*320)
+        sta u_dst+1
+        ldx t_grp
+        lda #236
+-       clc
+        adc #20
+        dex
+        bne -
+        sta .ch
+        lda #20
+        sta .cnt
+.lt     ldx .ch
+        lda t_text,x
+        inc .ch
+        ldx #0
+        stx u_cp+1
+        asl
+        asl
+        asl
+        rol u_cp+1
+        adc #<lf
+        sta u_cp
+        lda u_cp+1
+        adc #>lf
+        sta u_cp+1
+        ldy #7
+.ll     lda (u_cp),y
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        tax
+        lda wide,x
+        sta (u_dst),y
+        pla
+        and #15
+        tax
+        tya
+        ora #8
+        tay
+        lda wide,x
+        sta (u_dst),y
+        tya
+        and #7
+        tay
+        dey
+        bpl .ll
+        clc
+        lda u_dst
+        adc #16
+        sta u_dst
+        bcc +
+        inc u_dst+1
++       dec .cnt
+        bne .lt
+        ldx #39
+        lda #$10
+-       sta LSCR+18*40,x
+        dex
+        bpl -
+        ; bones
+        lda #<(LBMP+BONEROW*320+16)
+        sta u_dst
+        lda #>(LBMP+BONEROW*320+16)
+        sta u_dst+1
+        ldx #12
+.bo     ldy #23
+-       lda t_bone,y
+        sta (u_dst),y
+        dey
+        bpl -
+        clc
+        lda u_dst
+        adc #24
+        sta u_dst
+        bcc +
+        inc u_dst+1
++       dex
+        bne .bo
+        ldx #35
+        lda #$e0
+-       sta LSCR+BONEROW*40+2,x
+        dex
+        bpl -
+        ldx t_grp
+        lda t_add-1,x
+        sta p_add
+        lda #0                  ; bank 3
+        sta $dd00
+        lda #$38
+        sta $d018
+        lda #6
+        sta $d020
+        sta $d021
+        lda #$d8
+        sta $d016
+        lda #$3b
+        sta $d011
+        rts
+.y      !byte 0
+.ch     !byte 0
+.cnt    !byte 0
+t_grp   !byte 0
+p_n     !byte 12                ; bones that are yellow, 12 = no picture up
+p_acc   !byte 0
+p_add   !byte 0
+; called by the loader once per sector
+fl_tick lda p_n
+        cmp #12
+        bcs +
+        lda p_acc
+        clc
+        adc p_add
+        sta p_acc
+        bcc +
+        lda p_n
+        asl
+        adc p_n
+        tax
+        lda #$70
+        sta LSCR+BONEROW*40+2,x
+        sta LSCR+BONEROW*40+3,x
+        sta LSCR+BONEROW*40+4,x
+        inc p_n
++       rts
+wide    !byte $00,$01,$04,$05,$10,$11,$14,$15,$40,$41,$44,$45,$50,$51,$54,$55
+        !source "build/loading.inc"
+face    !binary "build/face.bin"

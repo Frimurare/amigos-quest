@@ -273,4 +273,4 @@ bd_len  !byte 0, 4, 5, 2
 bd_ofs  !byte 0, 0, 4, 9
 bd_wave !byte $81,$41,$11,$11, $41,$81,$81,$81,$81, $81,$81
 bd_freq !byte $40,$12,$09,$05, $1a,$30,$48,$38,$30, $f0,$d0
-        !source "build/blues.inc"
+        !source "src/blues.inc"

@@ -1,0 +1,71 @@
+"""Small LZ packer, best parse. Stream: 0 = end; 1-127 = that many plain bytes follow; 128-191 = copy 2-65 bytes from (next byte + 1) back;
+192-255 = copy 3-66 bytes from (next two bytes, low first) back. Unpacker: src/unpack.asm"""
+import sys
+def pack(d):
+    n=len(d); INF=1<<30
+    best=[None]*n; tab={}
+    for i in range(n):                         # longest match near (offset <= 256) and far
+        a=b=(0,0)
+        k=d[i:i+2]
+        for j in reversed(tab.get(k,[])[-400:]):
+            o=i-j; L=2
+            if o<=256:
+                if a[0]<65:
+                    while L<65 and i+L<n and d[j+L]==d[i+L]: L+=1
+                    if L>a[0]: a=(L,o)
+            elif b[0]<66:
+                while L<66 and i+L<n and d[j+L]==d[i+L]: L+=1
+                if L>b[0]: b=(L,o)
+        best[i]=(a,b); tab.setdefault(k,[]).append(i)
+    cost=[INF]*(n+1); cost[n]=1; ch=[None]*n
+    for i in range(n-1,-1,-1):
+        for L in range(1,min(127,n-i)+1):
+            c=1+L+cost[i+L]
+            if c<cost[i]: cost[i]=c; ch[i]=(0,L)
+        (al,ao),(bl,bo)=best[i]
+        for L in range(2,al+1):
+            c=2+cost[i+L]
+            if c<=cost[i]: cost[i]=c; ch[i]=(1,L,ao)
+        for L in range(3,bl+1):
+            c=3+cost[i+L]
+            if c<cost[i]: cost[i]=c; ch[i]=(2,L,bo)
+    o=bytearray(); i=0
+    while i<n:
+        c=ch[i]
+        if c[0]==0: o.append(c[1]); o+=d[i:i+c[1]]
+        elif c[0]==1: o+=bytes((128+c[1]-2,c[2]-1))
+        else: o+=bytes((192+c[1]-3,c[2]&255,c[2]>>8))
+        i+=c[1]
+    o.append(0); assert unpack(o)==d; return bytes(o)
+def unpack(s):
+    o=bytearray(); i=0
+    while s[i]:
+        t=s[i]; i+=1
+        if t<128: o+=s[i:i+t]; i+=t; continue
+        if t<192: L=t-126; off=s[i]+1; i+=1
+        else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
+        for _ in range(L): o.append(o[-off])
+    return bytes(o)
+GROUPS=[(1,),(2,3,4),(5,6,7,8,9)]; BASE=0x6900
+if __name__=='__main__':
+    B='../build/'
+    for g,ls in enumerate(GROUPS,1):
+        head=b''; body=b''
+        for l in ls:
+            a=BASE+2*len(ls)+len(body); head+=bytes((a&255,a>>8)); body+=pack(open(f'{B}l{l}.bin','rb').read())
+        open(f'{B}g{g}.bin','wb').write(head+body); print('group',g,'levels',ls,len(head+body),'bytes')
+        assert BASE+len(head+body)<0xc800
+    t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
+    p=pack(t); open(B+'ti.bin','wb').write(p); print('title',len(p))
+    import font
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB']
+    line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
+    o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
+    o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
+    o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])
+    sec=[(len(open(f'{B}g{g}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
+    o+=line('t_add',[min(255,-(-12*256//x)) for x in sec])
+    from level import BONE
+    o+=line('t_bone',[sum({'.':0,'Y':1,'K':2}[r[c*4+i]]<<(6-2*i) for i in range(4)) for c in range(3) for r in BONE])
+    open(B+'loading.inc','w').write(o)
+    p=pack(open(B+'face_raw.bin','rb').read()); open(B+'face.bin','wb').write(p); print('face',len(p))

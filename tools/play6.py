@@ -10,6 +10,11 @@ def wait(f,t=20):
         if f(s): return s
         time.sleep(.01)
     print('TIMEOUT',st()); return st()
+def press_start():
+    t0=time.time()
+    while v.peek(L['intitle'])[0]!=2 and time.time()-t0<60: time.sleep(.1)
+    print('title after',round(time.time()-t0,1)); time.sleep(.6); v.screenshot('/tmp/amigo/title.png'); v.joy(16); time.sleep(.2); v.joy(0); time.sleep(4); v.screenshot('/tmp/amigo/loading.png')
+press_start()
 def go(x,extra=0):
     s=st(); b=8 if s['x']<x else 4
     v.joy(b|extra); s=wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x)); v.joy(0); return s
@@ -95,7 +100,7 @@ v.poke(0x4800+27,[27+8]); v.poke(0x4d,[5]); nextlev(6,140,7); pic('p6')
 v.poke(0x16,[250]); via((180,36),(262,40),(262,84)); print('grating shut: level still',v.peek(0x4d)[0],'x',st()['x'])
 bone('b1',256,30); via((160,34)); bone('b2',152,92); via((146,34)); bone('b3',30,30); bone('b4',40,92); via((40,146)); bone('b5',96,148)
 via((140,146),(140,36)); kill(0,snap='p6f'); 
-via((st()['x'],36),(140,36),(140,146)); kill(1); via((st()['x'],148),(140,148),(160,36),(262,36)); leave(6,276,84,7)
+via((st()['x'],36),(140,36),(140,146)); kill(1); via((st()['x'],148),(140,148),(160,36),(258,36),(258,86)); leave(6,276,84,7)
 pic('p7'); v.poke(0x16,[250]); bone('b1',112,30); kill(0,snap='p7f'); via((216,36),(216,88)); bone('b2',262,90); kill(1); via((st()['x'],90),(44,90)); bone('b3',44,122); via((44,150)); bone('b4',176,152); leave(7,285,150,8)
 pic('p8'); v.poke(0x16,[250]); via((54,152)); bone('b1',60,92); via((60,36)); kill(0,snap='p8f'); bone('b2',112,28); via((146,36),(146,92)); bone('b3',178,92); via((150,92),(150,150)); bone('b4',196,152); kill(1); via((236,150)); bone('b5',232,92); via((236,36)); leave(8,285,32,9)
 pic('p9'); v.poke(0x16,[250]); bone('b1',68,34); bone('b2',28,74); via((68,40)); bone('b3',228,34); bone('b4',264,74); via((230,60),(230,150))

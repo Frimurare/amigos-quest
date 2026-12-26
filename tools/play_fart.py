@@ -10,6 +10,11 @@ def wait(f,t=20):
         if f(s): return s
         time.sleep(.01)
     print('TIMEOUT',st()); return st()
+def press_start():
+    t0=time.time()
+    while v.peek(L['intitle'])[0]!=2 and time.time()-t0<60: time.sleep(.1)
+    print('title after',round(time.time()-t0,1)); time.sleep(.6); v.screenshot('/tmp/amigo/title.png'); v.joy(16); time.sleep(.2); v.joy(0); time.sleep(4); v.screenshot('/tmp/amigo/loading.png')
+press_start()
 def go(x,extra=0):
     s=st(); b=8 if s['x']<x else 4
     v.joy(b|extra); s=wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x)); v.joy(0); return s

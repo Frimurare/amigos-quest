@@ -88,14 +88,21 @@ level   = $4d
         * = $0801
         !byte $0c,$08,$0a,$00,$9e,$32,$30,$36,$34,$00,$00,$00
         * = $0810
+        lda #$36                ; no BASIC
+        sta $01
         lda #0
         sta $d020
         sta $d021
         sta $d011               ; dark while loading
-        lda #<n_spr
-        jsr load
+        jsr title
         lda #1
         sta level
+        sta group
+        jsr showload
+        lda #<n_spr
+        jsr load
+        lda #<n_lev
+        jsr load
         jsr loadlevel
         sei
         lda #$7f
@@ -234,7 +241,9 @@ loaderr lda #$1b                ; red border = file missing
         sta $d020
         jmp *
 n_spr   !pet "sp"
-n_lev   !pet "l1"
+n_lev   !pet "g1"
+n_title !pet "ti"
+group   !byte 0
 
 ; everything dark and quiet, then the next level file
 loadlevel
@@ -256,15 +265,37 @@ loadlevel
         sta hud,x
         dex
         bpl -
-        lda level
-        clc
-        adc #$30
+        ldx level               ; the levels of one place are loaded together
+        lda l_grp-1,x
+        cmp group
+        beq +
+        sta group
+        pha
+        jsr showload
+        pla
+        ora #$30
         sta n_lev+1
         lda #<n_lev
         jsr load
-        lda #0
+        sei
++       lda #0
+        sta $d011
         sta $d020
-        rts
+        sta $d021
+        lda #$20
+        sta $d018
+        ldx level
+        ldy l_idx-1,x
+        lda PACKED,y
+        sta u_src
+        lda PACKED+1,y
+        sta u_src+1
+        lda #<LV
+        sta u_dst
+        lda #>LV
+        sta u_dst+1
+        jmp unpack
+PACKED  = $6900
 
 ; picture, sprites and interrupts on
 showlevel
@@ -1638,5 +1669,11 @@ rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
 keep    !fill 18,0
         !source "src/fastload.asm"
-        !if >n_spr != >(n_lev+1) { !error "names on two pages" }
+        !zone z_screens {
+        !source "src/screens.asm"
+        }
+        !zone z_blues {
+        !source "src/blues.asm"
+        }
+        !if >n_spr != >(n_title+1) { !error "names on two pages" }
         !if * > LV { !error "too long" }

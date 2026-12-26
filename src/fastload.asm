@@ -13,6 +13,7 @@
 ;  with fixed timing, 12 cycles per pair.
 ; =====================================================================
 FL_PTR  = $fb                   ; 2 bytes, unused by both programs while loading
+FL_BANK = 0                     ; vic bank bits of $dd00: 0 = $c000, the loading picture stays up
 FL_DRV  = $0500                 ; drive code address (drive buffers 2-4)
 
 fl_name: !pet "ga"
@@ -27,7 +28,7 @@ fl_load:
         bne +
         lda #8
         sta $ba
-+       lda #$03                ; all serial lines released
++       lda #FL_BANK            ; all serial lines released
         sta $dd00
         jsr fl_upload
         bcc +
@@ -47,9 +48,7 @@ fl_started:
         lda #1
         sta fl_first
 fl_sector:
-        lda $d020               ; flicker the border: "yes, it is loading"
-        eor #$06
-        sta $d020
+        jsr fl_tick             ; one more bone
         jsr fl_byte
         cmp #0
         beq fl_done
@@ -86,15 +85,11 @@ fl_data:
         bne fl_data
         jmp fl_sector
 fl_done:
-        lda #0
-        sta $d020
         clc
         cli
         rts
 fl_fail:
-        lda #0
-        sta $d020
-        lda #$03
+        lda #FL_BANK
         sta $dd00
         sec
         cli
@@ -104,8 +99,8 @@ fl_fail:
 fl_byte:
 -       bit $dd00               ; wait until the drive releases CLK
         bvc -
-        ldy #$23
-        ldx #$03
+        ldy #$20+FL_BANK
+        ldx #FL_BANK
 -       lda $d012               ; do not let a badline stretch the transfer:
         and #7                  ; start only on lines x0 or x4..x7
         beq +
@@ -137,7 +132,7 @@ fl_byte:
         nop
         nop
         eor $dd00               ; +60
-        eor #$03
+        eor #FL_BANK
         nop
         nop
         nop
