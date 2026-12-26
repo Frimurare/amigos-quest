@@ -85,4 +85,5 @@ for row in range(16,23): L.stand(row,0,10,3); L.stand(row,30,40,3)
 for row in range(9,16): L.stand(row,0,2,3); L.stand(row,38,40,3)
 L.stand(9,0,7,3); L.stand(9,33,40,3)
 L.fish(230,84,24,270); L.fish(100,138,86,206)
+L.guest=4; L.mux=173; L.slots=[2,10,8,4]; L.guests=[(200,155,126,163,0),(270,92,62,100,0)]     # two red ones: in the deep and at the top
 L.write(BANDS[1][1:],BANDS[2][1:],(14,8))

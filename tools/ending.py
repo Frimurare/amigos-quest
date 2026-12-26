@@ -98,8 +98,28 @@ def fire(f,pic):
     return o
 CODE={0:0,2:1,8:2,7:3}                              # screen $28, colour 7
 def fire_bytes(o): return bytes(sum(CODE[o[r*8+y,c*4+x]]<<(6-2*x) for x in range(4)) for r in range(FH) for c in range(FW) for y in range(8))
+def game(bm,sc,co,pic):                              # the files for title/ending.asm
+    import json
+    fr=[fire_bytes(fire(f,pic)) for f in range(NF)]
+    for r in range(FH):
+        for c in range(FW):
+            i=(FR+r)*CW+FC+c; bm[i*8:i*8+8]=fr[0][(r*FW+c)*8:(r*FW+c)*8+8]; sc[i]=0x28; co[i]=7
+    pos=[]
+    for r in range(17,22):
+        for c in range(6,13):
+            z=pic[r*8:r*8+8,c*4:c*4+4]==7; i=r*CW+c
+            if not z.any() or not (part[r*8:r*8+8,c*4:c*4+4][z]=='floor').all(): continue
+            k=[None,sc[i]>>4,sc[i]&15,co[i]]; j=k.index(7)
+            if j!=3:                                # yellow must be the colour in the colour ram
+                k[j],k[3]=k[3],7; sc[i]=k[1]<<4|k[2]; co[i]=7
+                for y in range(8): b=bm[i*8+y]; bm[i*8+y]=sum(({j:3,3:j}.get(b>>q&3,b>>q&3))<<q for q in (0,2,4,6))
+            pos.append((r,c))
+    col=[[7 if not G or not((r+c+f)%2 or G>1) else 8 if G>1 and (r+c)%3==0 else 10 for r,c in pos] for f,G in enumerate(GLOWS)]
+    json.dump({'pos':[(r-17)*40+c for r,c in pos],'col':col},open('../title/end_glow.json','w'))
+    sc+=bytes([0x10]*15+[0xf0]*25+[0x70]*40+[0xb0]*40); co+=bytes(120); bm+=bytes(960)
+    open('../title/end_pic.bin','wb').write(bytes(co)+bytes(24)+bytes(sc)+bytes(24)+bytes(bm)); open('../title/end_fire.bin','wb').write(b''.join(fr)); print('glowing cells',len(pos))
 if __name__=='__main__':
-    pic=convert()[3]; import font
+    q=convert(); game(bytearray(q[0]),bytearray(q[1]),bytearray(q[2]),q[3]); pic=q[3]; import font
     v=np.zeros((200,320),int); v[:H]=np.repeat(pic,2,1)
     fr=[fire(f,pic) for f in range(NF)]; data=[fire_bytes(o) for o in fr]; open('../build/end_fire.bin','wb').write(b''.join(data)); print('fire',len(b''.join(data)),'bytes')
     def text(row,t,k,c=None):

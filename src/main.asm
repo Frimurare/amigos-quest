@@ -99,6 +99,8 @@ level   = $4d
         sta $d021
         sta $d011               ; dark while loading
         jsr title
+restart ldx #255
+        txs
         lda #1
         sta level
         sta group
@@ -255,6 +257,7 @@ loaderr lda #$1b                ; red border = file missing
 n_spr   !pet "sp"
 n_lev   !pet "g1"
 n_title !pet "ti"
+n_end   !pet "en"
 group   !byte 0
 
 ; everything dark and quiet, then the next level file
@@ -334,11 +337,12 @@ nextlevel
         lda level
         cmp #NLEVELS+1
         bcc +
-        lda #1                  ; that was the last one so far: from the start
-        sta level
-        jsr loadlevel
-        jsr newgame
-        jmp showlevel
+        lda #6                  ; that was the last one: the ending
+        jsr showload
+        lda #<n_end
+        jsr load
+        jsr $8000
+        jmp restart
 +       jsr loadlevel
         ldx #19
 -       lda hud,x
@@ -1836,7 +1840,9 @@ irq_room                        ; the last score line is all yellow, change ther
         sta $d022
         lda lv_mux
         beq tofloor
-        ldx #<irq_mux
+        cmp lv_split            ; in the hot tub the colours change first
+        bcs tofloor
+tomux   ldx #<irq_mux
         ldy #>irq_mux
         jmp setirq
 tofloor lda lv_split
@@ -1867,7 +1873,10 @@ irq_mux ldx #3                  ; halfway down sprites 2-5 become two other anim
         sta $d02a
         lda scol+10
         sta $d02c
-        jmp tofloor
+        lda lv_mux
+        cmp lv_split
+        bcc tofloor
+        bcs tobot
 irq_floor                       ; black line above the checkered floor
         ldx lv_bg+3
         ldy lv_bg+5
@@ -1892,7 +1901,11 @@ irq_floor                       ; black line above the checkered floor
         stx $d021
         sty $d023
         sta $d022
-        lda #251
+        lda lv_mux
+        cmp lv_split
+        bcc tobot
+        jmp tomux
+tobot   lda #251
         ldx #<irq_bottom
         ldy #>irq_bottom
 setirq  sta $d012
@@ -1933,7 +1946,7 @@ keep    !fill 18,0
         !zone z_screens {
         !source "src/screens.asm"
         }
-        !if >n_spr != >(n_title+1) { !error "names on two pages" }
+        !if >n_spr != >(n_end+1) { !error "names on two pages" }
 mainend
         !if * > LV { !error "too long" }
         * = $4c00               ; between the level and the sprites: loaded with the sprites, see build.sh

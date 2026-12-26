@@ -58,13 +58,13 @@ if __name__=='__main__':
     t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
     p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); open(B+'ti.bin','wb').write(p); print('title',len(p))
     import font
-    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','ALMOST HOME']
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','ALMOST HOME','GOOD NIGHT AMIGO']
     line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
     o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])
     sec=[(len(open(f'{B}g{g}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
-    o+=line('t_add',[min(255,-(-12*256//x)) for x in sec])
+    o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[45]])        # 45 = the ending, built later
     from level import BONE
     o+=line('t_bone',[sum({'.':0,'Y':1,'K':2}[r[c*4+i]]<<(6-2*i) for i in range(4)) for c in range(3) for r in BONE])
     open(B+'loading.inc','w').write(o)

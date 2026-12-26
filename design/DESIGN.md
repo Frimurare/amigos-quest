@@ -145,11 +145,19 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - A spider goes up and down on its thread from the ceiling lamp. Mice on the floor and on the table.
 - Exit: Amigo's own bed in the corner, where he curls up when all bones are found. That leads straight into the ending Ulf wants.
 - v0.15: built and playable as level 12 (tools/conserv.py, src/home.asm, lv_kind 3, group g5). The fire is four pictures of 2 x 3 chars (lv_ring), changed every 8 frames. The stove costs a heart and throws Amigo up. Spider = guest kind 6.
-  When everything is found, stars show the way to the bed; there he falls asleep, fire goes on (from level 1 until the ending exists).
+  When everything is found, stars show the way to the bed; there he falls asleep, fire goes on and the ending comes.
 - Sprites end at $7dff, packed levels load at $7e00. Program ends at $362c (limit $3700), extra part at $4ffd (limit $5000): nearly full, new code needs room made first.
 
 ## The ending (Ulf TG 20659 and 20660)
 - Ulf makes a picture: Amigo asleep in front of the stove. Shown when the last level is done, with its own tune.
 - Shows the points. A high score: write your name, the letters glitter.
 - Discreetly at the bottom: PRESS FIRE TO START AGAIN.
-- Picture: ref/ending.png (from Ulf) -> tools/ending.py, 40 x 22 cells, own palette for every part of the room, bricks and Amigo's face by hand; three text rows below. Not in the game yet. Ulf makes the tune. Wanted: fire that flickers.
+- Picture: ref/ending.png (from Ulf) -> tools/ending.py, 40 x 22 cells, own palette for every part of the room, bricks and Amigo's face by hand; three text rows below.
+- v0.16: in the game. File "en" on the disk, loaded at $8000 after the last level (title/ending.asm): packed picture, eight pictures of the fire with its light on the floor, the tune, the points and the best score.
+  A better score: name of 8 letters by joystick (up/down letter, left/right place, fire when done) or keyboard (return when done). Best score and name are kept at $0340 until the computer is switched off, not on the disk.
+- ref/ending.png is not in git; tools/ending.py turns it into title/end_pic.bin, end_fire.bin and end_glow.json, which are.
+- Tune: Pixel Breeze by manvarg, a waltz (src/breeze.asm, tools/breeze). Every pulse follows the recording, short notes swing, slower from 66 s on. tools/breeze/check.py compares: 93-100 % of the notes begin within 40 ms.
+
+## v0.16
+- Hot tub (level 6): two red fish, one in the deep and one near the surface. The raster line where the sprites change (lv_mux) may now be below the line where the colours change (lv_split).
+- Tests: play21 and 22 fish in the hot tub, play23-25 the ending.
