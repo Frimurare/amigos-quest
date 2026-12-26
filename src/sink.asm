@@ -5,26 +5,27 @@ SURF1   = 74
 RIM     = 8*40+27               ; where the jet crosses the far edge
 sinkinit
         lda lv_kind
-        beq .sr
+        cmp #1
+        bne .sr
         lda #0
         sta phase
         sta lv_water
         lda #SURF0
         sta surf
-        lda #SURF0+50
+        lda #SURF0+49
         sta lv_split
 .dryjet lda SCREEN+RIM+1        ; no water from the tap
         sta SCREEN+RIM
         lda COLSRC+RIM+1
         sta $d800+RIM
-        jsr .ring
+        jsr ringptr
         lda #0
         ldy #15
 -       sta (ptr),y
         dey
         bpl -
 .sr     rts
-.ring   lda lv_ring             ; ptr = the first moving char
+ringptr lda lv_ring             ; ptr = the first moving char
         sta ptr
         lda #0
         ldx #3
@@ -37,7 +38,8 @@ sinkinit
         rts
 
 sink    lda lv_kind
-        beq .sr
+        cmp #1
+        bne .sr
         lda phase
         beq .sr
         cmp #2
@@ -47,7 +49,7 @@ sink    lda lv_kind
         sta SCREEN+RIM
         lda #9
         sta $d800+RIM
-        jsr .ring               ; the jet falls two lines a frame
+        jsr ringptr               ; the jet falls two lines a frame
         lda clock
         asl
         eor #15
@@ -130,10 +132,10 @@ sink    lda lv_kind
         jmp startsfx
 .level  lda surf
         clc
-        adc #50
+        adc #49
         sta lv_split
         sec
-        sbc #60
+        sbc #59
         sta lv_water
         rts
 phase   !byte 0

@@ -94,7 +94,7 @@ title   lda #<n_title
         lda #$7f
         sta $dc0d
         lda $dc0d
-        jsr blues_init
+        jsr $9400               ; the tune comes with the picture, title/blues_ovl.asm
         lda #0
         sta $d020
         sta $d021
@@ -117,7 +117,7 @@ title   lda #<n_title
         bne -
         lda #$d8
         sta $d016
-        jsr blues
+        jsr $9403
         lda $dc00
         and #$10
         bne .up
@@ -141,7 +141,7 @@ intitle !byte 0
 ; bank 3: screen $cc00, bitmap $e000. a = group 1-3
 LSCR    = $cc00
 LBMP    = $e000
-LTMP    = $7000
+LTMP    = $7200
 BONEROW = 21
 showload
         sei

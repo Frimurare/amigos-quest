@@ -111,3 +111,9 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - The surface is the raster split line, so the water rises and falls a line at a time. Thing kinds: 2 = tap, 3 = plug (sits tight until the sink is full). hp 0 = cannot be hurt.
 - The big rat is two foes side by side (frames RATA/RATB). Sprites now end at $6f00, packed levels load at $7000.
 - Test: `tools/vice.sh tools/play7.py build/t7`. Next: the snow level with the snowblower.
+
+## v0.11 (2026-12-26): level 11 = the garden in snow
+- `tools/snow.py` (picture), `src/snow.asm` (snowfall, snowblower, tunnel), level parameter `lv_kind` = 2. The drift is too high to climb; touch the handles of the snowblower and it digs a tunnel through it, once.
+- Two mice come out when the tunnel is open. The cellar door in the shed opens when everything is found; it will lead to the server corner in the basement.
+- The title tune is now an overlay in `ti` ($9400), so the program ends at $2d4e. Sprites end at $7100, packed levels load at $7200.
+- Tests: `tools/vice.sh tools/play8.py build/t8` (the level), `play9.py` (the snow is back after game over). Next: the server corner.

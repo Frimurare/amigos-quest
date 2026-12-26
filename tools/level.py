@@ -5,7 +5,7 @@ BONE=[".KKK....KKK.","KYYYK..KYYYK","KYYYYKKYYYYK",".KYYYYYYYYK.",".KYYYYYYYYK."
 BALL=["..KKKK..",".KOOOOK.","KOYOOOOK","KOOOOOOK","KOOOOOOK","KOOOOOOK",".KOOOOK.","..KKKK.."]
 class Level:
     def __init__(s,p,number,name):
-        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0
+        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]
         p.rect(0,15,320,1,Y)
         for c,t,k in((1,'AMIGO',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
@@ -35,6 +35,12 @@ class Level:
                 r1=s.p.cell(col0+i,row); assert r1,'wall behind a thing'
                 if r1[0] not in chars: chars.append(r1[0])
                 wc.append(chars.index(r1[0])); wk.append(r1[1])
+        bc,bk=[],[]                      # single cells the program puts in later: eight rows of one letter each
+        for t in s.behind:
+            b1,m1,m2=s.p.regs(22); k=(set(x for z in t for x in z)-{b1,m1,m2}) or {1}; assert len(k)==1; f=k.pop(); m={b1:0,m1:1,m2:2}; m.setdefault(f,3)
+            z=bytes(sum(m[x]<<(6-2*i) for i,x in enumerate(r)) for r in t)
+            if z not in chars: chars.append(z)
+            bc.append(chars.index(z)); bk.append(8|f)
         print(s.name,len(chars),'chars',len(bad),'bad cells'); [print(' ',b) for b in bad[:30]]
         assert not bad and len(chars)<=256 and len(s.mice)==2 and len(s.items)<=6
         q=lambda f:[f(m) for m in s.mice]
@@ -50,5 +56,6 @@ class Level:
         for i in(1,2,3,4): P+=[z[i] for z in e]
         P+=list(s.exit)+[s.kind]
         assert len(P)==106
+        P+=(bc+[0]*6)[:6]+(bk+[0]*6)[:6]
         pad=lambda b,n: bytes(b).ljust(n,b'\0')
         open(f'../build/l{s.n}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))

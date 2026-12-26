@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 10
+NLEVELS = 11
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -31,7 +31,7 @@ lv_spd  = LV+99
 lv_bob  = LV+101
 lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
 lv_ey   = LV+104
-lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat
+lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
 COLSRC  = $3800
 ATTR    = $3c00
@@ -156,6 +156,7 @@ main    lda tick
         jsr nextlevel
         jmp main
 +       jsr draw
+        jsr snow
         jmp main
 
 ; the chars that move: two rings of 16 bytes roll up, the surface rolls sideways
@@ -299,7 +300,7 @@ loadlevel
         lda #>LV
         sta u_dst+1
         jmp unpack
-PACKED  = $7000
+PACKED  = $7200
 
 ; picture, sprites and interrupts on
 showlevel
@@ -430,7 +431,7 @@ startlevel
         sta ground
         lda #100
         sta safe
-        rts
+        jmp snowinit
 
 ; ---------------------------------------------------------------- joystick, port 2
 readjoy lda joy
@@ -769,7 +770,7 @@ swim    !byte 0
         lda #18
         sta yl
 +       lda vyl
-        bmi .done
+        bmi .up
         lda yl
         clc
         adc #21
@@ -791,6 +792,20 @@ swim    !byte 0
         sta vyf
         sta vyl
 .done   rts
+.up     lda lv_kind             ; the roof of the snow tunnel
+        cmp #2
+        bne .done
+        jsr solid
+        bcc .done
+        lda oldfeet
+        sec
+        sbc #21
+        sta yl
+        lda #0
+        sta yf
+        sta vyf
+        sta vyl
+        rts
 
 ; a cloud where Amigo's tail is, for one second
 fart    inc farted
@@ -1308,7 +1323,8 @@ s_dy    !byte 4,11,19
 found   dec left
         bne +
         lda lv_kind             ; the sink opens when the water is gone
-        bne +
+        cmp #1
+        beq +
         lda lv_ex
         beq .allof
         jsr swapexit
@@ -1673,9 +1689,23 @@ irq_floor                       ; black line above the checkered floor
         lda lv_split
 -       cmp $d012
         bcs -
+        lda lv_split            ; change in the border, after the line has been drawn
+        and #7
+        cmp #2                  ; a bad line: the loop has already waited that long
+        beq +
+        pha
+        pla
+        pha
+        pla
+        pha
+        pla
+        pha
+        pla
+        nop
+        nop
++       lda lv_bg+4
         stx $d021
         sty $d023
-        lda lv_bg+4
         sta $d022
         lda #251
         ldx #<irq_bottom
@@ -1703,14 +1733,14 @@ rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
 keep    !fill 18,0
         !source "src/fastload.asm"
+        !zone z_snow {
+        !source "src/snow.asm"
+        }
         !zone z_sink {
         !source "src/sink.asm"
         }
         !zone z_screens {
         !source "src/screens.asm"
-        }
-        !zone z_blues {
-        !source "src/blues.asm"
         }
         !if >n_spr != >(n_title+1) { !error "names on two pages" }
         !if * > LV { !error "too long" }

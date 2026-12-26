@@ -103,6 +103,17 @@ for half in 'ab':
     for k,v in RATS:
         n='rat'+half+k; m=[z[::-1] for z in v]; a,b=(0,24) if half=='a' else (24,48)
         SHEET.append((n,[z[a:b] for z in v],9)); LEFT[n]=[z[a:b] for z in m]
+# the snowblower, 48 pixels wide as well: blowa = left half, blowb = right half, frame 2 where the left-facing one would be
+BLOW=["................ggg.....","...............ggggg....",".KKK..........ggg.K.....","KK.KK.........gg........","...KgggK......gg........","...KgwgK......gg........","....KKKK......gg........",
+ ".....KK..KKKK.gg........","......KKgggggggggggggggg","......KKgwwggggggggggggg","......KKgwwggggggggggggg",".......KKKKKKKggggKKKKKg",".......KwKKwKKgggKwKwKwK",".......KKKKKKKgggKKwKwKK",
+ "....KKKKKKKKKKgggKwKwKwK","...KKwKKwKKwKKgggKKwKwKK","...KwwKKwKKwwKgggKwKwKwK","...KKwKKwKKwKKgggKKwKwKK","....KKKKKKKKKKggggKKKKKg","..............gggggggggg","...............KKKKKKKKK"]
+def turn(rows):
+    o=list(rows)
+    for y in range(12,18): o[y]=o[y][:18]+{'wKwKw':'KwKwK','KwKwK':'wKwKw'}[o[y][18:23]]+o[y][23]
+    o[15]=o[15][:3]+'KwKKwKKwKKK'+o[15][14:]; o[16]=o[16][:3]+'KwwKwKwKKwK'+o[16][14:]; o[17]=o[17][:3]+'KKKwKKwKKwK'+o[17][14:]
+    return o
+B1,B2=(edge48(wide(z)) for z in (BLOW,turn(BLOW)))
+for n,a,b in (('blowa',0,24),('blowb',24,48)): SHEET.append((n,[z[a:b] for z in B1],8)); LEFT[n]=[z[a:b] for z in B2]
 for k,v in (('cloud',CLOUD),('puff',PUFF)): SHEET.append((k,norm(v),13))
 def preview(path,bg=4,z=8):
     n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])
