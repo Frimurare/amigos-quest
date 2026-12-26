@@ -1,4 +1,4 @@
-; ---------------------------------------------------------------- music player, once per frame
+; ---------------------------------------------------------------- music player, called by the raster interrupt
 STEPLEN = 5
 z_lead  = $34                   ; pointer
 z_step  = $36                   ; frames left of the step
@@ -88,12 +88,12 @@ music   inc z_lage
         sta $d400
         lda nhi,x
         sta $d401
+        lda #$41                ; gate first, envelope after: the other way round
+        sta $d404               ; two notes out of three start 33 ms late
         lda #$08
         sta $d405
         lda #$a8
         sta $d406
-        lda #$41
-        sta $d404
 .bass   ldx z_s16               ; --- bass
         ldy m_bass,x
         beq .drum
@@ -109,12 +109,12 @@ music   inc z_lage
         sta $d409
         lda #6
         sta $d40a
+        lda #$41
+        sta $d40b
         lda #$07
         sta $d40c
         lda #$86
         sta $d40d
-        lda #$41
-        sta $d40b
 .drum   ldx z_bar               ; --- drums
         lda m_fill,x
         ora z_s16
@@ -149,8 +149,8 @@ music   inc z_lage
         cmp #1
         bne +
         lda z_step
-        cmp #2
-        bcc .leadoff
+        cmp #3                  ; two frames before the next note: hard restart,
+        bcc .leadoff            ; else the sid's envelope starts it up to 33 ms late
 +       lda z_lage
         cmp #9
         bcc .bassgate
@@ -166,12 +166,18 @@ music   inc z_lage
         sta $d401
         jmp .bassgate
 .leadoff
+        lda #0
+        sta $d405
+        sta $d406
         lda #$40
         sta $d404
 .bassgate
         lda z_step
-        cmp #3
+        cmp #2
         bne +
+        lda #0
+        sta $d40c
+        sta $d40d
         lda #$40
         sta $d40b
 +       lda sfx                 ; voice 3 is lent to the sound effects

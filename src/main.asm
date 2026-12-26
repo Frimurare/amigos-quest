@@ -112,8 +112,6 @@ main    lda tick
 -       cmp tick
         beq -
         inc clock
-        jsr sound
-        jsr music
         lda won
         beq +
         jsr winner
@@ -807,6 +805,8 @@ draw    lda #F_STAND
 
 ; ---------------------------------------------------------------- sound effects, voice 3
 startsfx
+        php
+        sei
         sta sfx
         sty tmp2
         tay
@@ -825,6 +825,7 @@ startsfx
         lda s_wave-1,y
         sta $d412
         ldy tmp2
+        plp
         rts
 sound   ldy sfx
         beq +
@@ -882,6 +883,8 @@ irq_bottom                      ; line 251: score line colours, sprites
         lda s_on
         sta $d015
         inc tick
+        jsr sound               ; here, so that a busy frame never delays the music
+        jsr music
         lda #64
         ldx #<irq_room
         ldy #>irq_room

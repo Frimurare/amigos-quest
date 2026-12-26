@@ -63,3 +63,6 @@ REQUESTED, NOT BUILT:
 - Fart cloud (Ulf TG 20529): fire + down drops a fart cloud that stays one second and hurts enemies.
   (Down alone drops through platforms, fire alone barks; the combination must do neither.)
 - GitHub: private repo while developing, public when finished (Ulf TG 20527-20528). Name not decided.
+MUSIC FIX (v0.3, TG 20533 "otakt"): cause 1 = the SID envelope delay bug, notes started up to 33 ms late. Cure in src/music.asm: gate off and
+envelope 0 two frames before each note, then gate on BEFORE writing attack/decay/sustain. Player moved to the raster interrupt.
+tools/solo.py records one voice at a time for timing checks. Cause 2 = a few lead notes placed wrong, corrected against the MP3.
