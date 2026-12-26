@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 2
+NLEVELS = 4
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -20,6 +20,8 @@ i_y     = LV+30
 i_kind  = LV+36
 i_lo    = LV+42
 i_hi    = LV+48
+i_wall  = LV+54                 ; three chars and three colours of wall behind each
+i_wcol  = LV+72
 COLSRC  = $3800
 ATTR    = $3c00
 CHARS   = $4000
@@ -799,22 +801,28 @@ items   ldx nitems
         bpl .i
         rts
 
-erase   jsr i_ptr               ; remember the three cells and paint them over
-        ldy #0
-        sec                     ; the wall behind = the row above
+erase   jsr i_ptr               ; remember the three cells, then the wall behind them
         lda ptr
-        sbc #40
         sta ptr3
         lda ptr+1
-        sbc #0
+        clc
+        adc #$d8->SCREEN
         sta ptr3+1
+        stx tmp
+        lda k_lo,x              ; = 3 * x
+        tax
+        ldy #0
 -       lda (ptr),y
         sta (ptr2),y
-        lda (ptr3),y
+        lda i_wall,x
         sta (ptr),y
+        lda i_wcol,x
+        sta (ptr3),y
+        inx
         iny
         cpy #3
         bne -
+        ldx tmp
         rts
 ptr3    = $32
 ptr2    = $30

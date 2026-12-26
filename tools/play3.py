@@ -1,0 +1,67 @@
+# run by vicemon.py on the emulator machine: plays levels 3 and 4 and takes pictures
+import re
+L={m.group(1):int(m.group(2),16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)',l) for l in open('/tmp/amigo/labels.txt')) if m}
+def z(a,n=1): return v.peek(a,n)
+def st(): d=z(0,64); return dict(x=d[0x0a]+256*d[0x0b],y=d[0x0d],g=d[0x10],h=d[0x17],left=d[0x1e],won=d[0x1c],mst=list(d[0x28:0x2a]),mg=list(d[0x2a:0x2c]),mx=d[0x20],idle=d[0x15],tick=d[2])
+def wait(f,t=20):
+    e=time.time()+t
+    while time.time()<e:
+        s=st()
+        if f(s): return s
+        time.sleep(.01)
+    print('TIMEOUT',st()); return st()
+def go(x,extra=0):
+    s=st(); b=8 if s['x']<x else 4
+    v.joy(b|extra); s=wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x)); v.joy(0); return s
+def shot(n): v.screenshot(f'/tmp/amigo/{n}.png'); print(n,st(),flush=True)
+t0=time.time()
+wait(lambda s:s['h']==3 and s['left']==5,60); time.sleep(2.5); print('running after',round(time.time()-t0,1),'s real time'); shot('1_start')
+def jump(x=None):               # straight up, then steer to x in the air
+    v.joy(1); s0=st(); wait(lambda s:s['g']==0,3)
+    if x is not None:
+        b=8 if s0['x']<x else 4
+        v.joy(1|b); wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x),4)
+    v.joy(1); s=wait(lambda s:s['g']!=0,4); v.joy(0); return s
+
+
+def nextlev(n,x0,left):
+    v.poke(0x1c,[1]); time.sleep(.4); v.joy(16); time.sleep(.15); v.joy(0); time.sleep(.5)
+    s=wait(lambda s:v.peek(0x4d)[0]==n and s['x']==x0 and s['won']==0 and s['left']==left,40); time.sleep(2.2); print('LEVEL',n,s,flush=True)
+def J(name,x,y):                 # jump to x, tell if we ended at height y
+    v.poke(0x16,[250]); s=jump(x); time.sleep(.3); s=st(); print(('ok  ' if s['y']==y else 'MISS'),name,s['x'],s['y'],'want',y,'left',s['left'],flush=True); return s['y']==y
+def down():
+    for _ in range(6):
+        if st()['y']>=163: return
+        v.joy(2); time.sleep(1.2); v.joy(0); time.sleep(.3)
+def hunt(n,climb):
+    for _ in range(14):
+        v.poke(0x16,[250]); s=st()
+        if s['mg'][n] or s['won']: return
+        my=v.peek(0x24+n)[0]
+        if s['y']!=my:
+            down()
+            if my<163: climb()
+            continue
+        m=v.peek(0x20,4); f=m[n]+256*m[2+n]
+        if abs(f-s['x'])>50: go(f+(40 if s['x']>f else -40)); continue
+        v.joy(8 if f>s['x'] else 4); time.sleep(.05); v.joy(16); time.sleep(.2); v.joy(0)
+        if st()['mst'][n]: m=v.peek(0x20,4); go(m[n]+256*m[2+n])
+    print('mouse',n,'NOT caught',st())
+nextlev(2,20,6)
+nextlev(3,18,6); shot('d1')
+def roof3(): go(52); J('bonnet',76,131); go(92); J('roof',150,107)
+roof3(); go(160); shot('d2'); J('straight up for the meatball',None,107)
+go(150); J('left shelf',96,67); go(20); shot('d3')
+down(); roof3(); go(168); J('right shelf',216,67); go(256); shot('d4')
+down(); go(262); J('tyres',284,131); shot('d5')
+def shelf3(): roof3(); go(168); J('right shelf',216,67)
+hunt(0,shelf3); hunt(1,None); print('END 3',st()); shot('d6')
+if not st()['won']: print('LEVEL 3 NOT DONE')
+nextlev(4,18,6); shot('e1')
+J('tyre stack',36,115); shot('e2')
+def roof4(): 
+    go(236); J('bonnet',228,131); go(208); J('roof',150,107)
+down(); roof4(); shot('e3'); J('shelf from the roof',None,67)
+def shelf4(): roof4(); go(140); J('long shelf',156,67)
+go(196); go(290); shot('e4')
+hunt(0,shelf4); hunt(1,None); print('END 4',st()); shot('e5')

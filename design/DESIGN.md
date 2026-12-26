@@ -77,3 +77,8 @@ MECHANICS IN ULF'S OWN WORDS (TG 20553), NOT BUILT:
 - Kitchen sink: you can go down through it, but a big rat sits at the bottom and blocks. Tap the water on -> it drowns; let the water out again -> you can pass.
 - He loves the kitchen level; build on with the other levels in the same style.
 PHOTOS WE HAVE: Amigo (5), Tesla, Mercedes, Model T, snowblower. MISSING: hot tub (square), house/garden, living room, kitchen, basement/server rack, garage/carport.
+
+v0.6 (2026-12-26): levels 3 and 4 = the garage, one door each (Ulf TG 20558-20559): Tesla behind the left door, Mercedes behind the right (the cars in the garage photo are not there any more). tools/garage.py.
+Level file now also holds the wall behind each bone/meatball (+54 chars, +72 colours). Tests: tools/play3.py (levels 3+4), tools/teaser.py (pictures).
+NEW PHOTOS (ref/, not in git): garage.jpg, new1-3 = square hot tub (black marbled rim, grey panels, green light in the water, black lid; yellow brick wall, glass veranda), new4 = the back of the house in snow at night, new5 = server corner: white wall cabinet with glass door, round white access point, black tower PC, pine panel.
+NEXT: hot tub/underwater level, kitchen sink with the rat, snow level with the snowblower, server corner.

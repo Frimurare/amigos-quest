@@ -15,26 +15,28 @@ class Pic:
         for j,r in enumerate(rows):
             for i,ch in enumerate(r):
                 if ch!='.': s.rect(x+i*wide,y+j,wide,1,key[ch])
+    def cell(s,c,r):                 # -> (8 bytes, colour) or None when the colours do not fit
+        b,m1,m2=s.regs(r)
+        px=[s.p[r*8+j][c*8:c*8+8] for j in range(8)]
+        used={v for q in px for v in q}
+        pairs=all(q[i]==q[i+1] for q in px for i in(0,2,4,6))
+        free=used-{b,m1,m2}
+        if used=={b}: return bytes(8),1
+        if r not in s.hr and pairs and len(free)<=1 and all(f<8 for f in free):
+            f=(list(free) or [1])[0]; k={b:0,m1:1,m2:2}; k.setdefault(f,3)
+            return bytes(sum(k[q[i*2]]<<(6-2*i) for i in range(4)) for q in px),8|f
+        if len(used-{b})==1 and (r in s.hr or max(used-{b})<8):
+            f=list(used-{b})[0]; return bytes(sum((q[i]==f)<<(7-i) for i in range(8)) for q in px),f
     def convert(s,reserved):         # reserved: list of 8-byte chars that get the first numbers
         chars=[bytes(c) for c in reserved]; idx={}
         for i,c in enumerate(chars): idx.setdefault(c,i)
         scr=[];col=[];bad=[]
         for r in range(25):
-            b,m1,m2=s.regs(r)
             for c in range(40):
-                px=[s.p[r*8+j][c*8:c*8+8] for j in range(8)]
-                used={v for q in px for v in q}
-                pairs=all(q[i]==q[i+1] for q in px for i in(0,2,4,6))
-                free=used-{b,m1,m2}
-                if used=={b}: data=bytes(8); cc=1
-                elif r not in s.hr and pairs and len(free)<=1 and all(f<8 for f in free):
-                    f=(list(free) or [1])[0]; k={b:0,m1:1,m2:2}; k.setdefault(f,3)
-                    data=bytes(sum(k[q[i*2]]<<(6-2*i) for i in range(4)) for q in px); cc=8|f
-                elif len(used-{b})==1 and (r in s.hr or max(used-{b})<8):
-                    f=list(used-{b})[0]; data=bytes(sum((q[i]==f)<<(7-i) for i in range(8)) for q in px); cc=f
-                else: bad.append((c,r,sorted(used),'pairs' if pairs else 'hires')); data=bytes(8); cc=1
-                if data not in idx: idx[data]=len(chars); chars.append(data)
-                scr.append(idx[data]); col.append(cc)
+                z=s.cell(c,r)
+                if not z: bad.append((c,r,sorted({v for j in range(8) for v in s.p[r*8+j][c*8:c*8+8]}))); z=(bytes(8),1)
+                if z[0] not in idx: idx[z[0]]=len(chars); chars.append(z[0])
+                scr.append(idx[z[0]]); col.append(z[1])
         return chars,scr,col,bad
     def image(s):
         im=Image.new('RGB',(320,200)); im.putdata([PAL[v] for r in s.p for v in r]); return im
