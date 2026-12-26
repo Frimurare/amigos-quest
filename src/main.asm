@@ -44,8 +44,15 @@ mxh     = $22
 my      = $24
 mdir    = $26
 mstate  = $28                   ; 0 runs, 1-255 stunned frames left
-mgone   = $2a                   ; 0 here, 1 caught
-mhit    = $2c
+mgone   = $2a                   ; 0 here, 1 gone, 2-255 knocked out, frames left
+gas     = $44                   ; frames left of the fart cloud
+gasx    = $45                   ; 2
+gasy    = $47
+nogas   = $48                   ; frames until the next one is ready
+farted  = $49                   ; let go of fire first
+pose    = $4a
+firet   = $4b
+dropt   = $4c
 
         * = $0801
         !byte $0c,$08,$0a,$00,$9e,$32,$30,$36,$34,$00,$00,$00
@@ -83,13 +90,13 @@ mhit    = $2c
         sta $d025               ; white
         lda #10
         sta $d026               ; pink
-        lda #%00101010
+        lda #%01101010
         sta $d01c
         lda #0
         sta $d017
         sta $d01d
         sta $d01b
-        ldx #5
+        ldx #6
 -       lda sprcol,x
         sta $d027,x
         dex
@@ -148,7 +155,7 @@ loaderr lda #$1b                ; red border = file missing
 
 n_spr   !pet "sprites"
 n_lev   !pet "kitchen"
-sprcol  !byte 0,15,0,12,0,12
+sprcol  !byte 0,15,0,12,0,12,13
 
 newgame lda #3
         sta hearts
@@ -208,6 +215,12 @@ restart lda #50                 ; back to the start, by the bowl
         sta idle
         sta idle+1
         sta joyold
+        sta gas
+        sta nogas
+        sta farted
+        sta pose
+        sta firet
+        sta dropt
         lda #2
         sta ground
         lda #100
@@ -252,8 +265,34 @@ amigo   lda safe
         eor #$ff
         and joy
         sta tmp                 ; newly pressed
+        lda nogas
+        beq +
+        dec nogas
++       lda joy                 ; fire + down = fart
+        and #$12
+        cmp #$12
+        bne .nofart
+        lda #0
+        sta firet
+        sta bark
+        lda farted
+        ora nogas
+        bne .nobark
+        jsr fart
+        jmp .nobark
+.nofart lda joy
         and #$10
+        bne +
+        sta farted
++       lda tmp
+        and #$10
+        beq +
+        lda #5                  ; wait a moment, maybe down follows
+        sta firet
++       lda firet
         beq .nobark
+        dec firet
+        bne .nobark
         lda bark
         bne .nobark
         lda #18
@@ -322,14 +361,23 @@ amigo   lda safe
         lda #2
         jsr startsfx
         jmp .air
-.nojump lda joy                 ; down = drop through a platform
-        and #2
+.nojump lda joy                 ; down (without fire) = drop through a platform
+        and #$12
+        cmp #2
+        beq +
+        lda #0
+        sta dropt
         beq .support
-        lda ground
++       lda ground
         cmp #1
         bne .support
+        inc dropt
+        lda dropt
+        cmp #5
+        bcc .support
         inc yl
         lda #0
+        sta dropt
         sta ground
         sta vyf
         lda #1
@@ -409,6 +457,40 @@ amigo   lda safe
         sta vyl
 .done   rts
 
+; a cloud where Amigo's tail is, for one second
+fart    inc farted
+        lda #50
+        sta gas
+        lda #100
+        sta nogas
+        lda #20
+        sta pose
+        lda yl
+        sta gasy
+        lda dir
+        bne .tailr
+        sec
+        lda xl
+        sbc #16
+        sta gasx
+        lda xh
+        sbc #0
+        sta gasx+1
+        bpl .fsnd
+        lda #0
+        sta gasx
+        sta gasx+1
+        beq .fsnd
+.tailr  clc
+        lda xl
+        adc #16
+        sta gasx
+        lda xh
+        adc #0
+        sta gasx+1
+.fsnd   lda #6
+        jmp startsfx
+
 ; what is under the feet?  a = feet line -> a = 0 nothing, 1 platform, 2 floor
 under   lsr
         lsr
@@ -478,7 +560,40 @@ mice    ldx #MICE-1
         bcc .touch
         lda #0
         sta mdir,x
-.touch  sec                     ; distance to Amigo
+.touch  lda gas                 ; in the cloud?
+        beq .fresh
+        sec
+        lda mx,x
+        sbc gasx
+        sta tmp
+        lda mxh,x
+        sbc gasx+1
+        tay
+        lda tmp
+        clc
+        adc #19                 ; -19..19 -> 0..38
+        sta tmp
+        tya
+        adc #0
+        bne .fresh
+        lda tmp
+        cmp #39
+        bcs .fresh
+        lda my,x
+        sec
+        sbc gasy
+        clc
+        adc #15
+        cmp #31
+        bcs .fresh
+        lda #45                 ; knocked out, 300 points
+        sta mgone,x
+        lda #3
+        ldy #3
+        jsr score
+        jsr found
+        jmp .next
+.fresh  sec                     ; distance to Amigo
         lda mx,x
         sbc xl
         sta tmp
@@ -486,9 +601,10 @@ mice    ldx #MICE-1
         sbc xh
         beq .pos
         cmp #$ff
-        bne .next
-        lda tmp
-        beq .next
+        beq +
+        jmp .next
++       lda tmp
+        beq .far
         eor #$ff
         clc
         adc #1
@@ -513,10 +629,10 @@ mice    ldx #MICE-1
         sta mstate,x
 .nob    lda tmp
         cmp #16
-        bcs .next
+        bcs .far
         lda tmp2
         cmp #14
-        bcs .next
+        bcs .far
         lda mstate,x
         beq .bites
         lda #1                  ; caught
@@ -540,6 +656,7 @@ mice    ldx #MICE-1
         dec hearts
         bne .next
         jmp newgame
+.far
 .next   dex
         bmi +
         jmp .m
@@ -683,11 +800,18 @@ winner  jsr readjoy
 +       jmp draw
 
 ; ---------------------------------------------------------------- shadow registers
-draw    lda #F_STAND
+draw    lda pose
+        beq +
+        dec pose
++       lda #F_STAND
         sta frame
         lda ground
         bne +
         lda #F_JUMP
+        bne .set
++       lda pose
+        beq +
+        lda #F_FART
         bne .set
 +       lda bark
         beq +
@@ -711,11 +835,13 @@ draw    lda #F_STAND
         lda #F_SLEEP1
         bcc .set
         lda clock
-        and #63
+        and #127
         cmp #32
         bne +
+!ifndef NOSNORE {
         lda #5
         jsr startsfx            ; snore
+}
 +       lda #F_SLEEP2
 .set    sta frame
 .set2   lda frame
@@ -750,8 +876,11 @@ draw    lda #F_STAND
         sta s_y+1
         ldx #MICE-1
 .dm     lda mgone,x
-        bne .dn
-        lda tmp
+        beq .dhere
+        cmp #1
+        beq .dn2
+        dec mgone,x
+.dhere  lda tmp
         ora m_bit,x
         sta tmp
         lda clock
@@ -765,6 +894,10 @@ draw    lda #F_STAND
         asl
         asl
         adc #F_MOUSE1
+        ldy mgone,x
+        beq +
+        lda #F_MOUSEDEAD
++       clc
         adc mdir,x
         ldy m_spr,x
         sta s_ptr,y
@@ -795,9 +928,42 @@ draw    lda #F_STAND
         adc #50
         sta s_y,y
         sta s_y+1,y
-.dn     dex
-        bpl .dm
+.dn2    dex
+        bmi +
+        jmp .dm
++       lda gas                 ; the cloud
+        beq .nogas
+        dec gas
         lda tmp
+        ora #$40
+        sta tmp
+        lda gas
+        ldy #F_CLOUD+1
+        cmp #44
+        bcs +
+        cmp #12
+        bcc +
+        and #8                  ; it bubbles
+        beq ++
+        ldy #F_CLOUD+3
+        bne ++
++       ldy #F_PUFF+1
+++      sty s_ptr+6
+        lda gasy
+        clc
+        adc #50
+        sta s_y+6
+        lda gasx
+        clc
+        adc #24
+        sta s_x+6
+        lda gasx+1
+        adc #0
+        beq .nogas
+        lda tmp2
+        ora #$40
+        sta tmp2
+.nogas  lda tmp
         sta s_on
         lda tmp2
         sta s_msb
@@ -829,6 +995,17 @@ startsfx
         rts
 sound   ldy sfx
         beq +
+        cpy #6
+        bne .plain
+        lda sfxt                ; the fart flutters
+        and #7
+        tax
+        lda f_hi,x
+        sta $d40f
+        lda f_lo,x
+        sta $d40e
+        jmp .hold
+.plain
         lda sfxt
         and #1
         bne .hold
@@ -850,15 +1027,18 @@ sound   ldy sfx
         sta s_now
 +       rts
 s_now   !byte 0
-;             bark jump take hurt snore
-s_len   !byte 9,   12,  14,  24,  28
-s_f     !byte 14,  12,  40,  22,  3
-s_step  !byte -2,  3,   6,   -1,  0
-s_wave  !byte $21, $11, $41, $21, $81
-s_ad    !byte $02, $02, $02, $04, $a8
-s_sr    !byte $f4, $a4, $a6, $a6, $48
+;             bark jump take hurt snore fart
+s_len   !byte 9,   12,  14,  24,  28, 34
+s_f     !byte 14,  12,  40,  22,  3, 4
+s_step  !byte -2,  3,   6,   -1,  0, 0
+s_wave  !byte $21, $11, $41, $21, $81, $21
+s_ad    !byte $02, $02, $02, $04, $aa, $02
+s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6
 
         !source "src/music.asm"
+
+f_hi    !byte 2,4,2,3,5,2,3,1
+f_lo    !byte $40,$10,$c0,$80,$20,$90,$00,$f0
 
 ; ---------------------------------------------------------------- raster interrupts
 irq_bottom                      ; line 251: score line colours, sprites
@@ -866,7 +1046,7 @@ irq_bottom                      ; line 251: score line colours, sprites
         sta $d016
         lda #0
         sta $d021
-        ldx #5
+        ldx #6
 -       txa
         asl
         tay
@@ -923,9 +1103,9 @@ setirq  sta $d012
         sta $d019
         jmp $ea81
 
-s_x     !fill 6,0
-s_y     !fill 6,0
-s_ptr   !fill 6,F_STAND
+s_x     !fill 7,0
+s_y     !fill 7,0
+s_ptr   !fill 7,F_STAND
 s_on    !byte 0
 s_msb   !byte 0
 

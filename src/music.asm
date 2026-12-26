@@ -183,7 +183,26 @@ music   inc z_lage
 +       lda sfx                 ; voice 3 is lent to the sound effects
         beq .v3
         rts
-.v3     lda z_v3age
+.v3
+!ifndef DRUMS {                 ; Ulf picks: with or without drums and chords
+        rts
+}
+        lda z_step              ; two frames before a drum: gate off, envelope 0
+        cmp #3
+        bcs .v3on
+        ldx z_bar
+        lda m_fill,x
+        ora z_s16
+        tax
+        lda m_drum+1,x          ; after step 15 comes a kick, always
+        beq .v3on
+        lda #$40
+        sta $d412
+        lda #0
+        sta $d413
+        sta $d414
+        rts
+.v3on   lda z_v3age
         cmp #5
         bcs .chord
         ldx z_v3
@@ -199,7 +218,7 @@ music   inc z_lage
         sta $d40f
         lda #0
         sta $d413
-        lda #$f0
+        lda #$b0
         sta $d414
         rts
 .chord  dec z_arp               ; chord as a fast arpeggio, soft
@@ -214,7 +233,7 @@ music   inc z_lage
         sta $d40f
         lda #0
         sta $d413
-        lda #$50
+        lda #$40                ; the envelope can only fall to this, never rise
         sta $d414
         lda #$03
         sta $d411

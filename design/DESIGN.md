@@ -60,9 +60,11 @@ after 51 s; voice 1 lead, 2 bass, 3 drums + arpeggio, sound effects borrow voice
 0.80 match, 0.15 for shuffled notes. tools/listen.sh records the game's sound. Analysis tools: ~/work/audio (demucs, basic-pitch).
 
 REQUESTED, NOT BUILT:
-- Fart cloud (Ulf TG 20529): fire + down drops a fart cloud that stays one second and hurts enemies.
-  (Down alone drops through platforms, fire alone barks; the combination must do neither.)
+- Fart cloud: BUILT in v0.4 (fire + down, 1 s, 300 points per mouse, ready again after 2 s).
 - GitHub: private repo while developing, public when finished (Ulf TG 20527-20528). Name not decided.
 MUSIC FIX (v0.3, TG 20533 "otakt"): cause 1 = the SID envelope delay bug, notes started up to 33 ms late. Cure in src/music.asm: gate off and
 envelope 0 two frames before each note, then gate on BEFORE writing attack/decay/sustain. Player moved to the raster interrupt.
 tools/solo.py records one voice at a time for timing checks. Cause 2 = a few lead notes placed wrong, corrected against the MP3.
+v0.4 (TG 20529, 20541, 20543): fart cloud; "snoring" in the MP3 was Amigo asleep (11 s in), now softer and half as often; build flag NOSNORE for recordings.
+Voice 3 (drums + chords) was silent up to v0.3: the SID envelope never rises during sustain, the gate must be cut before each drum. Fixed,
+but Ulf approved the music WITHOUT it, so it is off by default. ACMEFLAGS=-DDRUMS=1 ./build.sh turns it on. OPEN: Ulf picks A (without) or B (with).

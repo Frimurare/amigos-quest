@@ -35,7 +35,7 @@ print(st())
 s=wait(lambda s:abs(s['mx']-s['x'])<60,10); bark(); s=st(); print('stunned',s)
 go(s['mx']+4 if s['mx']<s['x'] else s['mx']-4); shot('7_caught')
 go(215); print('gap',jump(262)); go(280); shot('8_bone2')
-v.joy(2); time.sleep(.3); v.joy(0); time.sleep(1); print('dropped',st()); shot('9_drop')
+v.joy(2); time.sleep(1.3); v.joy(0); time.sleep(1); print('dropped',st()); shot('9_drop')
 shot('11_oven')
 v.poke(0x16,[250])                      # no bites while testing the end
 for _ in range(12):

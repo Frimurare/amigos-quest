@@ -2,6 +2,7 @@
 import subprocess,sys,os,re
 R='/home/ulf/c64dev/amigo'; os.chdir(R)
 src=open('src/music.asm').read()
+EXTRA=sys.argv[2:]
 def build(v):          # the other voices write to unused addresses
     for f in('src/music.asm','src/main.asm'):
         s=open(f).read()
@@ -11,7 +12,7 @@ def build(v):          # the other voices write to unused addresses
         s=re.sub(r'\$(d4[01][0-9a-f])\b',rep,s)
         s=s.replace('src/music.asm','build/solo/music.asm').replace('build/amigo.prg','build/solo/amigo.prg')
         open('build/solo/'+os.path.basename(f),'w').write(s)
-    subprocess.run([os.path.expanduser('~/bin/acme'),'build/solo/main.asm'],check=True,stderr=subprocess.DEVNULL)
+    subprocess.run([os.path.expanduser('~/bin/acme')]+EXTRA+['build/solo/main.asm'],check=True,stderr=subprocess.DEVNULL)
     subprocess.run(['python3','tools/mkd64.py','build/solo/s.d64','amigo','amigo=build/solo/amigo.prg','sprites=build/sprites.bin@5000','kitchen=build/kitchen.bin@3800'],check=True,stdout=subprocess.DEVNULL)
 H='c64lab'
 for v in map(int,sys.argv[1] if len(sys.argv)>1 else '012'):

@@ -34,6 +34,8 @@ SLEEP=["............##.....##...","...........#pp#...#pp#..","..#######..#pp####
  "#######################.","############gg####gg###.","#######################.","##############gggg#####.","############gggg##gg####","############gggg##gg####","############ggggpppp####","########################"]
 F['sleep1']=["."*24]*9+SLEEP
 F['sleep2']=["."*24]*8+["............##.....##...","....####...#pp#...#pp#..","..########.#pp######p#.."]+SLEEP[3:4]+SLEEP[3:]
+F['fart']=norm(F['stand'])
+F['fart'][7:9]=[".........##############.",".........###gggg##gggg#."]      # eyes shut, very pleased
 M={}
 M['mouse1']=["........................"]*10+[
  "..............gg........",".............gppg.......",
@@ -41,6 +43,9 @@ M['mouse1']=["........................"]*10+[
  "pp..ggggggggggggggggww..","ppppggwwwwwwwwwwggww....","....gggg......gggg......","....gggggg....gggggg...."]
 M['mouse2']=M['mouse1'][:17]+[
  "....ggggggggggggggggww..","ppppggwwwwwwwwwwggww....","pp....gggg..gggg........","......gggggg..gggg......"]
+W2=lambda rows:[''.join(c*2 for c in r) for r in rows]     # drawn in double pixels
+CLOUD=W2(["............"]*3+[".....gg.....","...ggggg....","..gwwgggg...",".gwwgggwgg..",".gwggggwwgg.","gggggggggggg","gwggggwggggg","gggggggwwggg",".gggggggggg.","ggwggggggwgg","ggggggwggggg",".gggggwwggg.","..gggggggg..","...gg.ggg..."]+["............"]*4)
+PUFF=W2(["............"]*4+["..g.....g...","....gg......",".g.gwgg..g..","..gggggw....","...gggggg...","g.ggg.ggg.gg","..gwgggg.g..","...ggwggg...",".g..ggggg...","...g.gg..g..",".....g......"]+["............"]*6)
 def flip(rows): return [r[::-1] for r in rows]
 def black(rows): return [sum((r[B*8+b]=='#')<<(7-b) for b in range(8)) for r in rows for B in range(3)]
 def edge(rows):  # black outline around a light animal
@@ -64,6 +69,10 @@ def multi(rows,name=''):
 SHEET=[]
 for k,v in F.items(): SHEET.append((k,norm(v),15))
 for k,v in M.items(): SHEET.append((k,edge(norm(v)),12))
+dead=[r for r in edge(norm(M['mouse1']))[::-1]]
+while dead[-1].strip('.')=='': dead=[dead.pop()]+dead     # on its back, down on the floor
+SHEET.append(('mousedead',dead,12))
+for k,v in (('cloud',CLOUD),('puff',PUFF)): SHEET.append((k,norm(v),13))
 def preview(path,bg=4,z=8):
     n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])
     for i,(k,r,own) in enumerate(SHEET):
