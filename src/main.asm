@@ -1,0 +1,946 @@
+; Amigo - platform game for the Commodore 64 (PAL). Assemble with ACME, see build.sh
+        !to "build/amigo.prg", cbm
+        !source "build/frames.inc"
+
+COLSRC  = $3800                 ; level file: colour RAM, attributes, charset, screen
+ATTR    = $3c00
+CHARS   = $4000
+SCREEN  = $4800                 ; vic bank 1
+SPRPTR  = $4bf8
+DIGIT0  = 27                    ; char number of "0"
+HEART   = 43
+MICE    = 2
+
+; --- zero page ---
+tick    = $02
+joy     = $03                   ; 1 = pressed: up down left right fire
+joyold  = $04
+ptr     = $05                   ; 2
+tmp     = $07
+tmp2    = $08
+xf      = $09                   ; Amigo x, 8.8 + high byte
+xl      = $0a
+xh      = $0b
+yf      = $0c                   ; Amigo y of the top line, picture coordinates
+yl      = $0d
+vyf     = $0e
+vyl     = $0f
+ground  = $10                   ; 0 = in the air, 1 = platform, 2 = floor
+dir     = $11                   ; 0 right, 2 left
+anim    = $12
+bark    = $13                   ; frames left of the bark
+idle    = $14                   ; 2
+safe    = $16                   ; cannot be hurt
+hearts  = $17
+frame   = $18
+oldfeet = $19
+sfx     = $1a                   ; 0 = quiet
+sfxt    = $1b
+won     = $1c
+clock   = $1d
+left    = $1e                   ; things left to find
+mx      = $20                   ; mouse x low (MICE)
+mxh     = $22
+my      = $24
+mdir    = $26
+mstate  = $28                   ; 0 runs, 1-255 stunned frames left
+mgone   = $2a                   ; 0 here, 1 caught
+mhit    = $2c
+
+        * = $0801
+        !byte $0c,$08,$0a,$00,$9e,$32,$30,$36,$34,$00,$00,$00
+        * = $0810
+        lda #0
+        sta $d020
+        sta $d021
+        sta $d011               ; dark while loading
+        ldx #<n_spr
+        ldy #>n_spr
+        lda #7
+        jsr load
+        ldx #<n_lev
+        ldy #>n_lev
+        lda #7
+        jsr load
+        sei
+        lda #$7f
+        sta $dc0d
+        lda $dc0d
+        lda #2                  ; vic bank 1
+        sta $dd00
+        lda #$20                ; screen $4800, charset $4000
+        sta $d018
+        ldx #<irq_bottom
+        ldy #>irq_bottom
+        stx $0314
+        sty $0315
+        lda #251
+        sta $d012
+        lda #1
+        sta $d01a
+        sta $d019
+        lda #1
+        sta $d025               ; white
+        lda #10
+        sta $d026               ; pink
+        lda #%00101010
+        sta $d01c
+        lda #0
+        sta $d017
+        sta $d01d
+        sta $d01b
+        ldx #5
+-       lda sprcol,x
+        sta $d027,x
+        dex
+        bpl -
+        ldx #$18
+        lda #0
+-       sta $d400,x
+        dex
+        bpl -
+        lda #15
+        sta $d418
+        lda #$1b
+        sta $d011
+        jsr newgame
+        cli
+
+; ---------------------------------------------------------------- main loop, once per frame
+main    lda tick
+-       cmp tick
+        beq -
+        inc clock
+        jsr sound
+        lda won
+        beq +
+        jsr winner
+        jmp main
++       jsr readjoy
+        jsr amigo
+        jsr mice
+        jsr items
+        jsr draw
+        jmp main
+
+load    pha
+        stx ptr
+        sty ptr+1
+        lda #1
+        ldx $ba
+        bne +
+        ldx #8
++       ldy #1
+        jsr $ffba
+        pla
+        ldx ptr
+        ldy ptr+1
+        jsr $ffbd
+        lda #0
+        jsr $ffd5
+        bcs loaderr
+        rts
+loaderr lda #$1b                ; red border = file missing
+        sta $d011
+        lda #2
+        sta $d020
+        jmp *
+
+n_spr   !pet "sprites"
+n_lev   !pet "kitchen"
+sprcol  !byte 0,15,0,12,0,12
+
+newgame lda #3
+        sta hearts
+        ldx #0
+        stx won
+        stx sfx
+-       lda COLSRC,x
+        sta $d800,x
+        lda COLSRC+$100,x
+        sta $d900,x
+        lda COLSRC+$200,x
+        sta $da00,x
+        lda COLSRC+$300,x
+        sta $db00,x
+        inx
+        bne -
+        jsr restore             ; put things back after a lost game
+        lda #DIGIT0
+        ldx #5
+-       sta SCREEN+14,x
+        dex
+        bpl -
+        sta SCREEN+26
+        sta SCREEN+27
+        lda #HEART
+        sta SCREEN+8
+        sta SCREEN+9
+        sta SCREEN+10
+        lda #NITEMS+MICE
+        sta left
+        ldx #MICE-1
+-       lda m_x,x
+        sta mx,x
+        lda m_xh,x
+        sta mxh,x
+        lda m_y,x
+        sta my,x
+        lda #0
+        sta mdir,x
+        sta mstate,x
+        sta mgone,x
+        dex
+        bpl -
+restart lda #50                 ; back to the start, by the bowl
+        sta xl
+        lda #184-21
+        sta yl
+        lda #0
+        sta xh
+        sta xf
+        sta yf
+        sta vyf
+        sta vyl
+        sta dir
+        sta anim
+        sta bark
+        sta idle
+        sta idle+1
+        sta joyold
+        lda #2
+        sta ground
+        lda #100
+        sta safe
+        rts
+
+; ---------------------------------------------------------------- joystick, port 2
+readjoy lda joy
+        sta joyold
+        lda $dc00
+        eor #$1f
+        and #$1f
+        sta joy
+        rts
+
+; ---------------------------------------------------------------- Amigo
+SPEED   = 416                   ; 1.6 pixels a frame
+GRAV    = 56
+JUMPV   = -1240                 ; 52 pixels high
+
+amigo   lda safe
+        beq +
+        dec safe
++       lda joy
+        beq .still
+        lda #0
+        sta idle
+        sta idle+1
+        beq .notidle
+.still  inc idle
+        bne .notidle
+        inc idle+1
+        bne .notidle
+        lda #$80                ; keep sleeping
+        sta idle+1
+.notidle
+        ; bark
+        lda bark
+        beq +
+        dec bark
++       lda joyold
+        eor #$ff
+        and joy
+        sta tmp                 ; newly pressed
+        and #$10
+        beq .nobark
+        lda bark
+        bne .nobark
+        lda #18
+        sta bark
+        lda #1
+        jsr startsfx
+.nobark ; left and right
+        lda joy
+        and #8
+        beq .noright
+        lda #0
+        sta dir
+        clc
+        lda xf
+        adc #<SPEED
+        sta xf
+        lda xl
+        adc #>SPEED
+        sta xl
+        bcc +
+        inc xh
++       lda xh
+        beq .walk
+        lda xl
+        cmp #<296
+        bcc .walk
+        lda #<296
+        sta xl
+        bne .walk
+.noright
+        lda joy
+        and #4
+        beq .nowalk
+        lda #2
+        sta dir
+        sec
+        lda xf
+        sbc #<SPEED
+        sta xf
+        lda xl
+        sbc #>SPEED
+        sta xl
+        bcs .walk
+        dec xh
+        bpl .walk
+        lda #0
+        sta xl
+        sta xh
+        sta xf
+.walk   inc anim
+        jmp .jump
+.nowalk lda #0
+        sta anim
+
+.jump   lda ground
+        beq .air
+        lda tmp
+        and #1
+        beq .nojump
+        lda #<JUMPV
+        sta vyf
+        lda #>JUMPV
+        sta vyl
+        lda #0
+        sta ground
+        lda #2
+        jsr startsfx
+        jmp .air
+.nojump lda joy                 ; down = drop through a platform
+        and #2
+        beq .support
+        lda ground
+        cmp #1
+        bne .support
+        inc yl
+        lda #0
+        sta ground
+        sta vyf
+        lda #1
+        sta vyl
+        jmp .air
+.support
+        lda yl
+        clc
+        adc #21
+        jsr under
+        sta ground
+        beq .fallen
+        rts
+.fallen lda #0
+        sta vyf
+        sta vyl
+        rts
+
+.air    lda vyl                 ; let go of up = shorter jump
+        bpl .grav
+        lda joy
+        and #1
+        bne .grav
+        lda vyl
+        cmp #$fe
+        bcs .grav
+        lda #$fe
+        sta vyl
+.grav   clc
+        lda vyf
+        adc #<GRAV
+        sta vyf
+        lda vyl
+        adc #>GRAV
+        sta vyl
+        bmi .move
+        cmp #6
+        bcc .move
+        lda #5
+        sta vyl
+.move   lda yl
+        clc
+        adc #21
+        sta oldfeet
+        clc
+        lda yf
+        adc vyf
+        sta yf
+        lda yl
+        adc vyl
+        sta yl
+        cmp #18                 ; ceiling
+        bcs +
+        lda #18
+        sta yl
++       lda vyl
+        bmi .done
+        lda yl
+        clc
+        adc #21
+        tay
+        and #$f8                ; top line of the cell the feet are in
+        sta tmp2
+        cmp oldfeet
+        bcc .done               ; the feet were already below it
+        tya
+        jsr under
+        beq .done
+        sta ground
+        lda tmp2
+        sec
+        sbc #21
+        sta yl
+        lda #0
+        sta yf
+        sta vyf
+        sta vyl
+.done   rts
+
+; what is under the feet?  a = feet line -> a = 0 nothing, 1 platform, 2 floor
+under   lsr
+        lsr
+        lsr
+        tay
+        lda rowlo,y
+        sta ptr
+        lda rowhi,y
+        sta ptr+1
+        lda #6
+        jsr .col
+        sta tmp
+        lda #17
+        jsr .col
+        cmp tmp
+        bcs +
+        lda tmp
++       cmp #0
+        rts
+.col    clc
+        adc xl
+        sta frame
+        lda xh
+        adc #0
+        lsr
+        lda frame
+        ror
+        lsr
+        lsr
+        tay
+        lda (ptr),y
+        rts
+
+; ---------------------------------------------------------------- mice
+mice    ldx #MICE-1
+.m      lda mgone,x
+        beq +
+        jmp .next
++       lda mstate,x
+        beq .runs
+        dec mstate,x
+        jmp .touch
+.runs   lda clock
+        and #1
+        beq .touch
+        lda mdir,x
+        bne .mleft
+        inc mx,x
+        bne +
+        inc mxh,x
++       lda mx,x
+        cmp m_max,x
+        lda mxh,x
+        sbc m_maxh,x
+        bcc .touch
+        lda #2
+        sta mdir,x
+        bne .touch
+.mleft  lda mx,x
+        bne +
+        dec mxh,x
++       dec mx,x
+        lda m_min,x
+        cmp mx,x
+        lda m_minh,x
+        sbc mxh,x
+        bcc .touch
+        lda #0
+        sta mdir,x
+.touch  sec                     ; distance to Amigo
+        lda mx,x
+        sbc xl
+        sta tmp
+        lda mxh,x
+        sbc xh
+        beq .pos
+        cmp #$ff
+        bne .next
+        lda tmp
+        beq .next
+        eor #$ff
+        clc
+        adc #1
+        sta tmp
+.pos    lda my,x
+        sec
+        sbc yl
+        bcs +
+        eor #$ff
+        adc #1
++       sta tmp2
+        lda bark                ; a fresh bark scares mice that are close
+        cmp #17
+        bne .nob
+        lda tmp
+        cmp #72
+        bcs .nob
+        lda tmp2
+        cmp #20
+        bcs .nob
+        lda #200
+        sta mstate,x
+.nob    lda tmp
+        cmp #16
+        bcs .next
+        lda tmp2
+        cmp #14
+        bcs .next
+        lda mstate,x
+        beq .bites
+        lda #1                  ; caught
+        sta mgone,x
+        lda #3
+        jsr startsfx
+        ldy #3
+        lda #5                  ; 500 points, once per mouse
+        jsr score
+        jsr found
+        jmp .next
+.bites  lda safe
+        bne .next
+        lda #4
+        jsr startsfx
+        lda #100
+        sta safe
+        ldy hearts
+        lda #0
+        sta SCREEN+7,y
+        dec hearts
+        bne .next
+        jmp newgame
+.next   dex
+        bmi +
+        jmp .m
++       rts
+
+; ---------------------------------------------------------------- bones and meatballs
+NITEMS  = 3
+items   ldx #NITEMS-1
+.i      lda taken,x
+        bne .no
+        lda xh                  ; item x and Amigo x in half pixels
+        lsr
+        lda xl
+        ror
+        clc
+        adc #6
+        sec
+        sbc i_x,x
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #11
+        bcs .no
+        lda yl
+        clc
+        adc #10
+        sec
+        sbc i_y,x
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #13
+        bcs .no
+        inc taken,x
+        jsr erase
+        lda i_kind,x
+        beq .bone
+        lda hearts              ; meatball: a new heart, or points when full
+        cmp #3
+        bcs .full
+        inc hearts
+        tay
+        lda #HEART
+        sta SCREEN+8,y
+.full   ldy #3
+        lda #2
+        jsr score
+        jmp .snd
+.bone   inc SCREEN+27
+        ldy #3
+        lda #1
+        jsr score
+.snd    lda #3
+        jsr startsfx
+        jsr found
+.no     dex
+        bpl .i
+        rts
+
+erase   jsr i_ptr               ; remember the three cells and blank them
+        ldy #0
+-       lda (ptr),y
+        sta (ptr2),y
+        lda #0
+        sta (ptr),y
+        iny
+        cpy #3
+        bne -
+        rts
+ptr2    = $30
+i_ptr   lda i_lo,x
+        sta ptr
+        lda i_hi,x
+        sta ptr+1
+        lda k_lo,x
+        sta ptr2
+        lda #>keep
+        sta ptr2+1
+        rts
+restore ldx #NITEMS-1
+-       lda taken,x
+        beq ++
+        jsr i_ptr
+        ldy #2
+.r      lda (ptr2),y
+        sta (ptr),y
+        dey
+        bpl .r
+        lda #0
+        sta taken,x
+++      dex
+        bpl -
+        rts
+
+; add a to score digit y (0 = first of six)
+score   clc
+        adc SCREEN+14,y
+        cmp #DIGIT0+10
+        bcc +
+        sbc #10
+        sta SCREEN+14,y
+        lda #1
+        dey
+        bpl score
+        rts
++       sta SCREEN+14,y
+        rts
+
+found   dec left
+        bne +
+        lda #0
+        sta safe
+        lda #1
+        sta won
++       rts
+
+; everything found: Amigo barks, fire starts again
+winner  jsr readjoy
+        lda clock
+        and #63
+        bne +
+        lda #18
+        sta bark
+        lda #1
+        jsr startsfx
++       lda bark
+        beq +
+        dec bark
++       lda ground
+        bne +
+        lda #0
+        sta joy
+        jsr amigo
+        jmp draw
++       lda joyold
+        eor #$ff
+        and joy
+        and #$10
+        beq +
+        jsr newgame
++       jmp draw
+
+; ---------------------------------------------------------------- shadow registers
+draw    lda #F_STAND
+        sta frame
+        lda ground
+        bne +
+        lda #F_JUMP
+        bne .set
++       lda bark
+        beq +
+        lda #F_BARK
+        bne .set
++       lda anim
+        beq .rest
+        lsr
+        lsr
+        and #3
+        asl
+        asl
+        adc #F_RUN1
+        bne .set
+.rest   lda idle+1              ; asleep after ten seconds
+        cmp #2
+        bcc .set2
+        lda clock
+        and #63
+        cmp #32
+        lda #F_SLEEP1
+        bcc .set
+        lda clock
+        and #63
+        cmp #32
+        bne +
+        lda #5
+        jsr startsfx            ; snore
++       lda #F_SLEEP2
+.set    sta frame
+.set2   lda frame
+        clc
+        adc dir
+        sta s_ptr
+        adc #1
+        sta s_ptr+1
+        lda #%11
+        sta tmp                 ; sprites on
+        lda safe
+        and #4
+        beq +
+        lda #0
+        sta tmp
++       lda #0
+        sta tmp2                ; x bit 8
+        lda xl
+        clc
+        adc #24
+        sta s_x
+        sta s_x+1
+        lda xh
+        adc #0
+        beq +
+        lda #%11
+        sta tmp2
++       lda yl
+        clc
+        adc #50
+        sta s_y
+        sta s_y+1
+        ldx #MICE-1
+.dm     lda mgone,x
+        bne .dn
+        lda tmp
+        ora m_bit,x
+        sta tmp
+        lda clock
+        lsr
+        lsr
+        lsr
+        ldy mstate,x
+        beq +
+        lda #0                  ; stunned: stands still and shakes
++       and #1
+        asl
+        asl
+        adc #F_MOUSE1
+        adc mdir,x
+        ldy m_spr,x
+        sta s_ptr,y
+        adc #1
+        sta s_ptr+1,y
+        lda mstate,x
+        lsr
+        and #1
+        adc #0
+        adc mx,x
+        sta frame
+        lda mxh,x
+        adc #0
+        sta oldfeet
+        lda frame
+        clc
+        adc #24
+        sta s_x,y
+        sta s_x+1,y
+        lda oldfeet
+        adc #0
+        beq +
+        lda tmp2
+        ora m_bit,x
+        sta tmp2
++       lda my,x
+        clc
+        adc #50
+        sta s_y,y
+        sta s_y+1,y
+.dn     dex
+        bpl .dm
+        lda tmp
+        sta s_on
+        lda tmp2
+        sta s_msb
+        rts
+
+; ---------------------------------------------------------------- sound effects, voice 3
+startsfx
+        sta sfx
+        sty tmp2
+        tay
+        lda s_len-1,y
+        sta sfxt
+        lda #0
+        sta $d412
+        lda s_ad-1,y
+        sta $d413
+        lda s_sr-1,y
+        sta $d414
+        lda #8
+        sta $d411
+        lda s_f-1,y
+        sta $d40f
+        lda s_wave-1,y
+        sta $d412
+        ldy tmp2
+        rts
+sound   ldy sfx
+        beq +
+        lda sfxt
+        and #1
+        bne .hold
+        ldx s_f-1,y
+        clc
+        lda s_now
+        adc s_step-1,y
+        sta s_now
+        clc
+        adc s_f-1,y
+        sta $d40f
+.hold   dec sfxt
+        bne +
+        lda s_wave-1,y
+        and #$fe
+        sta $d412
+        lda #0
+        sta sfx
+        sta s_now
++       rts
+s_now   !byte 0
+;             bark jump take hurt snore
+s_len   !byte 9,   12,  14,  24,  28
+s_f     !byte 14,  12,  40,  22,  3
+s_step  !byte -2,  3,   6,   -1,  0
+s_wave  !byte $21, $11, $41, $21, $81
+s_ad    !byte $02, $02, $02, $04, $a8
+s_sr    !byte $f4, $a4, $a6, $a6, $48
+
+; ---------------------------------------------------------------- raster interrupts
+irq_bottom                      ; line 251: score line colours, sprites
+        lda #$c8
+        sta $d016
+        lda #0
+        sta $d021
+        ldx #5
+-       txa
+        asl
+        tay
+        lda s_x,x
+        sta $d000,y
+        lda s_y,x
+        sta $d001,y
+        lda s_ptr,x
+        sta SPRPTR,x
+        dex
+        bpl -
+        lda s_msb
+        sta $d010
+        lda s_on
+        sta $d015
+        inc tick
+        lda #64
+        ldx #<irq_room
+        ldy #>irq_room
+        bne setirq
+irq_room                        ; the last score line is all yellow, change there
+        ldx #4
+        ldy #8
+        lda #65
+-       cmp $d012
+        bcs -
+        lda #$d8
+        sta $d016
+        stx $d021
+        sty $d023
+        lda #0
+        sta $d022
+        lda #233
+        ldx #<irq_floor
+        ldy #>irq_floor
+        bne setirq
+irq_floor                       ; black line above the checkered floor
+        ldx #15
+        ldy #11
+        lda #233
+-       cmp $d012
+        bcs -
+        stx $d021
+        sty $d023
+        lda #251
+        ldx #<irq_bottom
+        ldy #>irq_bottom
+setirq  sta $d012
+        stx $0314
+        sty $0315
+        lda #1
+        sta $d019
+        jmp $ea81
+
+s_x     !fill 6,0
+s_y     !fill 6,0
+s_ptr   !fill 6,F_STAND
+s_on    !byte 0
+s_msb   !byte 0
+
+; ---------------------------------------------------------------- level 1 data
+m_x     !byte 200,<200          ; one on the shelf, one on the floor
+m_xh    !byte 0,0
+m_y     !byte 96-21,184-21
+m_min   !byte 152,110
+m_minh  !byte 0,0
+m_max   !byte 208,<290
+m_maxh  !byte 0,>290
+m_bit   !byte %001100,%110000
+m_spr   !byte 2,4
+i_x     !byte 114,146,125       ; half pixels, middle of the thing minus 0
+i_y     !byte 84,84,132
+i_kind  !byte 0,0,1
+i_lo    !byte <(SCREEN+10*40+27),<(SCREEN+10*40+35),<(SCREEN+16*40+30)
+i_hi    !byte >(SCREEN+10*40+27),>(SCREEN+10*40+35),>(SCREEN+16*40+30)
+k_lo    !byte <keep,<(keep+3),<(keep+6)
+taken   !fill NITEMS,0
+rowlo   !for i,0,24 { !byte <(ATTR+i*40) }
+rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
+        !align 255,0
+keep    !fill 9,0
+        !if * > COLSRC { !error "too long" }

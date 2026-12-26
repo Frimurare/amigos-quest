@@ -1,0 +1,56 @@
+# AMIGO'S REVENGE - design concept v0.1 (Ulf, TG 20500-20502, 2026-12-26)
+"Small dog. Big attitude. No mercy." Manvarg Games. Classic platform adventure with puzzles, humour and secrets,
+based on Amigo (French bulldog) and a caricature of Ulf's house. Concept picture: concept-sheet-v0.1.jpg
+(visual direction only, not real VIC-II graphics).
+
+## Amigo
+Black sturdy body, clear white chest patch, big upright ears, short wide grey-flecked nose, short legs, almost no tail.
+First sprite sketch: 12x21 logical pixels, multicolor (3 colours + transparent). Must be BLACKER than in the concept picture.
+Animations: run, idle, jump, swim, bark, scratch, yawn, sleep (snores loudly), fart. Idle too long -> scratch, yawn, sleep.
+
+## Worlds, 5 levels each, boss on every fifth
+| World | Levels | Boss |
+|---|---|---|
+| 1 The Kitchen | 1 The Kitchen, 2 Under the Cupboards, 3 The Pantry, 4 The Refrigerator | 5 The Sink Guardian (The Fat Mouse) |
+| 2 The Living Room | 6 The Living Room, 7 Sofa Kingdom, 8 The Bedroom, 9 The Laundry Room | 10 Killer Vacuum (The Evil Vacuum Cleaner) |
+| 3 The Basement | 11 The Basement, 12 The Boiler Room, 13 The Server Room, 14 Behind the Walls | 15 The Mutant Spider |
+| 4 The Garage | 16 The Garage, 17 The Carport, 18 The Tool Shed, 19 The Workshop | 20 The Grease Rat |
+| 5 The Garden | 21 The Garden, 22 The Hot Tub, 23 The Apple Orchard, 24 Snowstorm | 25 The Angry Cat |
+| 6 The Rat Kingdom | 26 The Underground, 27 The Sewer, 28 The Rat Factory, 29 The Royal Guard | 30 The Rat King |
+Plus 12 secret bonus levels, not shown in the ordinary level list.
+
+## Mechanics
+Meatballs = extra life. Chase mice and rats. Jump between platforms. Bark paralyses enemies. Bones unlock special abilities.
+Hidden bonus rooms. Password after each world. High score list. Own SID music per world.
+- Sink Guardian: hit the tap, fill the sink, beat the invulnerable rat, drain the water.
+- Server Room: blinking racks; switch off the right equipment to open a passage behind the rack.
+- Garage: white Tesla Model 3 (no charger) and black Mercedes W177; the cars are platforms.
+- Carport: blue-green 1925 Model T, woodpile, wood panelling, apple crates. Hidden bonus level "Crank It Like You Stole It".
+- Hot Tub: bubbling, SQUARE like the real one; jump in to find the secret underwater world (Below the Bubbles).
+- Snowstorm: snowdrifts, icy platforms, Husqvarna ST 430T.
+
+## Secrets and score
+30 levels, 12 secret, 40 golden bones, 100% completion. Score counts unique finds; no endless points from the same mouse.
+At the end show how many points/items/bonus levels remain, not where. Victory over the Rat King: Swedish national anthem
+in own SID arrangement from a historical public domain score.
+
+## Technical target
+C64 PAL standard machine, 6502/6510 assembler, multicolor character mode (160x200 logical), reusable 8x8 chars + hardware sprites,
+SID 6581 and 8580, joystick port 2, PRG and D64, English, freeware with voluntary donations.
+Fixed screens; large background objects (cars, tub, Model T) built from characters, sprites kept for Amigo and enemies.
+
+## Plan
+Ulf's proposal (TG 20502): start with three working test levels: kitchen, carport, underwater.
+STATUS 2026-12-26: concept saved. Ulf's sprite sketch (design/amigo-sprite-sketch.jpg) transcribed exactly by design/extract.py
+and shown in VICE on black/purple/blue/light grey (spritetest/, picture design/sprite-test-v0.png). Findings: works on purple and blue
+without outline; vanishes on black -> grey hires outline sprite there (costs one extra sprite); light grey patches melt into a light grey
+wall (carport) -> use another wall colour. No game code yet. Test levels also as D64, not PRG (Ulf TG 20505-20506).
+Waiting for photos of Amigo (promised, TG 20507).
+
+STATUS 2026-12-26, evening: kitchen v0.1 playable (amigo.d64, NAS Developement/C64/amigo). ./build.sh builds, tools/vice.sh tools/play.py <dir>
+plays the whole level in VICE on c64lab. Working: run, jump (50 px), one-way platforms, drop through with down, bark stuns mice,
+catch, meatball, bones, score, hearts, sleep + snore, sound effects. Missing: music, exit to next level, scratch/yawn/fart, title.
+Technique: Amigo = hires black sprite on top of a multicolor sprite (white/pink/grey); outline for dark levels fits in the lower sprite,
+no extra sprite needed. Level file 5 KB uncompressed -> must be packed for 42 levels on one disk side.
+Photos in ref/ (not in git): Amigo, Tesla, Mercedes W177, Model T, Husqvarna ST 430T.
+OPEN: name (Ulf asked: "Amigo Rat Chase?" TG 20520-20521), own GitHub repo (public or private, wait for the name).

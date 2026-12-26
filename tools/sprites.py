@@ -1,0 +1,85 @@
+"""Two-layer sprites: a hires black sprite on top of a multicolor sprite (white, pink, own colour).
+One letter = one hires pixel: # black, w white, p pink, g own colour, o outline (dark levels only), . transparent.
+In the multicolor layer pixels go in pairs (even+odd column); black covers, so only other colours must agree."""
+from PIL import Image
+from c64pic import PAL
+def norm(rows):
+    rows=[r[:24].ljust(24,'.') for r in rows]; assert len(rows)==21,len(rows); return rows
+HEAD=["...........##.....##....",
+      "..........####...####...",
+      "..........#pp##..#pp#...",
+      "..........#pp##..#pp#...",
+      "..........##pp#####p#...",
+      "..........############..",
+      ".........##############.",
+      ".........####ww####ww##.",
+      ".........####w#####w###.",
+      ".........######gggg####."]
+BODY=["..############gg##gg###.",
+      ".#############gg##gg###.",
+      "#############ggggggggg#.",
+      "##############ggppppg#..",
+      "##############wwpp####..",
+      "##############wwwwww#..."]
+L={'stand':[".###################....",".######....#########....",".#####......###.###.....",".###.##.....###.###.....",".####.##....####.###...."],
+ 'run1': [".###################....","########...##########...","####.###....####.####...","###...###...###....###..","####...###..####....####"],
+ 'run2': [".###################....",".#######...##########...","..#######...#######.....","...###.##....###.##.....","...####.##...####.##...."],
+ 'run3': [".###################....","..######....########....","...#####.....######.....","...#####.....#####......","....#####.....#####....."],
+ 'run4': [".###################....",".########..##########...","..###.###..###..####....",".###...##.###....###....",".####..#######...####..."]}
+F={k:HEAD+BODY+v for k,v in L.items()}
+F['jump']=HEAD+BODY+[".####################...","######.....##########...","###...........###..####.","##.................####.","........................"]
+F['bark']=norm(F['stand'])
+F['bark'][8:15]=[".........####w#gg##w###.","..########.###gg##gg###.",".#############gggggggg#.","#############g########g#","#############g##pppp##g#","#############g##pppp##g#","##############gggggggg.."]
+SLEEP=["............##.....##...","...........#pp#...#pp#..","..#######..#pp######p#..",".#####################..",
+ "#######################.","############gg####gg###.","#######################.","##############gggg#####.","############gggg##gg####","############gggg##gg####","############ggggpppp####","########################"]
+F['sleep1']=["."*24]*9+SLEEP
+F['sleep2']=["."*24]*8+["............##.....##...","....####...#pp#...#pp#..","..########.#pp######p#.."]+SLEEP[3:4]+SLEEP[3:]
+M={}
+M['mouse1']=["........................"]*10+[
+ "..............gg........",".............gppg.......",
+ "......ggggggggppgggg....","....gggggggggggggggggg..","...ggggggggggggggg##gg..","..gggggggggggggggg##gggg","..ggggggggggggggggggggpp",
+ "pp..ggggggggggggggggww..","ppppggwwwwwwwwwwggww....","....gggg......gggg......","....gggggg....gggggg...."]
+M['mouse2']=M['mouse1'][:17]+[
+ "....ggggggggggggggggww..","ppppggwwwwwwwwwwggww....","pp....gggg..gggg........","......gggggg..gggg......"]
+def flip(rows): return [r[::-1] for r in rows]
+def black(rows): return [sum((r[B*8+b]=='#')<<(7-b) for b in range(8)) for r in rows for B in range(3)]
+def edge(rows):  # black outline around a light animal
+    r=[list(x) for x in rows]
+    for y in range(21):
+        for x in range(24):
+            if rows[y][x]=='.' and any(0<=y+j<21 and 0<=x+i<24 and rows[y+j][x+i] not in '.#' for i,j in((0,1),(0,-1),(1,0),(-1,0))): r[y][x]='#'
+    return [''.join(x) for x in r]
+CODE={'w':1,'g':2,'o':2,'p':3}     # 01 = $D025 white, 10 = sprite colour, 11 = $D026 pink
+def multi(rows,name=''):
+    o=[]
+    for y,r in enumerate(rows):
+        for B in range(3):
+            v=0
+            for i in range(4):
+                p=r[B*8+i*2:B*8+i*2+2]; c={x for x in p if x in CODE}
+                if len(c)>1: raise SystemExit(f'{name} row {y} col {B*8+i*2}: two colours {p}'); c={sorted(c)[0]}
+                if c: v|=CODE[c.pop()]<<(6-2*i)
+            o.append(v)
+    return o
+SHEET=[]
+for k,v in F.items(): SHEET.append((k,norm(v),15))
+for k,v in M.items(): SHEET.append((k,edge(norm(v)),12))
+def preview(path,bg=4,z=8):
+    n=len(SHEET); im=Image.new('RGB',(26*7,24*((n+6)//7)),PAL[bg])
+    for i,(k,r,own) in enumerate(SHEET):
+        k1,m1=black(r),multi(r,k)            # from the real sprite bytes
+        for y in range(21):
+            for x in range(24):
+                B=y*3+x//8; m=m1[B]>>(6-(x%8)//2*2)&3
+                c=0 if k1[B]>>(7-x%8)&1 else {0:None,1:1,2:own,3:10}[m]
+                if c is not None: im.putpixel((i%7*26+1+x,i//7*24+1+y),PAL[c])
+    im.resize((im.width*z,im.height*z),0).save(path)
+if __name__=='__main__':
+    for k,r,_ in SHEET: multi(r,k)
+    preview('../build/sprites.png')
+    # frame n: right black, right multi, left black, left multi -> 4 x 64 bytes, load at $5000
+    b=b''
+    for k,r,_ in SHEET:
+        for q in (r,flip(r)): b+=bytes(black(q)+[0])+bytes(multi(q,k)+[0])
+    open('../build/sprites.bin','wb').write(b)
+    open('../build/frames.inc','w').write(''.join(f'F_{k.upper()} = {i*4+64}\n' for i,(k,_,_) in enumerate(SHEET)))
