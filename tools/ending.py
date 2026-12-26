@@ -70,9 +70,38 @@ def convert(name='end'):
             sc.append(k[1]<<4|k[2]); co.append(k[3])
             for y in range(8): bm.append(sum(int(w[y*4+x])<<(6-2*x) for x in range(4)))
     Image.fromarray(np.array(PAL,'uint8')[np.repeat(pic,2,1)]).resize((1280,704),0).save(f'../build/{name}.png'); return bm,sc,co,pic
+# ---- the fire: NF pictures of 5 x 5 cells, colours black red orange yellow. bitmap bytes only, the colours stay
+GLOWS=(0,1,0,0,2,1,0,1); NF=8; FC,FR,FW,FH=7,7,5,5; X0,X1,Y0,Y1=29,48,57,90
+import math
+def noise(seed):                                    # smooth, comes round again after 32 lines
+    g=np.random.RandomState(seed).rand(8,12)
+    def f(x,y): 
+        y=y%32/4; x=x/2.2; i,j=int(y),int(x); a,b=y-i,x-j; a=a*a*(3-2*a); b=b*b*(3-2*b); q=lambda m,n:g[m%8,n%12]
+        return (q(i,j)*(1-b)+q(i,j+1)*b)*(1-a)+(q(i+1,j)*(1-b)+q(i+1,j+1)*b)*a
+    return f
+N1,N2=noise(4),noise(11)
+LOGS=["..oeo.....oeeo.....".replace('.','r'),"rooeeoorroooeeoorro","rrrrooeerrrroooorrr","KrrrrKKrrrrrKKrrrrK","eoorrroeeorrrroeeor","rrroorrrrroorrrrroo","KrrrrrrKKrrrrrrrKKK"]
+assert all(len(z)==X1-X0 for z in LOGS)
+def fire(f,pic):
+    o=pic[FR*8:(FR+FH)*8,FC*4:(FC+FW)*4].copy()
+    for y in range(FR*8,(FR+FH)*8):
+        for x in range(FC*4,(FC+FW)*4):
+            if not(X0<=x<X1 and Y0<=y<Y1): o[y-FR*8,x-FC*4]=8 if o[y-FR*8,x-FC*4] else 0; continue
+            up=(Y1-7-y)/26; mid=1-abs(x-38.0)/11.5; k=0
+            t=.55+.75*mid-up*1.35+(N1(x,y+f*4)-.5)*1.25+(N2(x+3,y*1.0+f*8)-.5)*.55
+            if y>=Y1-7:                             # glowing logs
+                ch=LOGS[y-(Y1-7)][x-X0]; h=(x*7+y*5)%8
+                o[y-FR*8,x-FC*4]={'K':0,'r':2,'o':8,'e':(7,7,8,8,8,2,8,8)[(h+f)%8]}[ch]; continue
+            k=7 if t>.92 else 8 if t>.55 else 2 if t>.3 else 0
+            if k and k<7 and y<Y1-7 and (x+y)%2 and t<(.62 if k==8 else .4): k=2 if k==8 else 0
+            o[y-FR*8,x-FC*4]=k
+    return o
+CODE={0:0,2:1,8:2,7:3}                              # screen $28, colour 7
+def fire_bytes(o): return bytes(sum(CODE[o[r*8+y,c*4+x]]<<(6-2*x) for x in range(4)) for r in range(FH) for c in range(FW) for y in range(8))
 if __name__=='__main__':
     pic=convert()[3]; import font
     v=np.zeros((200,320),int); v[:H]=np.repeat(pic,2,1)
+    fr=[fire(f,pic) for f in range(NF)]; data=[fire_bytes(o) for o in fr]; open('../build/end_fire.bin','wb').write(b''.join(data)); print('fire',len(b''.join(data)),'bytes')
     def text(row,t,k,c=None):
         c=(40-len(t))//2 if c is None else c
         for i,ch in enumerate(t):
@@ -81,4 +110,12 @@ if __name__=='__main__':
                 for x in range(8):
                     if g[y]>>(7-x)&1: v[row*8+y,(c+i)*8+x]=k[i%len(k)] if isinstance(k,list) else k
     text(22,'SCORE 024650',1,1); text(22,'BEST',15,24); text(22,'AMIGO',[7,1,7,8,10],29); text(24,'PRESS FIRE TO START AGAIN',11)
-    Image.fromarray(np.array(PAL,'uint8')[v]).resize((1280,800),0).save('../build/end_text.png')
+    GLOW=(v[136:176,56:92]==7).copy(); Image.fromarray(np.array(PAL,'uint8')[v]).resize((1280,800),0).save('../build/end_text.png')
+    for f in range(NF*2):
+        w=v.copy(); w[FR*8:(FR+FH)*8,FC*8:(FC+FW)*8]=np.repeat(fr[f%NF],2,1)
+        g=w[136:176,48:100]; c=np.arange(40)[:,None]; 
+        if GLOWS[f%NF]:                              # colour ram of whole cells: every second cell, then all of them
+            for r in range(17,22):
+                for c in range(6,13):
+                    if (r+c+f)%2 or GLOWS[f%NF]>1: z=w[r*8:r*8+8,c*8:c*8+8]; z[(z==7)&(np.repeat(np.repeat(part,2,1)[r*8:r*8+8,c*8:c*8+8][:,::1],1,1)=='floor')]=8 if GLOWS[f%NF]>1 and (r+c)%3==0 else 10
+        Image.fromarray(np.array(PAL,'uint8')[w]).resize((1280,800),0).save('../build/endf_%02d.png'%f)
