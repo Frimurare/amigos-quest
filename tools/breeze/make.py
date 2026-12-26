@@ -21,17 +21,10 @@ for bar in range(BARS):
             if d>0: c[m%12]+=d*v*w
     sc={k:c[list(x)].sum()+.7*c[x[0]]-.5*np.delete(c,list(x)).sum() for k,x in CH.items()}; chords.append(max(sc,key=sc.get))
 chords[70]='Bm'; chords[71]=chords[72]='G'
-SC={7,9,11,0,2,4,6}
-lead=[255]*(BARS*6); prev=None
-for i in range(BARS*6):
-    C=CH[chords[i//6]]; best=None
-    for s,e,m,v in t:
-        if hs(s)!=i or not 62<=m<=88 or v<(62 if i%2 else 42): continue
-        if m%12 not in SC and m%12 not in C: continue                      # half tones that belong nowhere: slides
-        q=v+1.1*(min(m,84)-60)+30*min(e-s,.5)-(.8*abs(m-prev) if prev else 0)
-        if best is None or q>best[0]: best=(q,m,e-s)
-    if best is None or (i%2 and best[1]==prev): lead[i]=0 if i and lead[i-1]!=255 else 255; continue
-    lead[i]=best[1]; prev=best[1]
+from melody import melody
+lead,box,_=melody(G,hs,BARS)
+if not lead[0]: lead[0]=255
+lead[71*6:]=[79,0,62,59,67,0,0,0,0,0,255,255]; box[71*6:]=[71,0,0,0,59]+[0]*7      # the last notes, read off the recording
 # a rest after six half pulses without a new note
 run=0
 for i,x in enumerate(lead):
@@ -52,6 +45,6 @@ line=lambda n,b:''.join(f'{n if i==0 else "":8}!byte '+','.join(map(str,b[i:i+16
 enc=lambda v:[x if x in(0,255) else x-23 for x in v]
 names=sorted(set(chords)); voic=lambda c: sorted(min(m for m in range(55,67) if m%12==x) for x in CH[c])
 o='; made by tools/breeze/make.py\n'+f'PBARS   = {BARS}\n'+line('p_lo',[0]+[x&255 for x in f])+line('p_hi',[0]+[x>>8 for x in f])
-o+=line('p_dur',list(dur))+line('p_lead',enc(lead))+line('p_bass',enc(bass))+line('p_ch',[names.index(c) for c in chords])
+o+=line('p_dur',list(dur))+line('p_lead',enc(lead))+line('p_bass',enc(bass))+line('p_box',enc(box))+line('p_ch',[names.index(c) for c in chords])
 for k in range(3): o+=line(f'p_n{k}',[voic(c)[k]-23 for c in names])
 open(sys.argv[1],'w').write(o); print(len(o),'notes',sum(0<x<255 for x in lead),sum(0<x<255 for x in bass),' '.join(chords))

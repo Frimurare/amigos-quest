@@ -1,4 +1,5 @@
 ; ---------------------------------------------------------------- Pixel Breeze, the ending. breeze_init, then breeze once a frame.
+; voice 3 plays what else is struck in the recording.
 ; a waltz: the length of every half pulse is in p_dur (it swings, and slows down at the end). Voice 1 the melody, 2 the bass, 3 a musical box that breaks the chords
 pz_p    = $50                   ; position in the tables, 2
 pz_t    = $52                   ; frames left of the half pulse
@@ -117,7 +118,13 @@ breeze  inc pz_age
         sta $d40c
         lda #$a8
         sta $d40d
-.box    ldx pz_bar
+.box    ldy #0                  ; the second voice of the recording, else a note of the chord
+        lda #<p_box
+        ldx #>p_box
+        jsr pz_get
+        tax
+        bne .play
+        ldx pz_bar
         ldy p_ch,x
         ldx pz_s
         lda .which,x

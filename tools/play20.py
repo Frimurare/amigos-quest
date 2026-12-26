@@ -118,4 +118,6 @@ for k in range(25):
     s=st(); m=v.peek(0x20,6); x=m[1]+256*m[3]; v.poke(0x16,[250]); v.poke(0x28,[200,200]); place(max(0,x-4),163); time.sleep(.15)
     if v.peek(L['bedtime'])[0]: break
 print('bedtime',v.peek(L['bedtime'])[0],st()); shot('i3'); go(276); v.poke(0x16,[250]); v.joy(8); time.sleep(.5); v.joy(0); time.sleep(.5); print('in bed: won',st()['won'],st()); shot('i4'); time.sleep(1.3); shot('i5')
-v.joy(16); time.sleep(.2); v.joy(0); wait(lambda s:v.peek(0x4d)[0]==1 and s['won']==0,40); time.sleep(1); print('fire: level',v.peek(0x4d)[0],st())
+v.joy(16); time.sleep(.2); v.joy(0); t=time.time()
+while (v.peek(0xd011)[0]&0x20==0 or v.peek(0x5c00+22*40)[0]!=0x10) and time.time()-t<40: time.sleep(.2)
+print('fire: the ending' if time.time()-t<40 else 'NO ending',round(time.time()-t,1),'s'); time.sleep(1); shot('i6')
