@@ -103,6 +103,7 @@ mhit    = $2c
         sta $d418
         lda #$1b
         sta $d011
+        jsr music_init
         jsr newgame
         cli
 
@@ -112,6 +113,7 @@ main    lda tick
         beq -
         inc clock
         jsr sound
+        jsr music
         lda won
         beq +
         jsr winner
@@ -854,6 +856,8 @@ s_step  !byte -2,  3,   6,   -1,  0
 s_wave  !byte $21, $11, $41, $21, $81
 s_ad    !byte $02, $02, $02, $04, $a8
 s_sr    !byte $f4, $a4, $a6, $a6, $48
+
+        !source "src/music.asm"
 
 ; ---------------------------------------------------------------- raster interrupts
 irq_bottom                      ; line 251: score line colours, sprites

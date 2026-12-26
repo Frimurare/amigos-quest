@@ -54,3 +54,12 @@ Technique: Amigo = hires black sprite on top of a multicolor sprite (white/pink/
 no extra sprite needed. Level file 5 KB uncompressed -> must be packed for 42 levels on one disk side.
 Photos in ref/ (not in git): Amigo, Tesla, Mercedes W177, Model T, Husqvarna ST 430T.
 OPEN: name (Ulf asked: "Amigo Rat Chase?" TG 20520-20521), own GitHub repo (public or private, wait for the name).
+
+MUSIC 2026-12-26: "Doggy Dash" (manvarg, made with Suno) arranged for SID: tools/music.py (score) + src/music.asm (player). 32 bars, loops
+after 51 s; voice 1 lead, 2 bass, 3 drums + arpeggio, sound effects borrow voice 3. Compared with the MP3 step by step (pitch content):
+0.80 match, 0.15 for shuffled notes. tools/listen.sh records the game's sound. Analysis tools: ~/work/audio (demucs, basic-pitch).
+
+REQUESTED, NOT BUILT:
+- Fart cloud (Ulf TG 20529): fire + down drops a fart cloud that stays one second and hurts enemies.
+  (Down alone drops through platforms, fire alone barks; the combination must do neither.)
+- GitHub: private repo while developing, public when finished (Ulf TG 20527-20528). Name not decided.
