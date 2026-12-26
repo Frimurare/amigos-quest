@@ -5,7 +5,7 @@ BONE=[".KKK....KKK.","KYYYK..KYYYK","KYYYYKKYYYYK",".KYYYYYYYYK.",".KYYYYYYYYK."
 BALL=["..KKKK..",".KOOOOK.","KOYOOOOK","KOOOOOOK","KOOOOOOK","KOOOOOOK",".KOOOOK.","..KKKK.."]
 class Level:
     def __init__(s,p,number,name):
-        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None
+        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None; s.open=None
         p.rect(0,15,320,1,Y)
         for c,t,k in((0,'AMIGOx3',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
@@ -70,5 +70,12 @@ class Level:
             P+=[z[2] for z in rows]
             for cells,(c0,r0),(x,y) in (lever,bonus): a=0x4800+r0*40+c0; P+=[ch(z) for z in cells]+[a&255,a>>8,x,y]
             assert len(P)==208 and len(chars)<=256; print(s.name,len(chars),'chars with the open door')
+        if s.open:                          # kitchen cupboard, LV+208: 6 rows of 5 cells
+            P+=[0]*(208-len(P)); b1,m1,m2=s.p.regs(4); m={b1:0,m1:1,m2:2,Y:3}
+            for t in s.open:
+                z=bytes(sum(m[r[i*2]]<<(6-2*i) for i in range(4)) for r in t)
+                if z not in chars: chars.append(z)
+                P.append(chars.index(z))
+            assert len(P)==238 and len(chars)<=256; print(s.name,len(chars),'chars with the open cupboard')
         pad=lambda b,n: bytes(b).ljust(n,b'\0')
         open(f'../build/l{s.n}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))

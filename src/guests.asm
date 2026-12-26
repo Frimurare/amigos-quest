@@ -1,6 +1,7 @@
 ; ---------------------------------------------------------------- the uninvited: they sting and bite, a fart stuns them, nothing kills them
 ; 1 = a wasp that comes in through the kitchen window, 2 = a fox, if somebody opens the garage door, 3 = bacteria in the pipes,
-; 4 = red fish that swim slowly after Amigo; these can be killed
+; 4 = red fish that swim slowly after Amigo; these can be killed, 5 = the cat, second guest in the kitchen: runs past, jump over it,
+; 6 = a spider that drops on its thread and climbs up again
 g_kind  = LV+118
 g_x     = LV+124                ; as for the mice: start, and how far they go
 g_xh    = LV+126
@@ -21,6 +22,8 @@ b_chr   = LV+202                ; the meatball in the snow
 b_adr   = LV+204
 b_x     = LV+206
 b_y     = LV+207
+c_open  = LV+208                ; the open cupboard in the kitchen, 6 rows of 5 chars
+CATWAIT = 1500                  ; frames between two visits
 DROWS   = 18
 DROW0   = 5
 STUN    = 170
@@ -44,6 +47,7 @@ door    !byte 0                 ; 0 shut, 1 on its way up, 2 open
 drow    !byte 0
 bonus   !byte 0
 detour  !byte 0
+catw    !byte 0,0
 gem     !byte 0                 ; the fox's diamond: 1 in its mouth, 2 on the floor, 3 taken
 gemx    !byte 0,0
 gemy    !byte 0
@@ -59,16 +63,18 @@ guestinit
         sta bonus
         sta detour
         sta gem
+        lda #<450
+        sta catw
+        lda #>450
+        sta catw+1
         ldx #1
 -       ldy lv_slot,x           ; colours for the two halves
         lda lv_foec,x
         sta scol,y
+        jsr kindof
+        lda k_col,y
         ldy lv_slot+2,x
         beq +
-        stx tmp
-        ldx g_kind
-        lda k_col,x
-        ldx tmp
         sta scol,y
 +       lda g_x,x
         sta gx,x
@@ -86,6 +92,9 @@ guestinit
         cpy #3
         bcc +
         lda #1
++       ldy lv_slot+2,x         ; nobody there
+        bne +
+        lda #0
 +       sta gon,x
         lda #3
         sta gpaid,x
@@ -94,10 +103,18 @@ guestinit
         lda gy
         sta gbase
         rts
-;             -  wasp fox bacteria fish
-k_col   !byte 0, 7, 8, 5, 2
-k_frm   !byte 0, F_WASP1, F_FOX1, F_BACT1, F_FISH1
-k_anim  !byte 0, 2, 8, 16, 8       ; bit of the clock that moves them
+; y = what guest x is
+kindof  ldy g_kind
+        cpy #1
+        bne +
+        cpx #1
+        bne +
+        ldy #5
++       rts
+;             -  wasp fox bacteria fish cat spider
+k_col   !byte 0, 7, 8, 5, 2, 15, 2
+k_frm   !byte 0, F_WASP1, F_FOX1, F_BACT1, F_FISH1, F_CAT1, F_SPIDER
+k_anim  !byte 0, 2, 8, 16, 8, 4, 0 ; bit of the clock that moves them
 k_spd   !byte 0, 200, 100, 90, 120   ; pixels a frame / 256, the fox one more
 
 guests  ldy g_kind
@@ -108,21 +125,20 @@ guests  ldy g_kind
         dec gsoft
 +       cpy #1
         bne .nowasp
+        jsr cat
+        jsr cupb
         lda gon
         bne .all
-        lda clock               ; it takes a while to find the window
-        lsr
-        bcs .none
-        inc gwait
+        inc gwait               ; it takes a while to find the window
         lda gwait
-        cmp #200
-        bcc .none
+        cmp #150
+        bcc .all
         inc gon
         lda #50
         sta gsoft
         lda #9
-        jmp startsfx
-.none   rts
+        jsr startsfx
+        jmp .all
 .nowasp cpy #2
         bne .all
         jsr garage
@@ -137,12 +153,40 @@ guests  ldy g_kind
         bne ++
         dec gon,x
 ++      jmp .next
++       jsr kindof
+        cpy #5                  ; the cat does not mind farts
+        bne +
+        jmp .far
 +       lda gstun,x
         beq +
         dec gstun,x             ; dizzy: stands still, harmless
         jmp .next
 +       ldy g_kind
-        cpy #2
+        cpy #6
+        bne ++
+        lda clock               ; the spider: legs, then down fast and up slowly
+        lsr
+        lsr
+        and #2
+        sta gdir,x
+        lda gslide,x
+        bne .climb
+        inc gy,x
+        lda gy,x
+        cmp g_max,x
+        bcc .sp
+        inc gslide,x
+        bne .sp
+.climb  lda clock
+        lsr
+        bcs .sp
+        dec gy,x
+        lda gy,x
+        cmp g_min,x
+        bne .sp
+        dec gslide,x
+.sp     jmp .hit
+++      cpy #2
         bne +
         jsr step                ; the fox runs, and turns when he has passed Amigo
         jsr facing
@@ -279,12 +323,138 @@ guests  ldy g_kind
         lda tmp2
         cmp #13
         bcs .next
+        ; the last heart does not come back here
         jsr hurt
-        rts
+        jsr kindof
+        cpy #5
+        bne +
+        lda #25                 ; a paw on the head
+        sta gslide,x
+        lda #11
+        jmp startsfx
++       rts
 .next   dex
         bmi +
         jmp .g
 +       rts
+
+; the cat: across the floor and out, back from there half a minute later
+cat     lda gon+1
+        beq .cwait
+        lda gslide+1            ; busy with Amigo
+        beq +
+        dec gslide+1
+        rts
++       lda gdir+1
+        bne .cleft
+        lda gx+1
+        clc
+        adc #2
+        sta gx+1
+        bcc +
+        inc gxh+1
++       lda gxh+1
+        cmp #1
+        bne .cr
+        lda gx+1
+        cmp #<320
+        bne .cr
+        beq .cgone
+.cleft  lda gx+1
+        sec
+        sbc #2
+        sta gx+1
+        bcs .cr
+        dec gxh+1
+        rts
+.cgone  dec gon+1
+        lda gdir+1
+        eor #2
+        sta gdir+1
+        lda #<CATWAIT
+        sta catw
+        lda #>CATWAIT
+        sta catw+1
+.cr     lda gxh+1               ; out to the left?
+        bpl +
+        lda gdir+1
+        beq +
+        lda gx+1
+        cmp #<-24
+        beq .cgone
++       rts
+.cwait  lda catw
+        bne +
+        dec catw+1
++       dec catw
+        lda catw
+        ora catw+1
+        bne +
+        inc gon+1
+        lda #11                 ; you hear it coming
+        jmp startsfx
++       rts
+
+; the cupboard above the left end of the shelf: jump into it and it opens, jump again for the pink diamond
+CUPX    = 136
+cupb    lda gem
+        cmp #3
+        beq +
+        lda gemt
+        beq .cready
+        dec gemt
++       rts
+.cready lda #CUPX/2+5
+        sta tmp
+        lda #42
+        sta tmp2
+        lda xh
+        jsr near
+        bcs .cr2
+        lda gem
+        bne .ctake
+        lda #2
+        sta gem
+        inc door                ; the room is unpacked again if the level is
+        lda #40
+        sta gemt
+        lda #CUPX
+        sta gemx
+        lda #0
+        sta gemx+1
+        lda #35
+        sta gemy
+        jsr cupdraw
+        lda #2
+        jmp startsfx
+.ctake  inc gem
+        lda #5                  ; 500 points
+        ldy #3
+        jsr score
+        lda #3
+        jmp startsfx
+.cr2    rts
+cupdraw ldx #0
+        lda #<(SCREEN+2*40+15)
+        sta ptr
+        lda #>(SCREEN+2*40+15)
+        sta ptr+1
+--      ldy #0
+-       lda c_open,x
+        sta (ptr),y
+        inx
+        iny
+        cpy #5
+        bne -
+        lda ptr
+        clc
+        adc #40
+        sta ptr
+        bcc +
+        inc ptr+1
++       cpx #30
+        bne --
+        rts
 
 ; how far from Amigo: tmp = across, tmp2 = up and down
 .dist   sec
@@ -710,7 +880,7 @@ drawguests
         jsr onbit
         dex
         dex
-        ldy g_kind
+        jsr kindof
         lda k_anim,y
         and clock
         cmp #1
@@ -722,6 +892,10 @@ drawguests
         lda #4
 +       sta .fr
         lda gdead,x
+        cpy #5
+        bne +
+        lda gslide,x
++       cmp #0
         beq +
         lda #8
         sta .fr
@@ -778,7 +952,15 @@ drawguests
         beq +
         lda #8                  ; glitters blue and light blue
 +       ora #6
-        sta s7_col
+        ldy g_kind
+        dey
+        bne +
+        and #8                  ; or pink and purple
+        beq ++
+        lda #10
+        bne +
+++      lda #4
++       sta s7_col
         lda #%11101010
         sta s7_mc
         lda gemy
@@ -807,10 +989,14 @@ drawguests
         cmp #F_CRAB1
         bne .nospark
         lda mgone
-        bne .r2
+        beq .y0_992
+        jmp .r2
+.y0_992
         lda hp
         cmp #ANGRY+1
-        bcs .r2
+        bcc .y0_995
+        jmp .r2
+.y0_995
         lda #$80
         sta s7_exp
         lda clock
@@ -847,6 +1033,21 @@ drawguests
 .nospark
         lda .star
         bne .r2
+        lda bedtime             ; stars over the bed: this way
+        beq +
+        lda won
+        bne .r2
+        lda #<290
+        sta .wx
+        lda #>290
+        sta .wx+1
+        lda #0
+        sta .wx+2
+        lda #2
+        sta s7_col
+        lda #148
+        jmp .stars
++
         ldx #1                  ; a mouse that has been barked at sees stars too
 -       lda mstate,x
         beq +

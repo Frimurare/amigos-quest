@@ -46,7 +46,7 @@ def unpack(s):
         else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
         for _ in range(L): o.append(o[-off])
     return bytes(o)
-GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,)]; BASE=0x7a00
+GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,)]; BASE=0x7e00
 if __name__=='__main__':
     B='../build/'
     for g,ls in enumerate(GROUPS,1):
@@ -58,7 +58,7 @@ if __name__=='__main__':
     t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
     p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); open(B+'ti.bin','wb').write(p); print('title',len(p))
     import font
-    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN']
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','ALMOST HOME']
     line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])

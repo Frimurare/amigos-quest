@@ -125,11 +125,30 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - The crab takes 8 farts. After four it is angry, orange with sparks (sprite 7, double size), and swims after Amigo, round the rocks, a little faster for every hit.
 - More animals than sprites: `lv_mux` is a raster line where sprites 2-5 become two other animals; `lv_slot` says who is above and who is below. A guest and an animal that share sprites must stay in their own half.
 - The door: attribute bit 7 = cell that shows only door, `opens` in tools/garage.py makes what is outside. A new game unpacks the room again.
-- Sprites end at $79ff, packed levels load at $7a00. Program ends at $3593 (limit $3700).
+- Sprites end at $7cff (limit $7fff), packed levels load at $7d00.
 - Tests: play10 wasp, play11 fox, play12 bacteria, play13 crab; `tools/all.sh` runs everything, two at a time.
 - WANTED (Ulf): an ending when all 30 levels are done. 5 lives instead of 3 if that many levels need it (LIVES in main.asm).
 
 ## v0.13
 - 3 lives with 3 hearts each, shown as AMIGOx3. A lost life starts the level again with the points and bones it began with; no lives left = GAME OVER, fire starts from level 1.
 - Two red fish in the second pipe level swim slowly after Amigo and find their way round the rocks. One fart kills them, 300 points, not needed to get on.
-- The program has two parts: $0801-$3458 (limit $3700) and $4c00-$4f67 (limit $5000, snow and sink code, loaded with the sprites; tools/split.py).
+- The program has two parts: $0801-$35ab (limit $3700) and $4c00-$4f67 (limit $5000, snow and sink code, loaded with the sprites; tools/split.py).
+
+## v0.14
+- Kitchen: the wasp comes after 3 seconds. A cat (second guest, kind 5) runs across the floor after 9 seconds and then every 30 seconds, from left and right in turn, and meows when it comes. Jump over it, a fart does not help; it hits with its paw, one heart.
+- The cupboard to the left opens when Amigo jumps into it from the shelf; jump again for the pink diamond, 500 points. Optional.
+- No sprites left for a second wasp or a third mouse: sprites 2-5 are used twice, above and below line 200.
+
+## The last level (30), planned: the conservatory (Ulf TG 20655 and 20657, picture ref/conservatory.jpg)
+- Always the last level, whatever the number: home at last, after the Rat King. Until the others are done it is played as level 12. Glass walls with the garden and the covered hot tub outside, wooden floor, long wooden table, black garden chairs, sofa and sideboard, plant, standard lamp.
+- Platforms: chairs -> table -> sideboard, sofa. The cast iron stove is lit: its top burns, jump over it.
+- A spider goes up and down on its thread from the ceiling lamp. Mice on the floor and on the table.
+- Exit: Amigo's own bed in the corner, where he curls up when all bones are found. That leads straight into the ending Ulf wants.
+- v0.15: built and playable as level 12 (tools/conserv.py, src/home.asm, lv_kind 3, group g5). The fire is four pictures of 2 x 3 chars (lv_ring), changed every 8 frames. The stove costs a heart and throws Amigo up. Spider = guest kind 6.
+  When everything is found, stars show the way to the bed; there he falls asleep, fire goes on (from level 1 until the ending exists).
+- Sprites end at $7dff, packed levels load at $7e00. Program ends at $362c (limit $3700), extra part at $4ffd (limit $5000): nearly full, new code needs room made first.
+
+## The ending (Ulf TG 20659 and 20660)
+- Ulf makes a picture: Amigo asleep in front of the stove. Shown when the last level is done, with its own tune.
+- Shows the points. A high score: write your name, the letters glitter.
+- Discreetly at the bottom: PRESS FIRE TO START AGAIN.

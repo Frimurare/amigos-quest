@@ -141,7 +141,7 @@ intitle !byte 0
 ; bank 3: screen $cc00, bitmap $e000. a = group 1-3
 LSCR    = $cc00
 LBMP    = $e000
-LTMP    = $7a00
+LTMP    = $7e00
 BONEROW = 21
 showload
         sei

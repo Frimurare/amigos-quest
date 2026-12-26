@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 11
+NLEVELS = 12
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -31,7 +31,7 @@ lv_spd  = LV+99
 lv_bob  = LV+101
 lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
 lv_ey   = LV+104
-lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow
+lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow, 3 = the conservatory
 lv_mux  = LV+119                ; raster line between two sets of enemies, 0 = one set; others see guests.asm
 lv_slot = LV+120                ; first sprite of each enemy and guest: 2, 4 upper, 8, 10 lower half
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
@@ -147,6 +147,7 @@ main    lda tick
         beq -
         inc clock
         jsr bubbles
+        jsr home
         lda won
         beq +
         jsr winner
@@ -306,7 +307,7 @@ loadlevel
         lda #>LV
         sta u_dst+1
         jmp unpack
-PACKED  = $7a00
+PACKED  = $7e00
 
 ; picture, sprites and interrupts on
 showlevel
@@ -441,6 +442,7 @@ startlevel
         sta atstart+7
         ldx #0
         stx won
+        stx bedtime
         stx sfx
 -       lda COLSRC,x
         sta $d800,x
@@ -1423,7 +1425,12 @@ found   dec left
         lda lv_kind             ; the sink opens when the water is gone
         cmp #1
         beq +
-        lda lv_ex
+        cmp #3                  ; home: Amigo wants to go to bed
+        bne ++
+        inc bedtime
+        lda #3
+        jmp startsfx
+++      lda lv_ex
         beq .allof
         jsr swapexit
         lda #3
@@ -1437,6 +1444,8 @@ found   dec left
 
 ; everything found: Amigo barks, fire starts again
 winner  jsr readjoy
+        lda bedtime             ; sleeps
+        bne +
         lda clock
         and #63
         bne +
@@ -1714,7 +1723,16 @@ startsfx
         rts
 sound   ldy sfx
         beq +
-        cpy #6
+        cpy #11
+        bne ++
+        lda sfxt                ; miaaauu
+        lsr
+        lsr
+        tax
+        lda m_hi,x
+        sta $d40f
+        jmp .hold
+++      cpy #6
         bne .plain
         lda sfxt                ; the fart flutters
         and #7
@@ -1746,16 +1764,17 @@ sound   ldy sfx
         sta s_now
 +       rts
 s_now   !byte 0
-;             bark jump take hurt snore fart splash stroke buzz rumble
-s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8, 44, 14
-s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6, 9, 5
-s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2, 0, 1
-s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81
-s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02, $44, $02
-s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6
+;             bark jump take hurt snore fart splash stroke buzz rumble meow
+s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8, 44, 14, 47
+s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6, 9, 5, 24
+s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2, 0, 1, 0
+s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81, $21
+s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02, $44, $02, $44
+s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6, $a8
 
         !source "src/music.asm"
 
+m_hi    !byte 19,22,25,28,32,35,38,40,40,36,30,24
 f_hi    !byte 2,4,2,3,5,2,3,1
 f_lo    !byte $40,$10,$c0,$80,$20,$90,$00,$f0
 
@@ -1920,6 +1939,9 @@ mainend
         * = $4c00               ; between the level and the sprites: loaded with the sprites, see build.sh
         !zone z_snow {
         !source "src/snow.asm"
+        }
+        !zone z_home {
+        !source "src/home.asm"
         }
         !zone z_sink {
         !source "src/sink.asm"

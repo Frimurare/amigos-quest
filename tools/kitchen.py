@@ -87,5 +87,11 @@ for c in range(20):
 L.bone(27,10); L.bone(35,10); L.ball(30,16)
 L.stand(12,19,29); L.stand(12,32,40); L.stand(13,0,13); L.stand(17,13,40); L.stand(23,0,40,2)
 L.mouse(200,12,152,208); L.mouse(200,23,110,290)
-L.guest=1; L.mux=200; L.slots=[2,10,4,0]; L.guests=[(60,54,4,290,0)]      # the wasp, above the mouse on the floor
+L.guest=1; L.mux=200; L.slots=[2,10,4,8]; L.guests=[(60,54,4,290,0),(-24,163,0,0,0)]      # the wasp, above the mouse on the floor, and the cat
+# the cupboard to the left when it is open: the door is swung out to the left edge, dark inside, a shelf with a jar
+import copy
+q=Pic.__new__(Pic); q.__dict__=copy.deepcopy(p.__dict__); q0=p; p=q
+p.rect(120,16,40,46,K); p.rect(120,16,40,1,Y); p.rect(120,16,8,46,O); p.rect(120,16,2,46,Y); p.rect(126,17,2,45,K); p.rect(122,24,2,30,K)
+p.rect(128,44,32,2,O); p.rect(128,60,32,2,O); p.rect(156,17,4,43,O); p.rect(156,17,2,43,K)
+L.open=[[[p.p[r*8+y][x] for x in range(c*8,c*8+8)] for y in range(8)] for r in range(2,8) for c in range(15,20)]; p=q0
 L.write(BANDS[1][1:],BANDS[2][1:],(50,23))

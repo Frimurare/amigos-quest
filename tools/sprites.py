@@ -124,8 +124,15 @@ FL1=["..gggggggg..",".ggg....ggg.","KKg......gKK"]
 FL2=["...gggggg...","....gg.gg...","....KK.KK..."]
 BACT=["..g..gg...g.","...gggggg.g.","g.gggggggg..",".ggwwggwwgg.",".ggwKggwKggg","gggggggggg..",".gggKKKKggg.",".ggppggggg..","..ggppggg.g.",".g.gggggg...","....g..g...."]
 BACT2=[".g...gg..g..",".g.gggggg...","..gggggggg.g",".ggwwggwwgg.","gggwKggwKgg.",".gggggggggg.","ggggKKKKggg.",".gggggppgg.g","..gggppgg...","...gggggg.g.","..g..g......"]
+CAT=[".......g...g","w......gg.gg","gg.....ggggg",".g.....gKgKg",".g.....ggppg",".gg.....gwwg","..gKgKgKgggw","..gKgKgKggww","..ggggggggw.","..gggwwwggg."]
+CL1=[".ggg....ggg.","ggg......ggg","ww........ww"]
+CL2=["...ggggggg..","....gg.gg...","....ww.ww..."]
+CAT3=["....g...g.ww","w...gg.gg.gg","gg..ggggg.gg",".g..gKgKg.gg",".g..gKKKg.gg",".gg.gpppgggg","..gKggwwggg.","..gKgKgggg..","..ggggggww..","..gggwwwggg.",".ggg....gg..",".gg.....gg..",".www....www."]     # a paw in the air
+SPID=["K..K....K..K",".K..KKKK..K.","..KKKggKKK..","K..KggggK..K",".KKKgKKgKKK.","...KggggK...","KKKwKKwKKKKK"[:12],".K.KwKwK..K.","K...KKKK...K"]
+SPID2=[".K.K....K.K.","K...KKKK...K",".KKKKggKKKK.","...KggggK...","KKKKgKKgKKKK","K..KggggK..K","..KwKKwKKK..",".K.KwKwK.K..",".K..KKKK..K."]
 def put(rows,top): return edge(norm(["."*24]*top+wide(rows)+["."*24]*(21-top-len(rows))))
-for k,v,top,c in (('wasp1',WASP,6,7),('wasp2',WASP2,6,7),('fox1',FOX+FL1,9,8),('fox2',FOX+FL2,9,8),('bact1',BACT,5,5),('bact2',BACT2,5,5)): SHEET.append((k,put(v,top),c))
+for k,v,top,c in (('wasp1',WASP,6,7),('wasp2',WASP2,6,7),('fox1',FOX+FL1,9,8),('fox2',FOX+FL2,9,8),('bact1',BACT,5,5),('bact2',BACT2,5,5),('cat1',CAT+CL1,8,15),('cat2',CAT+CL2,8,15),('cat3',CAT3,8,15),('spider',SPID,5,2)): SHEET.append((k,put(v,top),c))
+LEFT['spider']=put(SPID2,5)
 STAR=["..#..","..#..","#####",".###.",".#.#."]
 def stars(f):                                   # three stars that go round a dizzy head, one hires sprite
     g=[[0]*24 for _ in range(21)]
