@@ -2,7 +2,25 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-COLSRC  = $3800                 ; level file: colour RAM, attributes, charset, screen
+NLEVELS = 2
+LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
+lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
+lv_sx   = LV+6
+lv_sy   = LV+7
+m_x     = LV+8                  ; mice: start, and how far they run
+m_xh    = LV+10
+m_y     = LV+12
+m_min   = LV+14
+m_minh  = LV+16
+m_max   = LV+18
+m_maxh  = LV+20
+nitems  = LV+22
+i_x     = LV+24                 ; things: middle in half pixels, kind 0 bone 1 meatball, screen address
+i_y     = LV+30
+i_kind  = LV+36
+i_lo    = LV+42
+i_hi    = LV+48
+COLSRC  = $3800
 ATTR    = $3c00
 CHARS   = $4000
 SCREEN  = $4800                 ; vic bank 1
@@ -53,6 +71,7 @@ farted  = $49                   ; let go of fire first
 pose    = $4a
 firet   = $4b
 dropt   = $4c
+level   = $4d
 
         * = $0801
         !byte $0c,$08,$0a,$00,$9e,$32,$30,$36,$34,$00,$00,$00
@@ -61,31 +80,17 @@ dropt   = $4c
         sta $d020
         sta $d021
         sta $d011               ; dark while loading
-        ldx #<n_spr
-        ldy #>n_spr
-        lda #7
+        lda #<n_spr
         jsr load
-        ldx #<n_lev
-        ldy #>n_lev
-        lda #7
-        jsr load
+        lda #1
+        sta level
+        jsr loadlevel
         sei
         lda #$7f
         sta $dc0d
         lda $dc0d
-        lda #2                  ; vic bank 1
-        sta $dd00
         lda #$20                ; screen $4800, charset $4000
         sta $d018
-        ldx #<irq_bottom
-        ldy #>irq_bottom
-        stx $0314
-        sty $0315
-        lda #251
-        sta $d012
-        lda #1
-        sta $d01a
-        sta $d019
         lda #1
         sta $d025               ; white
         lda #10
@@ -108,11 +113,8 @@ dropt   = $4c
         bpl -
         lda #15
         sta $d418
-        lda #$1b
-        sta $d011
-        jsr music_init
         jsr newgame
-        cli
+        jsr showlevel
 
 ; ---------------------------------------------------------------- main loop, once per frame
 main    lda tick
@@ -130,35 +132,126 @@ main    lda tick
         jsr draw
         jmp main
 
-load    pha
-        stx ptr
-        sty ptr+1
-        lda #1
+; load the file whose two letters are at a (all names on one page)
+load    sta ptr
+        lda #>n_spr
+        sta ptr+1
+        ldy #0
+        lda (ptr),y
+        sta fl_name
+        iny
+        lda (ptr),y
+        sta fl_name+1
+        jsr fl_load             ; the 1541 fast loader from Crank It
+        bcs +
+        rts
++       lda #1                  ; another drive: the slow way
         ldx $ba
-        bne +
-        ldx #8
-+       ldy #1
+        ldy #1
         jsr $ffba
-        pla
-        ldx ptr
-        ldy ptr+1
+        lda #2
+        ldx #<fl_name
+        ldy #>fl_name
         jsr $ffbd
         lda #0
         jsr $ffd5
         bcs loaderr
+        sei
         rts
 loaderr lda #$1b                ; red border = file missing
         sta $d011
         lda #2
         sta $d020
         jmp *
+n_spr   !pet "sp"
+n_lev   !pet "l1"
 
-n_spr   !pet "sprites"
-n_lev   !pet "kitchen"
+; everything dark and quiet, then the next level file
+loadlevel
+        sei
+        lda #0
+        sta $d01a
+        sta $d011
+        sta $d015
+        sta $d404
+        sta $d40b
+        sta $d412
+        sta sfx
+        ldx #5
+-       sta taken,x
+        dex
+        bpl -
+        ldx #19                 ; keep hearts, score and bones
+-       lda SCREEN+8,x
+        sta hud,x
+        dex
+        bpl -
+        lda level
+        clc
+        adc #$30
+        sta n_lev+1
+        lda #<n_lev
+        jsr load
+        lda #0
+        sta $d020
+        rts
+
+; picture, sprites and interrupts on
+showlevel
+        lda #2                  ; vic bank 1
+        sta $dd00
+        jsr music_init
+        lda #251
+        sta $d012
+        lda #<irq_bottom
+        sta $0314
+        lda #>irq_bottom
+        sta $0315
+        lda #$1b
+        sta $d011
+        lda #1
+        sta $d01a
+        sta $d019
+        cli
+        rts
+
+; fire when everything is found
+nextlevel
+        inc level
+        lda level
+        cmp #NLEVELS+1
+        bcc +
+        lda #1                  ; that was the last one so far: from the start
+        sta level
+        jsr loadlevel
+        jsr newgame
+        jmp showlevel
++       jsr loadlevel
+        ldx #19
+-       lda hud,x
+        sta SCREEN+8,x
+        dex
+        bpl -
+        jsr startlevel
+        jmp showlevel
+hud     !fill 20,0
+
 sprcol  !byte 0,15,0,12,0,12,13
 
 newgame lda #3
         sta hearts
+        lda #DIGIT0
+        ldx #5
+-       sta SCREEN+14,x
+        dex
+        bpl -
+        sta SCREEN+26
+        sta SCREEN+27
+        lda #HEART
+        sta SCREEN+8
+        sta SCREEN+9
+        sta SCREEN+10
+startlevel
         ldx #0
         stx won
         stx sfx
@@ -173,18 +266,9 @@ newgame lda #3
         inx
         bne -
         jsr restore             ; put things back after a lost game
-        lda #DIGIT0
-        ldx #5
--       sta SCREEN+14,x
-        dex
-        bpl -
-        sta SCREEN+26
-        sta SCREEN+27
-        lda #HEART
-        sta SCREEN+8
-        sta SCREEN+9
-        sta SCREEN+10
-        lda #NITEMS+MICE
+        lda nitems
+        clc
+        adc #MICE
         sta left
         ldx #MICE-1
 -       lda m_x,x
@@ -199,11 +283,15 @@ newgame lda #3
         sta mgone,x
         dex
         bpl -
-restart lda #50                 ; back to the start, by the bowl
+        lda lv_sx
         sta xl
-        lda #184-21
+        lda lv_sy
         sta yl
         lda #0
+        ldx #dropt-gas
+-       sta gas,x
+        dex
+        bpl -
         sta xh
         sta xf
         sta yf
@@ -214,13 +302,8 @@ restart lda #50                 ; back to the start, by the bowl
         sta bark
         sta idle
         sta idle+1
-        sta joyold
-        sta gas
-        sta nogas
-        sta farted
-        sta pose
-        sta firet
-        sta dropt
+        lda #$1f                ; keys held from before do not count
+        sta joy
         lda #2
         sta ground
         lda #100
@@ -663,8 +746,8 @@ mice    ldx #MICE-1
 +       rts
 
 ; ---------------------------------------------------------------- bones and meatballs
-NITEMS  = 3
-items   ldx #NITEMS-1
+items   ldx nitems
+        dex
 .i      lda taken,x
         bne .no
         lda xh                  ; item x and Amigo x in half pixels
@@ -716,16 +799,24 @@ items   ldx #NITEMS-1
         bpl .i
         rts
 
-erase   jsr i_ptr               ; remember the three cells and blank them
+erase   jsr i_ptr               ; remember the three cells and paint them over
         ldy #0
+        sec                     ; the wall behind = the row above
+        lda ptr
+        sbc #40
+        sta ptr3
+        lda ptr+1
+        sbc #0
+        sta ptr3+1
 -       lda (ptr),y
         sta (ptr2),y
-        lda #0
+        lda (ptr3),y
         sta (ptr),y
         iny
         cpy #3
         bne -
         rts
+ptr3    = $32
 ptr2    = $30
 i_ptr   lda i_lo,x
         sta ptr
@@ -736,7 +827,8 @@ i_ptr   lda i_lo,x
         lda #>keep
         sta ptr2+1
         rts
-restore ldx #NITEMS-1
+restore ldx nitems
+        dex
 -       lda taken,x
         beq ++
         jsr i_ptr
@@ -796,7 +888,7 @@ winner  jsr readjoy
         and joy
         and #$10
         beq +
-        jsr newgame
+        jmp nextlevel
 +       jmp draw
 
 ; ---------------------------------------------------------------- shadow registers
@@ -1070,8 +1162,8 @@ irq_bottom                      ; line 251: score line colours, sprites
         ldy #>irq_room
         bne setirq
 irq_room                        ; the last score line is all yellow, change there
-        ldx #4
-        ldy #8
+        ldx lv_bg
+        ldy lv_bg+2
         lda #65
 -       cmp $d012
         bcs -
@@ -1079,20 +1171,22 @@ irq_room                        ; the last score line is all yellow, change ther
         sta $d016
         stx $d021
         sty $d023
-        lda #0
+        lda lv_bg+1
         sta $d022
         lda #233
         ldx #<irq_floor
         ldy #>irq_floor
         bne setirq
 irq_floor                       ; black line above the checkered floor
-        ldx #15
-        ldy #11
+        ldx lv_bg+3
+        ldy lv_bg+5
         lda #233
 -       cmp $d012
         bcs -
         stx $d021
         sty $d023
+        lda lv_bg+4
+        sta $d022
         lda #251
         ldx #<irq_bottom
         ldy #>irq_bottom
@@ -1109,25 +1203,15 @@ s_ptr   !fill 7,F_STAND
 s_on    !byte 0
 s_msb   !byte 0
 
-; ---------------------------------------------------------------- level 1 data
-m_x     !byte 200,<200          ; one on the shelf, one on the floor
-m_xh    !byte 0,0
-m_y     !byte 96-21,184-21
-m_min   !byte 152,110
-m_minh  !byte 0,0
-m_max   !byte 208,<290
-m_maxh  !byte 0,>290
+; ---------------------------------------------------------------- tables
 m_bit   !byte %001100,%110000
 m_spr   !byte 2,4
-i_x     !byte 114,146,125       ; half pixels, middle of the thing minus 0
-i_y     !byte 84,84,132
-i_kind  !byte 0,0,1
-i_lo    !byte <(SCREEN+10*40+27),<(SCREEN+10*40+35),<(SCREEN+16*40+30)
-i_hi    !byte >(SCREEN+10*40+27),>(SCREEN+10*40+35),>(SCREEN+16*40+30)
-k_lo    !byte <keep,<(keep+3),<(keep+6)
-taken   !fill NITEMS,0
+k_lo    !for i,0,5 { !byte <(keep+i*3) }
+taken   !fill 6,0
 rowlo   !for i,0,24 { !byte <(ATTR+i*40) }
 rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
-keep    !fill 9,0
-        !if * > COLSRC { !error "too long" }
+keep    !fill 18,0
+        !source "src/fastload.asm"
+        !if >n_spr != >(n_lev+1) { !error "names on two pages" }
+        !if * > LV { !error "too long" }

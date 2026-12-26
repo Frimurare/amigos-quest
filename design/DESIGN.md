@@ -68,3 +68,12 @@ tools/solo.py records one voice at a time for timing checks. Cause 2 = a few lea
 v0.4 (TG 20529, 20541, 20543): fart cloud; "snoring" in the MP3 was Amigo asleep (11 s in), now softer and half as often; build flag NOSNORE for recordings.
 Voice 3 (drums + chords) was silent up to v0.3: the SID envelope never rises during sustain, the gate must be cut before each drum. Fixed,
 but Ulf approved the music WITHOUT it, so it is off by default. ACMEFLAGS=-DDRUMS=1 ./build.sh turns it on. DECIDED (TG 20551): B, with drums and chords; now always on, the flag is gone.
+
+v0.5 (2026-12-26): level 2 = carport, level files loaded with the Crank It fast loader (src/fastload.asm), fire after a finished level loads the next.
+Levels: tools/level.py (shared format) + one file per level (kitchen.py, carport.py). tools/play2.py plays the carport in VICE.
+
+MECHANICS IN ULF'S OWN WORDS (TG 20553), NOT BUILT:
+- Snow level outdoors: full of snow; walk to the snowblower and start it, it blows a path once so that you get further.
+- Kitchen sink: you can go down through it, but a big rat sits at the bottom and blocks. Tap the water on -> it drowns; let the water out again -> you can pass.
+- He loves the kitchen level; build on with the other levels in the same style.
+PHOTOS WE HAVE: Amigo (5), Tesla, Mercedes, Model T, snowblower. MISSING: hot tub (square), house/garden, living room, kitchen, basement/server rack, garage/carport.

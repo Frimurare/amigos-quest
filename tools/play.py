@@ -14,7 +14,7 @@ def go(x,extra=0):
     s=st(); b=8 if s['x']<x else 4
     v.joy(b|extra); s=wait(lambda s:(s['x']>=x) if b==8 else (s['x']<=x)); v.joy(0); return s
 def shot(n): v.screenshot(f'/tmp/amigo/{n}.png'); print(n,st(),flush=True)
-time.sleep(12)
+time.sleep(6)
 wait(lambda s:s['h']==3 and s['left']==5,60); time.sleep(2.5); shot('1_start')
 def jump(x=None):               # straight up, then steer to x in the air
     v.joy(1); s0=st(); wait(lambda s:s['g']==0,3)
