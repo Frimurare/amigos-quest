@@ -2,7 +2,7 @@
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
 
-NLEVELS = 4
+NLEVELS = 5
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -22,6 +22,11 @@ i_lo    = LV+42
 i_hi    = LV+48
 i_wall  = LV+54                 ; three chars and three colours of wall behind each
 i_wcol  = LV+72
+lv_split = LV+90                ; raster line where the second set of colours starts
+lv_water = LV+91                ; Amigo swims from this height and down, 0 = no water
+lv_foe  = LV+93                 ; first sprite frame of the enemies, and their colour
+lv_foec = LV+94
+lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
 COLSRC  = $3800
 ATTR    = $3c00
 CHARS   = $4000
@@ -123,6 +128,7 @@ main    lda tick
 -       cmp tick
         beq -
         inc clock
+        jsr bubbles
         lda won
         beq +
         jsr winner
@@ -133,6 +139,59 @@ main    lda tick
         jsr items
         jsr draw
         jmp main
+
+; the chars that move: two rings of 16 bytes roll up, the surface rolls sideways
+bubbles lda lv_ring
+        beq .bdone
+        sta ptr
+        lda #0
+        ldx #3
+-       asl ptr
+        rol
+        dex
+        bne -
+        adc #>CHARS
+        sta ptr+1
+        lda clock
+        lsr
+        bcs .bdone
+        ldy #0
+        jsr .roll
+        lda clock
+        and #2
+        bne +
+        ldy #16
+        jsr .roll
++       lda clock
+        and #6
+        bne .bdone
+        ldy #39
+-       lda (ptr),y
+        ldx #0
+        stx tmp
+        lsr
+        ror tmp
+        lsr
+        ror tmp
+        ora tmp
+        sta (ptr),y
+        dey
+        cpy #32
+        bcs -
+.bdone  rts
+.roll   lda (ptr),y
+        pha
+        ldx #15
+-       iny
+        lda (ptr),y
+        dey
+        sta (ptr),y
+        iny
+        dex
+        bne -
+        pla
+        sta (ptr),y
+        rts
 
 ; load the file whose two letters are at a (all names on one page)
 load    sta ptr
@@ -294,6 +353,12 @@ startlevel
 -       sta gas,x
         dex
         bpl -
+        sta swim
+        sta spin
+        lda lv_foec
+        sta $d02a
+        sta $d02c
+        lda #0
         sta xh
         sta xf
         sta yf
@@ -323,10 +388,22 @@ readjoy lda joy
 
 ; ---------------------------------------------------------------- Amigo
 SPEED   = 416                   ; 1.6 pixels a frame
+SWIMSP  = 256
+LEAPV   = -1000                 ; out of the water
+SINK    = 14
+STROKE  = 420
 GRAV    = 56
 JUMPV   = -1240                 ; 52 pixels high
 
-amigo   lda safe
+amigo   ldx #<SPEED
+        ldy #>SPEED
+        lda swim
+        beq +
+        ldx #<SWIMSP
+        ldy #>SWIMSP
++       stx speed
+        sty speed+1
+        lda safe
         beq +
         dec safe
 +       lda joy
@@ -372,7 +449,13 @@ amigo   lda safe
 +       lda tmp
         and #$10
         beq +
-        lda #5                  ; wait a moment, maybe down follows
+        lda lv_water            ; no barking on the water levels
+        beq .land
+        lda swim
+        beq .nobark
+        jsr stroke
+        jmp .nobark
+.land   lda #5                  ; wait a moment, maybe down follows
         sta firet
 +       lda firet
         beq .nobark
@@ -392,10 +475,10 @@ amigo   lda safe
         sta dir
         clc
         lda xf
-        adc #<SPEED
+        adc speed
         sta xf
         lda xl
-        adc #>SPEED
+        adc speed+1
         sta xl
         bcc +
         inc xh
@@ -415,10 +498,10 @@ amigo   lda safe
         sta dir
         sec
         lda xf
-        sbc #<SPEED
+        sbc speed
         sta xf
         lda xl
-        sbc #>SPEED
+        sbc speed+1
         sta xl
         bcs .walk
         dec xh
@@ -432,7 +515,90 @@ amigo   lda safe
 .nowalk lda #0
         sta anim
 
-.jump   lda ground
+.jump   lda lv_water
+        beq .todry
+        lda yl
+        cmp lv_water
+        bcs .swim
+        lda swim
+        beq .todry
+        lda #0
+        sta swim
+        lda spin                ; a push at the surface = a leap
+        beq .todry
+        lda #<LEAPV
+        sta vyf
+        lda #>LEAPV
+        sta vyl
+        lda #2
+        jsr startsfx
+        jmp .air
+.todry  jmp .dry
+.swim   lda swim
+        bne +
+        inc swim
+        lda #7                  ; splash
+        jsr startsfx
++       lda #0
+        sta ground
+        sta idle
+        sta idle+1
+        lda spin
+        beq +
+        dec spin
++       clc                     ; sinks when the legs are still
+        lda vyf
+        adc #SINK
+        sta vyf
+        bcc +
+        inc vyl
++       lda vyl
+        bmi +
+        cmp #1
+        bcc +
+        lda #1
+        sta vyl
+        lda #0
+        sta vyf
++       clc
+        lda yf
+        adc vyf
+        sta yf
+        lda yl
+        adc vyl
+        sta yl
+        cmp #163                ; the bottom
+        bcc +
+        lda #163
+        sta yl
+        lda #0
+        sta yf
+        sta vyf
+        sta vyl
++       rts
+stroke  lda #22                 ; the legs spin like a propeller, every push lifts him
+        sta spin
+        sec
+        lda vyf
+        sbc #<STROKE
+        sta vyf
+        lda vyl
+        sbc #>STROKE
+        sta vyl
+        bpl +
+        cmp #$fe                ; not faster than 2 pixels a frame
+        bcs +
+        lda #$fe
+        sta vyl
+        lda #0
+        sta vyf
++       lda #8
+        jmp startsfx
+spin    !byte 0
+speed   !word 0
+swim    !byte 0
+
+.dry    lda ground
         beq .air
         lda tmp
         and #1
@@ -483,6 +649,8 @@ amigo   lda safe
 
 .air    lda vyl                 ; let go of up = shorter jump
         bpl .grav
+        lda lv_water
+        bne .grav
         lda joy
         and #1
         bne .grav
@@ -610,6 +778,7 @@ under   lsr
         rts
 
 ; ---------------------------------------------------------------- mice
+bob     !byte 0,1,2,4,6,8,9,10,10,9,8,6,4,2,1,0
 mice    ldx #MICE-1
 .m      lda mgone,x
         beq +
@@ -618,7 +787,25 @@ mice    ldx #MICE-1
         beq .runs
         dec mstate,x
         jmp .touch
-.runs   lda clock
+.runs   lda lv_water            ; fish swim up and down a little
+        beq +
+        txa
+        asl
+        asl
+        asl
+        asl
+        asl
+        adc clock
+        lsr
+        lsr
+        lsr
+        and #15
+        tay
+        lda m_y,x
+        clc
+        adc bob,y
+        sta my,x
++       lda clock
         and #1
         beq .touch
         lda mdir,x
@@ -886,6 +1073,7 @@ winner  jsr readjoy
         beq +
         dec bark
 +       lda ground
+        ora swim
         bne +
         lda #0
         sta joy
@@ -906,6 +1094,7 @@ draw    lda pose
 +       lda #F_STAND
         sta frame
         lda ground
+        ora swim
         bne +
         lda #F_JUMP
         bne .set
@@ -916,6 +1105,20 @@ draw    lda pose
 +       lda bark
         beq +
         lda #F_BARK
+        bne .set
++       lda swim
+        beq +
+        lda clock
+        ldx spin
+        bne .fast
+        lsr                     ; slow paddling
+        lsr
+        lsr
+.fast   lsr
+        and #3
+        asl
+        asl
+        adc #F_SWIM1
         bne .set
 +       lda anim
         beq .rest
@@ -980,6 +1183,9 @@ draw    lda pose
         cmp #1
         beq .dn2
         dec mgone,x
+        lda lv_water            ; a dead fish floats up
+        beq .dhere
+        dec my,x
 .dhere  lda tmp
         ora m_bit,x
         sta tmp
@@ -993,10 +1199,12 @@ draw    lda pose
 +       and #1
         asl
         asl
-        adc #F_MOUSE1
+        adc lv_foe
         ldy mgone,x
         beq +
-        lda #F_MOUSEDEAD
+        lda lv_foe              ; third frame = knocked out
+        clc
+        adc #8
 +       clc
         adc mdir,x
         ldy m_spr,x
@@ -1034,7 +1242,15 @@ draw    lda pose
 +       lda gas                 ; the cloud
         beq .nogas
         dec gas
-        lda tmp
+        lda lv_water            ; under water it rises
+        beq +
+        cmp gasy
+        bcs +
+        lda clock
+        and #1
+        bne +
+        dec gasy
++       lda tmp
         ora #$40
         sta tmp
         lda gas
@@ -1127,13 +1343,13 @@ sound   ldy sfx
         sta s_now
 +       rts
 s_now   !byte 0
-;             bark jump take hurt snore fart
-s_len   !byte 9,   12,  14,  24,  28, 34
-s_f     !byte 14,  12,  40,  22,  3, 4
-s_step  !byte -2,  3,   6,   -1,  0, 0
-s_wave  !byte $21, $11, $41, $21, $81, $21
-s_ad    !byte $02, $02, $02, $04, $aa, $02
-s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6
+;             bark jump take hurt snore fart splash stroke
+s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8
+s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6
+s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2
+s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11
+s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02
+s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84
 
         !source "src/music.asm"
 
@@ -1181,14 +1397,14 @@ irq_room                        ; the last score line is all yellow, change ther
         sty $d023
         lda lv_bg+1
         sta $d022
-        lda #233
+        lda lv_split
         ldx #<irq_floor
         ldy #>irq_floor
         bne setirq
 irq_floor                       ; black line above the checkered floor
         ldx lv_bg+3
         ldy lv_bg+5
-        lda #233
+        lda lv_split
 -       cmp $d012
         bcs -
         stx $d021

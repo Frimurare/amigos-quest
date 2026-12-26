@@ -82,3 +82,14 @@ v0.6 (2026-12-26): levels 3 and 4 = the garage, one door each (Ulf TG 20558-2055
 Level file now also holds the wall behind each bone/meatball (+54 chars, +72 colours). Tests: tools/play3.py (levels 3+4), tools/teaser.py (pictures).
 NEW PHOTOS (ref/, not in git): garage.jpg, new1-3 = square hot tub (black marbled rim, grey panels, green light in the water, black lid; yellow brick wall, glass veranda), new4 = the back of the house in snow at night, new5 = server corner: white wall cabinet with glass door, round white access point, black tower PC, pine panel.
 NEXT: hot tub/underwater level, kitchen sink with the rat, snow level with the snowblower, server corner.
+
+v0.7 (2026-12-26): level 5 = the hot tub (tools/hottub.py), swimming like Super Mario Bros (Ulf TG 20571): fire = the legs spin and lift him, otherwise he sinks;
+no barking on water levels; surstromming fish can only be farted away (fire + down), the cloud rises, dead fish float up; a push at the surface = a leap.
+Level file: +90 split line, +91 water, +92 moving chars, +93 enemy frame, +94 enemy colour. Test: tools/play5.py.
+
+THE SPA WORLD, ULF'S WISHES (TG 20573, 20575, 20576), NOT BUILT:
+- A running crab, mini boss at a jet where it bubbles, takes 4 farts (my addition: faster after every hit).
+- On spa level 2 you swim into one of the jets and through the pipes for a couple of levels, come out on the other side and leave the tub. Details up to me.
+- The whole game should take 10-15 minutes for a fairly good player.
+PLAN: hot tub -> below the bubbles (way out = a jet) -> pipes 1 -> pipes 2 -> the crab at the last jet -> out of the tub.
+Needs: an exit that opens when everything is found, walls that stop Amigo when he swims (attribute 3), an enemy with 4 lives.
