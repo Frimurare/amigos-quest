@@ -39,6 +39,9 @@ def end(score):
     t=time.time(); c0=v.peek(0xd011)[0]
     while (v.peek(0xd011)[0]&0x20==0 or v.peek(0x5c00+22*40)[0]!=0x10) and time.time()-t<40: time.sleep(.1)
     print('ending up after',round(time.time()-t,1),'s'); time.sleep(2)
+# really go to the last level first, so that its file is the one in memory
+v.poke(0x4d,[11]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
+wait(lambda s:v.peek(0x4d)[0]==12 and s['x']==10 and s['won']==0,40); time.sleep(2.5); print('last level, kind',v.peek(0x3769)[0]); shot('e00')
 end('024650'); v.screenshot('/tmp/amigo/e0.png'); print('best',B(),'state',v.peek(0x34)[0])
 f=set()
 for _ in range(20): f.add(v.peek(0x30)[0]); time.sleep(.08)
@@ -49,3 +52,4 @@ for n in (21,12,6):                       # U L F, counted up from blank
 print('name so far',repr(name())); v.screenshot('/tmp/amigo/e1.png')
 push(16); time.sleep(.8); print('state',v.peek(0x34)[0],'name',repr(name())); v.screenshot('/tmp/amigo/e2.png')
 push(16); time.sleep(1); wait(lambda s:v.peek(0xd011)[0]&0x7f==0x1b and v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['won']==0,60); time.sleep(2.5); s=(st(),'score',[c-27 for c in v.peek(0x4800+14,6)],'lives',v.peek(L['lives'])[0]); print('again',s); v.screenshot('/tmp/amigo/e3.png')
+print('ok   level 1 is the kitchen again' if (v.peek(0x3769)[0],v.peek(0x3706,2)[0])==(0,50) else 'WRONG LEVEL after start again: kind %d start x %d'%(v.peek(0x3769)[0],v.peek(0x3706)[0]))

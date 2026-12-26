@@ -161,3 +161,6 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 ## v0.16
 - Hot tub (level 6): two red fish, one in the deep and one near the surface. The raster line where the sprites change (lv_mux) may now be below the line where the colours change (lv_split).
 - Tests: play21 and 22 fish in the hot tub, play23-25 the ending.
+
+## v0.16.1
+- Start again after the ending loaded the file of the last group, so level 1 was the conservatory. Fixed in `restart`; play23 now goes through the last level first and checks that level 1 is the kitchen.

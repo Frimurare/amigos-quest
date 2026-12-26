@@ -104,6 +104,8 @@ restart ldx #255
         lda #1
         sta level
         sta group
+        ldx #$31                ; after the ending the name is that of the last group
+        stx n_lev+1
         jsr showload
         lda #<n_spr
         jsr load
