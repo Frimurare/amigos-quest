@@ -196,3 +196,5 @@ Pictures: tools/cellar.py after Ulf's photos, sprites tools/cellspr.py, program 
 
 ## Next: the last 12 levels (30 in all, the conservatory stays last)
 - The laundry room, the sauna and the bedroom are built, see above.
+- Everything must fit on ONE disk (Ulf TG 20808): 269 blocks free after v0.19, so about 20 blocks for each new level.
+- Level 18, the living room (Ulf TG 20810-20812, sketch tools/living.py): no christmas. Rats must run here and be killed; the sofa is a trampoline; the moon is on the television and the way into the LAST bonus room: low gravity, a jump takes many seconds, diamonds to catch before the time is up. Proposed, waiting for his word: rats out of the fireplace one at a time and all of them must go, the painted tree with flowers that open and close, the television changes channel (remote control on the table), embers from the fire.
