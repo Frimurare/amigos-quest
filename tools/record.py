@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Films real play in VICE, picture and sound, stopped once a frame (after tools/vice_record.py of Crank It).
-usage next to vicemon.py: record.py amigo.d64 labels.txt outdir deer|tree|roof      then tools/clip.py outdir name.mp4"""
+usage next to vicemon.py: record.py amigo.d64 labels.txt outdir deer|tree|roof|kitchen|spa      then tools/clip.py outdir name.mp4"""
 import json, os, re, struct, sys, time, zlib
 from vicemon import Vice
 disk, labels, out, scene = sys.argv[1:5]
@@ -91,6 +91,29 @@ def roof():
     v.joy(0)
     while v.peek(0x3769)[0] != 6: v.frame()
     rest(70); say('up again'); walk(230) ; rest(20); v.end()
+def tap(bits, n=4, after=20): v.joy(bits); v.frame(n); rest(after)
+def bark(): tap(16, 9, 24)
+def kitchen():
+    v.begin(); rest(25); bark(); bark(); walk(70); hop(110); hop(66); hop(110); tap(18, 5, 40); walk(222); hop(208); rest(8)
+    for _ in range(90):                       # the mouse on the shelf
+        m = v.peek(0x20, 6); f = m[0] + 256 * m[2]
+        if abs(f - S().x) < 60: break
+        rest(2)
+    walk(S().x + (4 if f > S().x else -4)); bark(); walk(f); rest(6); walk(214); hop(262); walk(280); tap(18, 5, 45); say('kitchen'); v.end()
+def swim(x, y, upto=170):
+    for k in range(upto):
+        s = S()
+        if abs(s.x - x) < 6 and abs(s.y - y) < 8: break
+        b = 8 if s.x < x - 3 else 4 if s.x > x + 3 else 0
+        v.joy(b | (16 if s.y > y and k % 12 < 4 else 0)); v.frame()
+    v.joy(0); say('swim', x, y)
+def spa():
+    to(6, 14); v.begin(); rest(15); v.joy(8)
+    for _ in range(120):
+        v.frame()
+        if P('swim'): break
+    rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)
