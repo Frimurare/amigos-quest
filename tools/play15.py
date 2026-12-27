@@ -110,5 +110,5 @@ def die():                            # the last heart goes
         m=v.peek(0x20,6); v.poke(0x16,[0]); place(min(296,m[0]+256*m[2]),m[4]); time.sleep(.02)
     time.sleep(.3); print('lives',n,'->',LV(),st(),'points',sc(),'level',v.peek(0x4d)[0],'x%d'%(hud()[6]-27),flush=True)
 print('--- lives'); die(); shot('l1'); die(); die(); shot('l2'); print('hud',hud())
-time.sleep(1); print('waits',v.peek(0x4d)[0],st()['h']); v.joy(16); time.sleep(.2); v.joy(0)
+time.sleep(1); print('waits',v.peek(0x4d)[0],st()['h']); v.totitle(L)
 s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['x']==50,30); time.sleep(1); print('from the start',st(),'lives',LV(),sc()); shot('l3')

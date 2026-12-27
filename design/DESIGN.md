@@ -130,7 +130,7 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - WANTED (Ulf): an ending when all 30 levels are done. 5 lives instead of 3 if that many levels need it (LIVES in main.asm).
 
 ## v0.13
-- 3 lives with 3 hearts each, shown as AMIGOx3. A lost life starts the level again with the points and bones it began with; no lives left = GAME OVER, fire starts from level 1.
+- 3 lives with 3 hearts each, shown as AMIGOx3. A lost life starts the level again with the points and bones it began with; no lives left = GAME OVER, then the title again.
 - Two red fish in the second pipe level swim slowly after Amigo and find their way round the rocks. One fart kills them, 300 points, not needed to get on.
 - The program has two parts: $0801-$35ab (limit $3700) and $4c00-$4f67 (limit $5000, snow and sink code, loaded with the sprites; tools/split.py).
 
@@ -179,7 +179,7 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 Pictures: tools/cellar.py after Ulf's photos, sprites tools/cellspr.py, program src/cellar.asm (group 6, in two parts: $b000 and $c900; what it shares with the backyard is in src/ylib.asm), tune of the sauna tools/hot.py.
 - 15 the laundry room. The house spider under the pipe follows Amigo, shivers and comes down on its thread; a bark sends it up, a fart makes it fall and curl up. The one on the floor stands still and then dashes (jump over it; a bark drives it off). Mice from the hole every eight seconds, two at most, points for the first six. The laundry basket is pushed off the tower and in front of the hole: 500 points, and the room is not done without it. The washing machine: green lamp = open, rattles, spins (red lamp) and shakes off whoever is on it.
 - The bonus room, in the drum: jump at the round window while the lamp is green. Eight seconds, fourteen diamonds, ten of them go round; three lifters turn with the drum and can be ridden. Then he is whirled round and thrown out. Once only. (Socks became diamonds: they are easier to see.)
-- 16 the sauna. The hand of the dial is the heat: full = one heart. Seconds to full: floor about 45, middle bench 17, top bench 11. Fart: hotter, but the foot goes away for a while. The bucket (three dips) sets the heat to nought and makes him wet for ten seconds; bark beside the stove while wet = steam that lifts him to the two shelves, the only way up there. The slats glow and burn if he stands still for a second and a half. The foot kicks but does not hurt. The tune goes twice as fast when it is hot.
+- 16 the sauna. The hand of the dial is the heat: full = one heart. Seconds to full: floor about 45, middle bench 17, top bench 11. Fart: hotter, but the foot goes away for a while. The bucket (as many dips as he likes, one each jump) sets the heat to nought and makes him wet for ten seconds; jump on the stove or bark beside it while wet = steam that lifts him to the two shelves, the only way up there. The slats glow and burn if he stands still for a second and a half. The foot kicks but does not hurt. The tune goes twice as fast when it is hot.
 - Not built: Amigo in the mirror, the rats that gnaw the hole open again (belongs to the rat kingdom).
 - Tests: play31 (laundry room), play32 (drum, the way through the room, a lost life), play33 (sauna), play34 (game over in the basement).
 
@@ -207,3 +207,11 @@ Pictures tools/living.py after Ulf's photo (no christmas), sprites tools/livspr.
 
 ## Next: the last 11 levels (30 in all, the conservatory stays last)
 - Everything must fit on ONE disk (Ulf TG 20808): 240 blocks free after v0.20, so about 20 blocks for each new level.
+
+## v0.21: after Ulf's first play through to the sauna
+- He never saw GAME OVER: it was only in the score line, and fire (he barks all the time) started the kitchen after a second and a half. Now the picture goes dark, GAME OVER in big letters (eight sprites, `big` in main.asm) for at least three seconds, then BACK TO THE START and the title. A lost life: 2 LIVES in the same letters.
+- The bucket: he bounced straight up and fell in again, so the three dips went in one go. Now no limit, but he has to stand on something between two dips. Water splashes out of it all the time, a lot when he jumps in.
+- A sign tells how to get to the shelves: WET DOG = STEAM. A wet dog on the stove makes steam without barking and is not burnt.
+- The foot got a big toe and a heel, it looked like an arm.
+- CANDY on the title: INFINITE LIVES ACTIVATED, YOU COWARD. The score line says COWARD instead of AMIGOx3 (`cheat`), until the computer is turned off.
+- Tests: play39 (lives, game over with hammering on fire, title, CANDY typed with xdotool). tools/vicemon.py looks at the number of lives during every test: never more than three.

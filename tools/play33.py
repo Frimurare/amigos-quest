@@ -69,7 +69,11 @@ P('heat',20); v.poke(0x17,[3]); v.poke(0x16,[0]); place(90,99); time.sleep(1.1);
 safe(); P('heat',20); P('fs',0,0,0); place(64,99); ok(until(lambda:O1('fs')==1,2),'toes'); time.sleep(.1); shot('s2'); ok(until(lambda:O1('push')>0,2),'kick'); shot('s3'); time.sleep(1.5); print('landed',st())
 safe(); P('heat',20); place(100,99); time.sleep(.3); v.poke(0x48,[0]); v.joy(18); time.sleep(.1); v.joy(0); ok(until(lambda:O1('fs')==3,2),'fart: the foot is gone, heat',H()); shot('s4')
 # --- the bucket
-P('heat',200); safe(); place(152,130); ok(until(lambda:O1('dips')==2,2),'dip',H(),O1('wet')); time.sleep(.15); shot('s5'); time.sleep(1)
+P('heat',200); safe(); place(152,130); ok(until(lambda:O1('spl')>0,2),'dip',H(),O1('wet')); time.sleep(.15); shot('s5'); time.sleep(.9); s=st(); ok(s['y']==163,'and falls to the floor, not in again',s)
+for k in range(5):
+    P('heat',200); P('wet',0); safe(); v.joy(1); time.sleep(.15); v.joy(0); ok(until(lambda:O1('spl')>0,2) and H()<3 and O1('wet')>200,'dip number',k+2,H(),O1('wet')); time.sleep(1)
+P('wet',0); time.sleep(.3)
+for k in range(3): shot('w%d'%k); time.sleep(.13)
 # --- steam
 P('wet',250); safe(); place(180,163); time.sleep(.3); v.poke(0x48,[0]); v.joy(16); time.sleep(.1); v.joy(0); ok(until(lambda:O1('sst')>0,1),'steam, heat',H()); time.sleep(.3); shot('s6')
 place(208,110); v.joy(0); time.sleep(1.4); s=st(); shot('s7'); ok(s['y']<36,'lifted',s); v.joy(8); time.sleep(.75); v.joy(0); time.sleep(.6); s=st(); ok(s['y']==35,'on the right shelf',s); until(lambda:O1('sst')==0,6); time.sleep(.1); shot('s8')
@@ -77,6 +81,7 @@ place(208,110); v.joy(0); time.sleep(1.4); s=st(); shot('s7'); ok(s['y']<36,'lif
 v.poke(0x17,[3]); place(280,163); P('heat',250); v.poke(0x16,[0]); time.sleep(.3); shot('s9'); ok(hurt(4),'too hot',st()['h'],H())
 # --- the stove burns
 P('heat',20); v.poke(0x17,[3]); place(208,100); v.poke(0x16,[0]); ok(hurt(2),'the stove burns',st())
+P('heat',20); P('wet',200); P('sst',0); safe(); place(208,100); ok(until(lambda:O1('sst')>0,1),'a wet dog on the stove: steam without barking',O1('ouch')); time.sleep(1.2); s=st(); ok(s['y']<36,'lifted',s); shot('s12'); until(lambda:O1('sst')==0,8)
 # --- the whole room on foot, from the start
 level(16); P('heat',0); safe(); print(st())
 go(290); time.sleep(.2); P('heat',0); go(176) ; time.sleep(.1)
@@ -86,7 +91,7 @@ for _ in range(3):
     P('fs',3,200,0); safe(); go(24)
     if st()['left']<=4: break
 P('heat',0); P('fs',3,200,0); go(40); J('top bench',16,59); print(st()); go(6); time.sleep(.2); P('heat',0); s=st(); x0=s['x']; go(44); jump(150); print('jump from the top bench towards the shelf ends at',st())
-P('heat',0); safe(); go(126); print('bucket jump'); s=st(); v.joy(9); time.sleep(.2); wait(lambda s:s['x']>=152,3); v.joy(0); ok(until(lambda:O1('wet')>0,2),'into the bucket',O1('dips')); time.sleep(.9); safe(); print(st())
+P('heat',0); safe(); go(126); print('bucket jump'); s=st(); v.joy(9); time.sleep(.2); wait(lambda s:s['x']>=152,3); v.joy(0); ok(until(lambda:O1('wet')>0,2),'into the bucket'); time.sleep(.9); safe(); print(st())
 def shelf(side):
     if O1('wet')==0: P('wet',250)
     go(176); v.poke(0x48,[0]); v.joy(16); time.sleep(.1); v.joy(0); time.sleep(.2); print('steam',O1('sst'),'heat',H()); P('heat',0); v.joy(9); wait(lambda s:s['x']>=206,3); v.joy(0); wait(lambda s:s['y']<=22,4); v.joy(side); wait(lambda s:s['g']!=0,3); time.sleep(.2); v.joy(0); s=st(); ok(s['y']==35,'shelf',s); time.sleep(.2); return s

@@ -70,10 +70,11 @@ calm(); n=st()['left']; v.poke(C['os'],[1]); v.poke(C['ox'],[200]); v.poke(C['ox
 P('used',1)
 ok(until(lambda:O1('os')==2,2),'stomped',st()); time.sleep(.1); shot('b1'); time.sleep(.8); s=st(); k=v.peek(L['taken']+4)[0]; ok(s['left']==n-1-(k!=0) and s['h']==3,'one less, and the sausage' if k else 'one less',s,sc())
 # bite
-calm(); v.poke(C['os'],[1]); v.poke(C['ox'],[170]); v.poke(C['oy'],[163]); v.poke(C['og'],[1]); v.poke(C['od'],[0]); v.poke(C['oxh'],[0]); place(180,163); v.poke(0x17,[3]); v.poke(0x16,[0]); ok(until(lambda:st()['h']==2,2),'bitten',st()); 
+def rat(x,*more): v.pokes((C['os'],[1]),(C['ox'],[x]),(C['oxh'],[0]),(C['oy'],[163]),(C['og'],[1]),(C['od'],[0]),(C['ot'],[0]),(C['ovf'],[0]),(C['ovl'],[0]),*more)      # a rat on the floor, whatever it was doing
+calm(); place(180,163); v.poke(0x17,[3]); v.poke(0x16,[0]); rat(170); ok(until(lambda:st()['h']==2,2),'bitten',st()); 
 # bark turns it round, fart makes it dizzy, dizzy = caught
-KEEP=True; calm(); v.poke(C['os'],[1]); v.poke(C['ox'],[130]); v.poke(C['oy'],[163]); v.poke(C['og'],[1]); v.poke(C['od'],[0]); v.poke(C['oxh'],[0]); v.poke(C['ot'],[0]); place(200,163); v.poke(0x16,[250]); v.joy(16); time.sleep(.2); v.joy(0); ok(until(lambda:O1('od')==2,1),'a bark turns it',O1('ox'))
-calm(); place(200,163); v.poke(0x48,[0]); v.joy(4); time.sleep(.1); v.joy(0); v.poke(C['os'],[1]); v.poke(C['ox'],[230]); v.poke(C['oy'],[163]); v.poke(C['og'],[1]); v.poke(C['od'],[0]); v.joy(18); time.sleep(.15); v.joy(0); time.sleep(.05); print('gas',list(v.peek(0x44,4)),'rat',O1('ox'),O1('ot')); x=v.peek(0x45)[0]+10; v.poke(0x44,[50]); v.poke(C['oxh'],[0]); v.poke(C['oy'],[163]); v.poke(C['og'],[1]); v.poke(C['ox'],[x]); r=[(v.peek(0x44)[0],O1('ox'),O1('oy'),O1('ot')) for _ in range(12)]; ok(any(q[3] for q in r),'dizzy',r); shot('b2')
+KEEP=True; calm(); place(200,163); v.poke(0x16,[250]); rat(130); v.joy(16); time.sleep(.2); v.joy(0); ok(until(lambda:O1('od')==2,1),'a bark turns it',O1('ox'))
+calm(); place(200,163); v.poke(0x48,[0]); v.joy(4); time.sleep(.1); v.joy(0); rat(230); v.joy(18); time.sleep(.15); v.joy(0); time.sleep(.05); print('gas',list(v.peek(0x44,4)),'rat',O1('ox'),O1('ot')); x=v.peek(0x45)[0]+10; rat(x,(0x44,[50])); r=[(v.peek(0x44)[0],O1('ox'),O1('oy'),O1('ot')) for _ in range(12)]; ok(any(q[3] for q in r),'dizzy',r); shot('b2')
 # the trampoline
 P('ft',*([200]*4)); P('fo',0,0,0,0); P('ft',1,1,1,1); time.sleep(.1); P('fo',1,1,1,1); P('ft',1,1,1,1); time.sleep(.1); P('ft',*([250]*4)); print('shut',O('fo',0,4)); calm(); place(128,95); v.poke(0x10,[0]); v.joy(1); m=[]; t=255; e=time.time()+9
 while time.time()<e:

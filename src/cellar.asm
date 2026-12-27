@@ -89,8 +89,6 @@ cinit   lda #1
         sta acool
         rts
 .sau    sta left
-        lda #3
-        sta dips
         lda #255
         sta slc
         rts
@@ -137,7 +135,8 @@ whirl   !byte 0
 heatf   !byte 0                 ; the sauna
 heat    !byte 0
 wet     !byte 0
-dips    !byte 0
+dipd    !byte 0                 ; has had his dip, until he stands on something again
+spl     !byte 0                 ; frames left of the splash
 sst     !byte 0                 ; frames of steam left
 slc     !byte 0                 ; where he stands on a bench: column, row, how long
 slr     !byte 0
@@ -1384,11 +1383,12 @@ cdraw   lda lv_kind
 +       lda #1
         rts
 
-.dsauna lda #%01011010
+.dsauna lda #%01010010
         sta s7_mc
         lda #0
-        sta $d02a
         sta $d02b
+        lda #14
+        sta $d02a
         lda #6
         sta $d02c
         lda #2
@@ -1425,7 +1425,38 @@ cdraw   lda lv_kind
         adc #F_DROPS
         ldx #5
         jsr spr
-+       lda fs                  ; the foot
++       lda fx                  ; water jumps out of the bucket, a lot when he does; the leg uses the same sprite
+        bne .nospl
+        lda spl
+        beq +
+        lsr
+        lsr
+        lsr
+        eor #3
+        clc
+        adc #F_SPLASH+2
+        bne ++
++       lda clock
+        and #63
+        cmp #24
+        bcs .nospl
+        lsr
+        lsr
+        lsr
+        cmp #2
+        bcc +
+        lda #0
++       clc
+        adc #F_SPLASH
+++      ldx #152
+        stx px
+        ldx #0
+        stx pxh
+        ldx #164-21+50
+        stx py
+        ldx #3
+        jsr spr
+.nospl  lda fs                  ; the foot
         cmp #3
         beq .dr2
         lda fx
@@ -1454,6 +1485,10 @@ cdraw   lda lv_kind
         lda #0
         sbc #0
         sta pxh
+        lda #0
+        sta $d02a
+        lda #%01011010
+        sta s7_mc
         lda #F_LEG
         ldx #3
         jmp spr
@@ -1675,8 +1710,16 @@ foot    lda fs
 f_next  !byte 0,2,4,0,0
 f_time  !byte 0,14,40,1,1
 
-; the bucket: three dips
-bucket  lda ground
+; the bucket: as many dips as he likes, each cools him down all the way
+bucket  lda spl
+        beq +
+        dec spl
++       lda ground
+        beq +
+        lda #0
+        sta dipd
+        rts
++       lda dipd                ; one dip each jump, or he would hop in it for ever
         bne .bx
         lda vyl
         bmi .bx
@@ -1688,14 +1731,12 @@ bucket  lda ground
         ldy #10
         jsr near
         bcs .bx
-        lda dips
-        beq .bx
-        dec dips
-        ldx dips
-        lda #8
-        sta $d800+21*40+19,x
+        inc dipd
+        lda #31
+        sta spl
         lda #0
         sta heat
+        sta heatf
         lda #250
         sta wet
         jsr leap
@@ -1719,6 +1760,8 @@ steam   lda sst
         ldy #22
         jsr near
         bcs +
+        lda wet                 ; water on hot stones
+        bne .make
         inc ouch
         jsr leap
 +       lda bark
@@ -1733,7 +1776,7 @@ steam   lda sst
         ldy #66
         jsr near
         bcs .bx
-        lda #0
+.make   lda #0
         sta wet
         lda #230
         sta sst

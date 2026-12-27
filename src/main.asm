@@ -102,6 +102,9 @@ level   = $4d
         jsr title
 restart ldx #255
         txs
+        lda #0
+        sta open
+        sta door
         lda #1
         sta level
         sta group
@@ -391,9 +394,24 @@ hud     !fill 20,0
 sprcol  !byte 0,15,0,12,0,12,13
 
 ; no hearts left: one life less and the level again, or the whole game
-die     dec lives
+die     ldx #T_COW              ; the cheat of the title: they never run out
+        lda cheat
+        bne +
+        dec lives
         beq gameover
-again   lda door                ; the garage door is open: unpack the room again
+        lda lives
+        clc
+        adc #DIGIT0
+        sta b_text+T_LIVES+1
+        ldx #T_LIVES
+        cmp #DIGIT0+1
+        bne +
+        ldx #T_LIFE
++       ldy #0
+        lda #75
+        jsr big
+        jsr bigoff
+        lda door                ; the garage door is open: unpack the room again
         beq +
         jsr loadlevel
         lda #0
@@ -423,10 +441,10 @@ gameover
         lda #0
         sta s_on
         sta l_on
-        ldx #75                 ; a moment, then fire
--       jsr oneframe
-        dex
-        bne -
+        ldx #T_OVER             ; long enough to be seen by somebody who barks all the time, then fire
+        ldy #16
+        lda #150
+        jsr big
 -       jsr oneframe
         jsr readjoy
         lda joyold
@@ -434,13 +452,252 @@ gameover
         and joy
         and #$10
         beq -
-        lda #1
-        sta level
-        jsr loadlevel
+        jsr bigoff              ; back to the title. The sprites and the code of the levels are loaded again after that
+        sei
         lda #0
-        sta door
-        jsr newgame
-        jmp showlevel
+        sta sfx
+        sta ovlon
+        sta $d404
+        sta $d40b
+        sta $d412
+        lda #11
+        jsr showload
+        jsr title
+        jmp restart
+
+; eight letters across the picture, in sprites of double size. a = frames to wait, x = where in b_text, y = gap in the middle. The frames of the last
+; eight sprites are kept in the old screen meanwhile
+BIGP    = $7c00
+BIGSAVE = $0400
+big     sta btime
+        stx btx
+        sty bgap
+        lda #0
+        sta s_on
+        sta l_on
+        jsr oneframe
+        jsr oneframe
+        ldx #0
+-       lda BIGP,x
+        sta BIGSAVE,x
+        lda BIGP+$100,x
+        sta BIGSAVE+$100,x
+        lda #0
+        sta BIGP,x
+        sta BIGP+$100,x
+        inx
+        bne -
+        stx u_dst
+        lda #>BIGP
+        sta u_dst+1
+        stx bn
+.blet   ldx btx
+        inc btx
+        lda #0
+        sta u_src+1
+        lda b_text,x
+        ldx #3
+-       asl
+        rol u_src+1
+        dex
+        bne -
+        sta u_src
+        lda u_src+1
+        adc #>CHARS
+        sta u_src+1
+        ldy #0
+.brow   sty by
+        lda (u_src),y
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        tax
+        lda wide,x              ; a pixel here is every second bit there
+        sta bl
+        asl
+        ora bl
+        sta bl
+        pla
+        and #15
+        tax
+        lda wide,x
+        sta br
+        asl
+        ora br
+        sta br
+        tya                     ; two rows of three bytes each
+        asl
+        adc by
+        asl
+        tay
+        jsr .btwo
+        iny
+        jsr .btwo
+        ldy by
+        iny
+        cpy #8
+        bne .brow
+        lda u_dst
+        clc
+        adc #64
+        sta u_dst
+        bcc +
+        inc u_dst+1
++       inc bn
+        lda bn
+        cmp #8
+        bne .blet
+        ldx #7                  ; where they stand
+-       lda $d027,x
+        sta bcol,x
+        lda #7
+        sta $d027,x
+        txa
+        clc
+        adc #(BIGP-$4000)/64
+        sta s_ptr,x
+        lda #100
+        sta s_y,x
+        dex
+        bpl -
+        ldx #5                  ; the picture goes dark
+-       lda lv_bg,x
+        sta bbg,x
+        lda #0
+        sta lv_bg,x
+        dex
+        bpl -
+        ldx #0
+        txa
+-       sta $d828,x
+        sta $d900,x
+        sta $da00,x
+        sta $db00,x
+        inx
+        bne -
+        lda s7_col
+        sta bs7
+        lda s7_mc
+        sta bs7+1
+        lda s7_exp
+        sta bs7+2
+        lda #7
+        sta s7_col
+        sta scol+2
+        sta scol+4
+        sta scol+8
+        sta scol+10
+        lda #0
+        sta s7_mc
+        sta s_msb
+        lda #255
+        sta s7_exp
+        lda bgap
+        lsr
+        eor #255
+        sec
+        adc #56
+        ldx #0
+        stx bhi
+.bpos   sta s_x,x
+        pha
+        lda bhi                 ; the ninth bit; sprite 0 ends up lowest
+        lsr
+        ror s_msb
+        pla
+        clc
+        adc #32
+        bcc +
+        inc bhi
++       cpx #3
+        bne +
+        clc
+        adc bgap
+        bcc +
+        inc bhi
++       inx
+        cpx #8
+        bne .bpos
+        lda s_msb
+        and #%00111100
+        sta l_msb
+        ldx #3                  ; sprites 2-5 are set again in the middle of some pictures
+-       lda s_x+2,x
+        sta s_x+8,x
+        lda s_y+2,x
+        sta s_y+8,x
+        lda s_ptr+2,x
+        sta s_ptr+8,x
+        dex
+        bpl -
+        lda #%00111100
+        sta l_on
+        lda #255
+        sta s_on
+        ldx btime
+-       jsr oneframe
+        dex
+        bne -
+        rts
+.btwo   lda bl
+        sta (u_dst),y
+        iny
+        lda br
+        sta (u_dst),y
+        iny
+        rts
+bigoff  lda #0
+        sta s_on
+        sta l_on
+        jsr oneframe
+        jsr oneframe
+        ldx #0
+-       lda BIGSAVE,x
+        sta BIGP,x
+        lda BIGSAVE+$100,x
+        sta BIGP+$100,x
+        inx
+        bne -
+        ldx #7
+-       lda bcol,x
+        sta $d027,x
+        dex
+        bpl -
+        ldx #5
+-       lda bbg,x
+        sta lv_bg,x
+        dex
+        bpl -
+        lda bs7
+        sta s7_col
+        lda bs7+1
+        sta s7_mc
+        lda bs7+2
+        sta s7_exp
+        rts
+btime   !byte 0
+btx     !byte 0
+bgap    !byte 0
+bn      !byte 0
+bhi     !byte 0
+by      !byte 0
+bl      !byte 0
+br      !byte 0
+bcol    !fill 8,0
+bs7     !fill 3,0
+bbg     !fill 6,0
+b_text
+T_OVER  = *-b_text
+        !byte 7,1,13,5,15,22,5,18
+T_LIVES = *-b_text
+        !byte 0,0,0,12,9,22,5,19
+T_LIFE  = *-b_text
+        !byte 0,DIGIT0+1,0,12,9,6,5,0
+T_COW   = *-b_text
+t_cow   !byte 0,3,15,23,1,18,4,0
+cheat   !byte 0                 ; CANDY on the title
 oneframe
         lda tick
 -       cmp tick
@@ -470,7 +727,14 @@ startlevel
         clc
         adc #DIGIT0
         sta SCREEN+6
-        ldx #5
+        lda cheat               ; COWARD instead of AMIGOx3
+        beq +
+        ldx #6
+-       lda t_cow+1,x
+        sta SCREEN,x
+        dex
+        bpl -
++       ldx #5
 -       lda SCREEN+14,x
         sta atstart,x
         dex

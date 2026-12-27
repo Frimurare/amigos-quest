@@ -56,8 +56,8 @@ def lined(rows):                                    # a black line round it, dou
             if rows[y][x]=='.' and any(0<=y+b<21 and 0<=x+a<12 and rows[y+b][x+a]!='.' for a,b in ((0,1),(0,-1),(1,0),(-1,0))): o[y][x]='p'
     return [''.join(r) for r in o]
 LEG=["............"]*7+["gggggggggggg"]*8+["............"]*6
-FOOT=["............",".......gg.g.",".......gg.gg","......gg.ggg","......gggggg","......ggggg.",".....gggggg.","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggg..","ggggggggg...","ggggggggg...","gggggggg....","ggggggg....."]+["............"]*6
-FOOT2=["....gg......",".......gg.gg","....gg.gg.gg","......gggggg","......gggggg","......ggggg.",".....gggggg.","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggg..","ggggggggg...","ggggggggg...","gggggggg....","ggggggg....."]+["............"]*6
+FOOT=["............",".....ggg....","....ggggg...","....gwwgg...",".....gggggg.",".....gggggg.","......ggggg.","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggggg","gggggggggggg","gggggggggggg","ggggggggggg."]+["............"]*6
+FOOT2=["............","..ggg.......","..gggg......","..gwwgggg...","...gggggggg.",".....gggggg.","......ggggg.","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggg..","gggggggggggg","gggggggggggg","gggggggggggg","ggggggggggg."]+["............"]*6
 LEG,FOOT,FOOT2=(skin([''.join(z) for z in lined(q)]) for q in (LEG,FOOT,FOOT2))
 add('LEG',[one(LEG)]); add('FOOT',[one(FOOT),one(FOOT2)])
 def drops(f):
@@ -66,6 +66,15 @@ def drops(f):
         y=(y+f*6+i)%19; g[y][x]=g[y+1][x]='#'; g[y+1][min(23,x+1)]='#'
     return [''.join(r) for r in g]
 add('DROPS',[hi(drops(0)),hi(drops(1))])
+def splash(ps,t):                                   # drops thrown up out of the bucket: sideways speed, upward speed
+    g=[['.']*24 for _ in range(21)]
+    for vx,vy in ps:
+        x=round(11.5+vx*t); y=round(20-vy*t+1.1*t*t)
+        for a,b in ((0,0),(1,0),(0,-1),(1,-1),(0,-2)):
+            if 0<=y+b<21 and 0<=x+a<24: g[y+b][x+a]='#'
+    return [''.join(r) for r in g]
+SMALL=((-1.6,5.2),(1.4,6.4),(3,4.2)); BIG=((-3,6),(-2.2,8),(-1.1,9.3),(0,7),(.9,9.6),(2.1,8.3),(3,6.4),(-1.6,5),(1.5,5.4))
+add('SPLASH',[hi(splash(SMALL,t)) for t in (1.4,3)]+[hi(splash(BIG,t)) for t in (1,2.4,4.2,6)])
 assert len(FR)<=NMAX,len(FR)
 if __name__=='__main__':
     from pack import pack
@@ -73,7 +82,7 @@ if __name__=='__main__':
     open('../build/cell_frames.inc','w').write(''.join(f'F_{k} = {v}\n' for k,v in NAMES.items()))
     im=Image.new('RGB',(28*12,24*3),PAL[15])
     for n,fr in enumerate(FR):
-        k=[a for a,v in NAMES.items() if v<=N0+n][-1]; h=k in ('SPHANG','SPRUN','SPDEAD','HAND','DROPS'); own={'BASKET':6,'LIFTER':12,'DROPS':6,'HAND':2}.get(k,0)
+        k=[a for a,v in NAMES.items() if v<=N0+n][-1]; h=k in ('SPHANG','SPRUN','SPDEAD','HAND','DROPS','SPLASH'); own={'BASKET':6,'LIFTER':12,'DROPS':6,'SPLASH':14,'HAND':2}.get(k,0)
         for r in range(21):
             for i in range(24):
                 v=fr[r*3+i//8]; c=(own if v>>(7-i%8)&1 else None) if h else {0:None,1:1,2:own,3:10}[v>>(6-(i%8)//2*2)&3]

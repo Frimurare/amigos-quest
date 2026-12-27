@@ -51,6 +51,6 @@ for n,x,y in ((15,200,163),(16,208,100)):
     e=time.time()+40
     while time.time()<e and list(v.peek(0x4800,4))!=[7,1,13,5]:
         v.poke(L['lives'],[1]); v.poke(0x17,[1]); place(x,y); time.sleep(.5)
-    print('ok  ' if list(v.peek(0x4800,4))==[7,1,13,5] else 'MISS','game over in level',n); time.sleep(2.5); v.joy(16); time.sleep(.2); v.joy(0)
+    print('ok  ' if list(v.peek(0x4800,4))==[7,1,13,5] else 'MISS','game over in level',n); time.sleep(2.5); v.totitle(L)
     s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['won']==0,40); time.sleep(2.5)
     print('ok  ' if v.peek(0x4d)[0]==1 and v.peek(L['lives'])[0]==3 and v.peek(0x6400,0x900)==SPR and v.peek(L['ovlon'])[0]==0 else 'MISS','kitchen, three lives, sprites back, code away',s); shot('g%d'%n)

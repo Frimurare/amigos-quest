@@ -69,6 +69,10 @@ FACE    = $d000
 title   lda #<n_title
         jsr load
         sei
+        lda #>FACEP             ; it may be the second time
+        sta .fcopy+2
+        lda #>FACE
+        sta .fto+2
         lda #$34                ; the face for the loading picture comes with the title; it is kept in the RAM under the I/O chips
         sta $01
         ldx #0
@@ -103,7 +107,12 @@ title   lda #<n_title
         sta $db00,x
         inx
         bne -
-        lda #2
+        lda #0
+        sta c_n
+        lda cheat
+        beq +
+        jsr coward
++       lda #2
         sta $dd00
         lda #$78
         sta $d018
@@ -134,6 +143,7 @@ title   lda #<n_title
         lda #$d8
         sta $d016
         jsr $9403
+        jsr candy
         lda $dc00
         and #$10
         bne .up
@@ -152,6 +162,72 @@ title   lda #<n_title
         sta intitle
         bne .frame
 intitle !byte 0
+; the word CANDY on the title: lives without end
+candy   ldx c_n
+        cpx #5
+        beq .cr
+        lda c_col,x
+        sta $dc00
+        lda $dc01
+        and c_row,x
+        ldy #255
+        sty $dc00
+        cmp #0
+        bne .cr
+        inc c_n
+        cpx #4
+        bne .cr
+        inc cheat
+coward  lda #<(TBMP+23*320+64)  ; two lines of 24 letters
+        sta u_dst
+        lda #>(TBMP+23*320+64)
+        sta u_dst+1
+        ldx #0
+.wl     stx .cx
+        lda #0
+        sta u_cp+1
+        lda c_text,x
+        asl
+        asl
+        asl
+        rol u_cp+1
+        adc #<lf
+        sta u_cp
+        lda u_cp+1
+        adc #>lf
+        sta u_cp+1
+        ldy #7
+-       lda (u_cp),y
+        sta (u_dst),y
+        dey
+        bpl -
+        lda #$10
+        cpx #24
+        bcs +
+        lda #$70
+        sta TSCR+23*40+8,x
+        bne ++
++       sta TSCR+24*40+8-24,x
+++      lda #8
+        cpx #23
+        bne +
+        lda #128+8              ; to the next line
++       clc
+        adc u_dst
+        sta u_dst
+        bcc +
+        inc u_dst+1
++       ldx .cx
+        inx
+        cpx #48
+        bne .wl
+.cr     rts
+.cx     !byte 0
+TBMP    = $6000
+TSCR    = $5c00
+c_n     !byte 0
+c_col   !byte $fb,$fd,$ef,$fb,$f7       ; C A N D Y: column and row of the keyboard
+c_row   !byte $10,$04,$80,$04,$02
 
 ; ---------------------------------------------------------------- loading picture: Amigo's face, text, twelve bones that turn yellow
 ; bank 3: screen $cc00, bitmap $e000. a = group 1-3

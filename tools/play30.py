@@ -50,7 +50,7 @@ level(12); print('deer sprites in',v.peek(0x6400,0x900)!=SPR,'code in',v.peek(L[
 want('bark in the backyard',heard(16),1); want('fart in the backyard',heard(18),14)
 v.poke(L['lives'],[1]); v.poke(0x17,[1]); place(14,115); v.poke(0x16,[0]); e=time.time()+8
 while time.time()<e and list(v.peek(0x4800,4))!=[7,1,13,5]: time.sleep(.1)
-print('game over on the screen',list(v.peek(0x4800,4))==[7,1,13,5]); shot('o1'); time.sleep(2.5); v.joy(16); time.sleep(.2); v.joy(0)
+print('game over on the screen',list(v.peek(0x4800,4))==[7,1,13,5]); shot('o1'); time.sleep(2.5); v.totitle(L)
 s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['won']==0,40); time.sleep(2.5)
 print('level',v.peek(0x4d)[0],'lives',v.peek(L['lives'])[0],'sprites back',v.peek(0x6400,0x900)==SPR,'code away',v.peek(L['ovlon'])[0]==0,s); shot('o2')
 level(7); place(150,110); time.sleep(.3); print('swims',v.peek(L['swim'])[0])

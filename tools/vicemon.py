@@ -8,14 +8,15 @@ PORT = int(os.environ.get('VICEPORT', 6502))
 class Vice:
     def __init__(self, disk, warp=True, extra=()):
         env = dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':99'))
-        args = ['x64sc', '-controlport1device', '37', '-controlport2device', '37', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{PORT}', '+sound'] \
+        args = ['x64sc', '-controlport1device', '0' if os.environ.get('NOPORT1') else '37', '-controlport2device', '37', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{PORT}', '+sound'] \
                + (['-warp'] if warp else []) + list(extra) + ['-autostart', disk]
         self.p = subprocess.Popen(args, env=env, stdout=open(f'/tmp/vice{PORT}.log', 'w'), stderr=subprocess.STDOUT)
         for _ in range(100):
             try: self.s = socket.create_connection(('127.0.0.1', PORT), timeout=30); break
             except OSError: time.sleep(.2)
         self.rid = 0
-        self.joy(0, 1); self.joy(0, 2)
+        if not os.environ.get('NOPORT1'): self.joy(0, 1)       # its device holds down the last three rows of the keyboard
+        self.joy(0, 2)
         self.resume()
 
     def cmd(self, c, body=b''):
@@ -41,9 +42,24 @@ class Vice:
     # every command stops the machine; callers resume() afterwards
     def peek(self, a, n=1, bank=0):
         d = self.cmd(0x01, struct.pack('<BHHBH', 0, a, a + n - 1, 0, bank))[2:]
+        self.np = getattr(self, 'np', 0) + 1
+        if self.lives and self.np % 25 == 0:           # never more than three lives, neither in the memory nor on the screen
+            h = self.cmd(0x01, struct.pack('<BHHBH', 0, 0x4800, 0x4806, 0, 0))[2:]; l = self.cmd(0x01, struct.pack('<BHHBH', 0, self.lives, self.lives, 0, 0))[2]
+            if h[:5] == bytes((1, 13, 9, 7, 15)):
+                self.seen = getattr(self, 'seen', 0) + 1
+                if (l > 3 or not 27 <= h[6] <= 30) and (l, h[6]) != getattr(self, 'odd', 0): self.odd = (l, h[6]); print('MISS lives', l, 'on the screen', h[6] - 27, flush=True)
         self.resume(); return d
+    lives = 0
+    def totitle(self, L):                              # after GAME OVER: fire until the title is there, then fire once more
+        e = time.time() + 60
+        while time.time() < e and self.peek(0xd018)[0] & 0xfe == 0x20: self.joy(16); time.sleep(.2); self.joy(0); time.sleep(.3)      # until the loading picture
+        while time.time() < e and self.peek(L['intitle'])[0] != 2: time.sleep(.1)
+        print('ok  ' if self.peek(L['intitle'])[0] == 2 else 'MISS', 'back to the title', flush=True); time.sleep(.6); self.joy(16); time.sleep(.3); self.joy(0)
     def poke(self, a, data, bank=0):
         self.cmd(0x02, struct.pack('<BHHBH', 0, a, a + len(data) - 1, 0, bank) + bytes(data)); self.resume()
+    def pokes(self, *abs_):                            # several at once, the machine stands still until all are there
+        for a, data in abs_: self.cmd(0x02, struct.pack('<BHHBH', 0, a, a + len(data) - 1, 0, 0) + bytes(data))
+        self.resume()
     def joy(self, bits, port=2):
         self.cmd(0xa2, struct.pack('<HH', port - 1, 0xff ^ bits)); self.resume()      # pin levels (I/O simulation device)
     def keys(self, text):
@@ -84,6 +100,10 @@ class Vice:
 if __name__ == '__main__':
     v = Vice(sys.argv[1], warp='-warp' in sys.argv)
     try:
+        import re; v.lives = int(re.search(r'^\s*lives\s*=\s*\$(\w+)', open('labels.txt').read(), re.M)[1], 16)
+    except (OSError, TypeError): pass
+    try:
         exec(open(sys.argv[2]).read(), {'v': v, 'time': time, 'sys': sys})
+        print('lives looked at', getattr(v, 'seen', 0), 'times')
     finally:
         v.close()

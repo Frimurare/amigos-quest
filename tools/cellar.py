@@ -136,7 +136,7 @@ def sauna():
     for x,h in ((202,6),(208,9),(216,7),(222,10),(230,6)): r(x,136-h,8,h,K); r(x+2,136-h+1,4,2,W)
     L.stand(17,25,30)
     for a,b in ((168,200),(240,272)):
-        r(a,144,b-a,4,Y); r(a,148,b-a,1,K); r(a,160,b-a,3,Y); r(a,163,b-a,1,K)
+        r(a,144,b-a,4,Y); r(a,148,b-a,1,K); r(max(a,176),160,b-max(a,176),3,Y); r(max(a,176),163,b-max(a,176),1,K)
     for x in (176,256): r(x,144,8,40,Y); r(x+6,148,2,36,K); r(x,144,2,40,BR)
     L.stand(18,22,25); L.stand(18,30,34)
     # shelves near the ceiling, only the steam reaches them
@@ -152,9 +152,17 @@ def sauna():
             for yy in range(7):
                 for xx in range(5):
                     if g[yy][xx]=='1': p.p[y+yy][x+i*8+xx]=O
-    # the bucket: water shows in three windows
+    r(248,117,64,22,W)                              # how to get up to the shelves
+    for t,x,y in (('WET DOG',252,120),('= STEAM',252,129)):
+        for i,ch in enumerate(t):
+            if ch==' ': continue
+            g=font.G[ch].split()
+            for yy in range(7):
+                for xx in range(5):
+                    if g[yy][xx]=='1': p.p[y+yy][x+i*8+xx]=O
+    # the bucket: full of water, it shows in three windows, too
     r(152,164,24,20,K); r(154,165,20,18,BR); r(152,160,2,6,K); r(174,160,2,6,K); r(154,157,20,1,K); r(152,158,2,3,K); r(174,158,2,3,K)
-    r(154,164,20,1,K); r(154,170,20,1,K); r(154,180,20,1,K)
+    r(154,161,20,4,B); r(154,165,20,1,K); r(154,170,20,1,K); r(154,180,20,1,K)
     for c in (19,20,21): r(c*8+2,173,4,5,B)
     r(0,184,320,1,K)
     for x in range(20,320,64): r(x,190,24,1,BR); r(x+30,196,20,1,BR)
