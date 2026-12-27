@@ -165,7 +165,7 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 ## v0.16.1
 - Start again after the ending loaded the file of the last group, so level 1 was the conservatory. Fixed in `restart`; play23 now goes through the last level first and checks that level 1 is the kitchen.
 
-## v0.17: the backyard by night (Ulf TG 20715-20732), levels 12-14, the conservatory is now level 15
+## v0.17 (released 2026-12-27): the backyard by night (Ulf TG 20715-20732), levels 12-14, the conservatory is now level 15
 - 12 The deer: walks between the grill and the apple tree, eats and turns; its back (line 163) is the only way up to the birch. A fart makes it bolt. The grill burns, a sausage hangs over it. The fox runs past every few seconds.
 - 13 The apple tree: five bones and eight apples, all wanted. Thin branches creak, break after 0.8 s and grow again. Two hooded crows: a cry, a moment, then they dive at the place where Amigo was. A bark frightens them away, a fart makes them dizzy.
 - 14 The roof, after ref/house-back.jpg: one crow guards the chimney, two bats flutter about and come to Amigo's height. Jump into the chimney: bonus room, eight seconds, red diamonds 200, blue 500, nothing dangerous. Then the smoke takes him up and the chimney smokes for good; no second time in the same life.
