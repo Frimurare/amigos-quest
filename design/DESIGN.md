@@ -194,7 +194,16 @@ Pictures: tools/cellar.py after Ulf's photos, sprites tools/cellspr.py, program 
 - The picture has exactly 256 characters: anything new in it must replace something.
 - Tests: play35 (the room), play36 (light, clock, a lost life, moth, bunny, river, on to the last level); tools/record.py bedall plays the room through with the stick alone.
 
-## Next: the last 12 levels (30 in all, the conservatory stays last)
-- The laundry room, the sauna and the bedroom are built, see above.
-- Everything must fit on ONE disk (Ulf TG 20808): 269 blocks free after v0.19, so about 20 blocks for each new level.
-- Level 18, the living room (Ulf TG 20810-20812, sketch tools/living.py): no christmas. Rats must run here and be killed; the sofa is a trampoline; the moon is on the television and the way into the LAST bonus room: low gravity, a jump takes many seconds, diamonds to catch before the time is up. Proposed, waiting for his word: rats out of the fireplace one at a time and all of them must go, the painted tree with flowers that open and close, the television changes channel (remote control on the table), embers from the fire.
+## v0.20 (2026-12-27): the living room and the moon (Ulf TG 20810-20819), level 18, the conservatory is now level 19
+Pictures tools/living.py after Ulf's photo (no christmas), sprites tools/livspr.py, program src/living.asm (group 8), waltz tools/waltz.py + src/waltz.asm.
+- Six rats come out of the fireplace, two at a time, and all of them must go (11 things: 4 bones, a sausage, 6 rats). Jump on them. A bark turns them round, a fart makes them dizzy, and a dizzy rat is caught from any side. When the last one is out they run faster. They leap about every third second: twice as often was too hard for the test player.
+- On his way up over a rat nothing happens; on the ground or level with it he is bitten.
+- The sofa is a trampoline: hold up and he goes higher every time. A rat on the seat is flung away when he lands.
+- The painted tree: three branches, four flowers that open and close; only an open flower carries him.
+- The television changes between snow, a fish and the moon; the remote control on the table changes it too. Jump into it when the moon is on.
+- The fire spits embers onto the floor: one heart, they lie there for a while.
+- The moon, the LAST bonus room, once only: 16 bars of An der schoenen blauen Donau (Strauss 1867) = 15 seconds, low gravity, 14 diamonds, a fart in the air is a rocket. He is dark grey there with a glass helmet, black does not show in space. 39 of 39 notes checked against a recording (tools/pitchw.py).
+- Tests: play37 (the room, the moon), play38 (ember, a lost life, time up, game over, on to the last level); tools/record.py livall plays all of it with the stick alone: 11 of 11, 14 of 14 diamonds, 62 s, one heart lost.
+
+## Next: the last 11 levels (30 in all, the conservatory stays last)
+- Everything must fit on ONE disk (Ulf TG 20808): 240 blocks free after v0.20, so about 20 blocks for each new level.

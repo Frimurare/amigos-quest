@@ -83,5 +83,5 @@ print('boat',r); shot('r2'); ok(all(q[2] for q in r) and r[-1][0]>r[0][0]+15,'ri
 # into the water
 P('used',0); place(80,163); time.sleep(.6); P('wt',200); place(80,40); v.poke(0x0e,[0,0xfe]); v.poke(0x10,[0]); ok(until(lambda:kind()==12,2),'in the painting again'); time.sleep(.5); P('csec',8); h=st()['h']; place(150,120); v.poke(0x10,[0]); a=time.time(); ok(until(lambda:kind()==11,2),'wet',round(time.time()-a,2)); time.sleep(.6); s=st(); ok(s['h']==h and s['y']<125,'dry on the bed',s)
 # all taken: on to the conservatory
-v.poke(0x1e,[0]); v.poke(0x1c,[1]); time.sleep(1); shot('w1'); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==18 and s['won']==0 and s['x']==10,40); time.sleep(2); ok(v.peek(0x4d)[0]==18 and v.peek(L['ovlon'])[0]==0,'on to the conservatory',st()); shot('w2')
+v.poke(0x1e,[0]); v.poke(0x1c,[1]); time.sleep(1); shot('w1'); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==18 and s['won']==0 and s['x']==200,40); time.sleep(2); ok(v.peek(0x4d)[0]==18 and kind()==13,'on to the living room',st()); shot('w2')
 print('end',st(),sc())

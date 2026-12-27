@@ -31,7 +31,7 @@ class Rec(Vice):
         for _ in range(n):
             self.run_to_stop(); d = self.cmd(0x84, b'\1\0'); self.w, self.h = struct.unpack('<HH', d[4:8])
             self.f.write(self.z.compress(d[-self.w * self.h:])); self.frames += 1
-            if self.frames > (9000 if scene == 'bedall' else 2600): raise SystemExit('too long')
+            if self.frames > (9000 if scene in ('bedall', 'livall') else 2600): raise SystemExit('too long')
     def end(self):
         self.resource('Sound', 0); self.f.write(self.z.flush()); self.f.close()
         json.dump(dict(w=self.w, h=self.h, frames=self.frames, fps=985248 / (63 * 312), pal=self.pal), open(f'{out}/rec.json', 'w'))
@@ -118,7 +118,7 @@ def spa():
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
 
-LF = 'bed.txt' if scene.startswith('bed') else 'cellar.txt'
+LF = 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
 C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
 Q = lambda n, k=0: v.peek(C[n] + k)[0]
 def put(n, *b): v.poke(C[n], list(b))
@@ -220,6 +220,83 @@ def bedall():                             # the whole room with nothing but the 
         if S().y < 150: walk(110); walk(170)
         till(lambda: S().g == 2, 90); walk(154); till(lambda: Q('os', 2) != 1 or Q('ox', 2) < 80, 600); walk(98); walk(154); say('under the bed')
     say('DONE', S().won, 'clock', Q('tmin')); v.end()
+
+def livall():                             # the whole living room with nothing but the stick, and the moon
+    to(18, 200); v.begin(); rest(30)
+    took = lambda i: v.peek(L['taken'] + i)[0]
+    def rat():                            # the nearest rat on the floor he stands on: (distance, x, direction)
+        me = S(); o = []
+        for i in (0, 1):
+            if Q('os', i) == 1 and abs(Q('oy', i) - me.y) < 6: x = Q('ox', i) + 256 * Q('oxh', i); o.append((abs(x - me.x), x, i))
+        return min(o) if o else None
+    def fight(n=60):                      # waits for a rat and jumps on it
+        for _ in range(n):
+            s = S(); r = rat()
+            if not s.g: v.joy(0); v.frame(); continue
+            if not r: v.joy(0); v.frame(3); continue
+            d, x, i = r; to_me = (Q('od', i) == 0) == (x < s.x)
+            if (34 <= d < 62) if to_me else d < 30:
+                v.joy(1); v.frame(2)
+                for _ in range(60):
+                    s = S(); x = Q('ox', i) + 256 * Q('oxh', i) + (6 if Q('od', i) == 0 else -6)
+                    if s.g or Q('os', i) != 1: break
+                    v.joy((1 if s.y > 125 or v.peek(0x0f)[0] < 128 else 0) | (8 if s.x < x - 2 else 4 if s.x > x + 2 else 0)); v.frame()
+                v.joy(0); v.frame(2); say('rat', Q('os', i), 'left', S().left); return
+            if to_me and d < 34 and v.peek(0x16)[0] == 0: v.joy(16); v.frame(3); v.joy(0); v.frame(3); continue   # too close: bark
+            v.joy(0); v.frame(2)
+    def bounce(top, x):                   # on the sofa, up held until he has been as high as that, then steers to x
+        t = 255
+        for _ in range(900):
+            s = S(); t = min(t, s.y) if not s.g else t
+            v.joy(1 | (8 if s.x < 127 else 4 if s.x > 131 else 0)); v.frame()
+            if s.y > 117 and t < 200:
+                if t <= top + 14: break
+                t = 255
+        for _ in range(90):
+            s = S(); v.joy(1 | (8 if s.x < x - 1 else 4 if s.x > x + 1 else 0)) if s.y < 112 else v.joy(1); v.frame()
+            if S().g and S().y < 118: break
+        v.joy(0); v.frame(3); say('bounced to', x)
+    for r in range(200):
+        s = S()
+        if s.won or v.frames > 8200 or bytes(v.peek(0x4800, 4)) == b'GAME' or s.h == 0: break
+        T = [took(i) for i in range(5)]; say('ROUND', r, T, 'rats to come', Q('tocome'), [Q('os', i) for i in (0, 1)], 'hearts', s.h)
+        if v.peek(0x3769)[0] == 14:
+            n = v.peek(0x378c)[0]
+            while v.peek(0x3769)[0] == 14:
+                s = S(); th = v.peek(L['th'], 14); co = v.peek(0x378c + 1, 14); ro = v.peek(0x378c + 15, 14)
+                o = sorted((abs(co[i] * 8 - 4 - s.x) + (0 if s.y > ro[i] * 8 - 14 else 60), co[i] * 8 - 4) for i in range(n) if not th[i]); x = o[0][1] if o else s.x
+                v.joy(1 * (v.frames % 8 < 5) * (s.g != 0) | (0 if s.g else 1) | (8 if s.x < x - 2 else 4 if s.x > x + 2 else 0)); v.frame(2)
+            v.joy(0); say('back', Q('nth')); rest(30); continue
+        if s.y != 35 and rat() and rat()[0] < 70: fight(); continue
+        if s.y > 150:                     # on the floor
+            if Q('tocome') or Q('os', 0) or Q('os', 1): walk(168); fight(40); continue
+            if not T[4]: walk(212); hop(206, 60); continue
+            if not all(T[:4]):
+                walk(156); bounce(*((59, 112) if not T[1] or not T[0] else (8, 168))); continue
+            walk(170 if s.x < 170 else 176); fight(20); continue
+        if s.y in (131, 115) and not Q('used'):     # table or bench: into the television
+            if s.y == 131: hop(244, 60); continue
+            walk(250); till(lambda: Q('tvc') == 2 or rat() and rat()[0] < 60, 500)
+            if Q('tvc') != 2: continue
+            v.joy(1); v.frame(5); till(lambda: v.peek(0x3769)[0] == 14, 60); v.joy(0); say('MOON', v.peek(0x3769)[0])
+            continue
+        if s.y == 123 or s.y == 107:      # the sofa
+            if not all(T[:4]): bounce(*((59, 112) if not T[1] or not T[0] else (8, 168))); continue
+            walk(170); rest(20); continue
+        if s.y == 59 and not T[1]:        # the branch to the left: up on the flower
+            walk(100); till(lambda: Q('fo', 3) and Q('ft', 3) > 40, 700); hop(86, 60); rest(4); continue
+        if s.y == 83 and not (T[2] and T[3]): walk(172); hop(174, 60); continue
+        if s.y == 83: walk(226); till(lambda: S().g and S().y != 83, 40); continue
+        if s.y == 35 and not T[2]: walk(196); continue
+        if s.y == 35 and not T[3]: walk(204); hop(246, 60); walk(258); continue
+        if s.y == 75 and not T[0]: walk(26); continue
+        if s.y in (131, 115): walk(156)
+        elif s.y == 43: walk(216)
+        elif s.y == 75: walk(78)
+        elif s.y == 35: walk(158)
+        else: walk(170 if s.x > 130 else 50)
+        till(lambda: S().g and S().y != s.y, 40)
+    say('DONE', S().won); rest(40); v.end()
 
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)

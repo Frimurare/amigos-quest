@@ -1,7 +1,8 @@
 """The labels of the main program for src/cellar.asm and src/bed.asm, which are assembled by themselves -> build/cellmain.inc, build/bedmain.inc"""
 import re
 SRC={'cellmain':('src/cellar.asm','src/ylib.asm','src/night.asm','build/hot.inc','build/drum.inc','build/cell_frames.inc'),
-     'bedmain':('src/bed.asm','src/ylib.asm','src/lull.asm','build/lull.inc','build/bed_tiles.inc','build/bed_frames.inc')}
+     'bedmain':('src/bed.asm','src/ylib.asm','src/lull.asm','build/lull.inc','build/bed_tiles.inc','build/bed_frames.inc'),
+     'livmain':('src/living.asm','src/ylib.asm','src/waltz.asm','build/waltz.inc','build/liv_tiles.inc','build/liv_frames.inc')}
 for name,files in SRC.items():
     own={'i','r','c'}        # loop counters
     for f in files: own|=set(re.findall(r'^([A-Za-z_]\w*)',open(f).read(),re.M))
