@@ -27,7 +27,12 @@ night   inc n_age
         dec n_fr
         beq +
         jmp .run
-+       lda #NSTEP
++
+!ifdef HOTTUNE {
+        lda nstep               ; the hotter the faster
+} else {
+        lda #NSTEP
+}
         sta n_fr
         inc n_e
         lda n_e
@@ -185,4 +190,3 @@ tmpn    !byte 0
 n_pat   !byte 0,7,12,255,19,255,12,7
 n_vol   !byte $49,$29,$29,$39,$29,$29,$29,$29
 n_vib   !byte 0,3,6,8,6,3,0,0
-        !source "build/night.inc"

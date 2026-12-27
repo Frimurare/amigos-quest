@@ -34,4 +34,5 @@ loop
         beq -
         jmp loop
         !source "src/night.asm"
+        !source "build/night.inc"
         !source "build/nfreq.inc"

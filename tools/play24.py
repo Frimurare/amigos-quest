@@ -35,7 +35,7 @@ B=lambda: list(v.peek(0x0340,16))
 def name(): return ''.join(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789=x!.'-"[c] for c in B()[8:])
 def push(j,t=.12): v.joy(j); time.sleep(t); v.joy(0); time.sleep(.12)
 def end(score):
-    v.poke(0x4800+14,[27+int(c) for c in score]); v.poke(0x4d,[15]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
+    v.poke(0x4800+14,[27+int(c) for c in score]); v.poke(0x4d,[17]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
     t=time.time(); c0=v.peek(0xd011)[0]
     while (v.peek(0xd011)[0]&0x20==0 or v.peek(0x5c00+22*40)[0]!=0x10) and time.time()-t<40: time.sleep(.1)
     print('ending up after',round(time.time()-t,1),'s'); time.sleep(2)

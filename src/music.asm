@@ -19,7 +19,8 @@ music_init
         cmp #4
         bcc +
         jmp OVL+15
-+       lda #<m_lead
++
+minit2  lda #<m_lead            ; the usual tune, also for the laundry room
         sta z_lead
         lda #>m_lead
         sta z_lead+1
@@ -36,7 +37,8 @@ music   lda lv_kind
         cmp #4
         bcc +
         jmp OVL+18
-+       inc z_lage
++
+music2  inc z_lage
         inc z_v3age
         dec z_step
         beq .newstep
