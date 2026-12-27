@@ -172,5 +172,5 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - The big stars twinkle (three chars, st_c). Own slow tune: tools/night.py, src/night.asm; title/tune3.asm plays it alone.
 - Code: src/yard.asm at $b000 (limit $c000), packed in the level group (g5) with the sprites of the deer, crows and bats. They take the place of the crab and the big rat ($6400-$6cff), which are kept at $c000 meanwhile. Main program calls it when lv_kind >= 4: load, leave, init, frame, draw, music init, music. This is the way to add the coming levels.
 - The packed face of the loading picture is now in the RAM under $d000 and comes with the title: main program ends at $3041 (limit $3700).
-- Pictures: tools/yard.py, sprites tools/yardspr.py. Tests: play26 deer, 27 tree, 28 roof, 29 chimney. Films: tools/record.py on the emulator machine, tools/clip.py.
-
+- Pictures: tools/yard.py, sprites tools/yardspr.py. Tests: play26 deer, 27 tree, 28 roof, 29 chimney, 30 sounds and game over in the backyard. Films: tools/record.py on the emulator machine, tools/clip.py.
+- New sounds (Ulf TG 20741-20747): the bark is a "blorp", a proper fart, bubbles when he farts under water, a rush of water for each stroke. Drawn frame by frame in tools/sfx.py -> build/sfx.inc, player in src/sfx.asm (effects 1, 13, 14, 15). Listen: title/sfx.asm and `tools/breeze/listen.sh out.wav sfx`.

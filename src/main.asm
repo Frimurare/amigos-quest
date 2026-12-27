@@ -801,7 +801,7 @@ stroke  lda #22                 ; the legs spin like a propeller, every push lif
         sta vyl
         lda #0
         sta vyf
-+       lda #8
++       lda #15
         jmp startsfx
 spin    !byte 0
 speed   !word 0

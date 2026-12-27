@@ -81,14 +81,14 @@ sound   ldy sfx
         sta s_now
 +       rts
 s_now   !byte 0
-;             bark jump take hurt snore fart splash stroke buzz rumble meow caw bubbles fart. 6 = the engine of the snowblower now
-s_len   !byte FX1L, 12,  14,  24,  28, 34, 16, 8, 44, 14, 47, 22, FX13L, FX14L
-s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6, 9, 5, 24, 15, 8, 6
-s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2, 0, 1, 0, -1, 0, 0
-s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81, $21, $21, $11, $21
-s_ad    !byte $00, $02, $02, $04, $aa, $02, $04, $02, $44, $02, $44, $22, $00, $00
-s_sr    !byte $f5, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6, $a8, $a7, $f0, $f4
-s_tab   !byte FX1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FX13, FX14
+;             bark jump take hurt snore fart splash stroke buzz rumble meow caw bubbles fart swim. 6 = the engine of the snowblower now
+s_len   !byte FX1L, 12, 14, 24, 28, 34, 16, 8, 44, 14, 47, 22, FX13L, FX14L, FX15L
+s_f     !byte 14, 12, 40, 22, 3, 4, 34, 6, 9, 5, 24, 15, 8, 6, 4
+s_step  !byte -2, 3, 6, -1, 0, 0, -3, 2, 0, 1, 0, -1, 0, 0, 0
+s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81, $21, $21, $11, $21, $81
+s_ad    !byte $00, $02, $02, $04, $aa, $02, $04, $02, $44, $02, $44, $22, $00, $00, $26
+s_sr    !byte $f5, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6, $a8, $a7, $f0, $f4, $06
+s_tab   !byte FX1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FX13, FX14, FX15
 m_hi    !byte 19,22,25,28,32,35,38,40,40,36,30,24
 f_hi    !byte 2,4,2,3,5,2,3,1
 f_lo    !byte $40,$10,$c0,$80,$20,$90,$00,$f0

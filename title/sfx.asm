@@ -21,7 +21,7 @@ next    lda list,x
         beq done
         stx place
         jsr startsfx
-        lda #60
+        lda #30
         sta count
 frame   lda $d012
         cmp #250
@@ -38,5 +38,5 @@ frame   lda $d012
 done    jmp *
 place   !byte 0
 count   !byte 0
-list    !byte 1,1,1,14,14,13,13,0
+list    !byte 15,15,15,15,15,0
         !source "src/sfx.asm"
