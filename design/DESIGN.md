@@ -174,3 +174,7 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 - The packed face of the loading picture is now in the RAM under $d000 and comes with the title: main program ends at $3041 (limit $3700).
 - Pictures: tools/yard.py, sprites tools/yardspr.py. Tests: play26 deer, 27 tree, 28 roof, 29 chimney, 30 sounds and game over in the backyard. Films: tools/record.py on the emulator machine, tools/clip.py.
 - New sounds (Ulf TG 20741-20747): the bark is a "blorp", a proper fart, bubbles when he farts under water, a rush of water for each stroke. Drawn frame by frame in tools/sfx.py -> build/sfx.inc, player in src/sfx.asm (effects 1, 13, 14, 15). Listen: title/sfx.asm and `tools/breeze/listen.sh out.wav sfx`.
+
+## Next: the last 15 levels (30 in all, the conservatory stays last)
+- Laundry room (Ulf TG 20766): jump into the washing machine -> the second bonus room, inside the turning drum. There is also a rat hole, "the source of the mice": mice keep coming out of it until Amigo stops it up with something.
+  Proposal, not decided: the drum turns, so the ledges move round and he has to keep running; socks and gems tumble about; when the time is up the spin cycle throws him out, once only, like the chimney. The hole is stopped by pushing the laundry basket in front of it, or with a smelly sock. Later the rats gnaw it open again: the way into the rat kingdom and the Rat King.
