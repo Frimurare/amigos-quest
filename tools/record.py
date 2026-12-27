@@ -31,7 +31,7 @@ class Rec(Vice):
         for _ in range(n):
             self.run_to_stop(); d = self.cmd(0x84, b'\1\0'); self.w, self.h = struct.unpack('<HH', d[4:8])
             self.f.write(self.z.compress(d[-self.w * self.h:])); self.frames += 1
-            if self.frames > (9000 if scene in ('bedall', 'livall') else 2600): raise SystemExit('too long')
+            if self.frames > (9000 if scene in ('bedall', 'livall', 'aquatank', 'aquacave', 'aqualair') else 2600): raise SystemExit('too long')
     def end(self):
         self.resource('Sound', 0); self.f.write(self.z.flush()); self.f.close()
         json.dump(dict(w=self.w, h=self.h, frames=self.frames, fps=985248 / (63 * 312), pal=self.pal), open(f'{out}/rec.json', 'w'))
@@ -118,7 +118,7 @@ def spa():
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
 
-LF = 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
+LF = 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
 C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
 Q = lambda n, k=0: v.peek(C[n] + k)[0]
 def put(n, *b): v.poke(C[n], list(b))
@@ -297,6 +297,71 @@ def livall():                             # the whole living room with nothing b
         else: walk(170 if s.x > 130 else 50)
         till(lambda: S().g and S().y != s.y, 40)
     say('DONE', S().won); rest(40); v.end()
+
+# ---- the shrimp tank, the cave and the lair, nothing but the stick: finds its way through the water by itself
+def aqua(kind):
+    A = [v.peek(0x3c00 + 40 * r, 40) for r in range(25)]; wet = lambda c, r: 0 <= c < 40 and 2 < r < 25 and A[r][c] & 3 != 3
+    free = {(c, r) for c in range(40) for r in range(25) if all(wet(c + i, r + j) for i in (-1, 0, 1) for j in (-1, 0, 1))}
+    if kind == 16: free = {(c, r) for c, r in free if r > 5}
+    H = [(v.peek(C['hyd_x'] + i)[0], v.peek(C['hyd_y'] + i)[0]) for i in range(4)] if kind == 17 else []; mem = dict(pause=0, last=None, same=0)
+    cell = lambda s: ((s.x + 12) // 8, (s.y + 10) // 8)
+    def path(a, b):
+        near = lambda p: min(free, key=lambda q: abs(q[0] - p[0]) + abs(q[1] - p[1]))
+        a, b = near(a), near(b); D = {b: 0}; F = [(0, b)]; import heapq
+        cost = lambda q: 1 + sum(12 for x, y in H if abs(q[0] - x - .5) < 3.2 and abs(q[1] - y - .5) < 3.2)
+        while F:
+            d, q = heapq.heappop(F)
+            if d > D[q]: continue
+            if q == a: break
+            for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (q[0] + i, q[1] + j)
+                if n in free and d + cost(n) < D.get(n, 1e9): D[n] = d + cost(n); heapq.heappush(F, (D[n], n))
+        o = [a]
+        while o[-1] != b and len(o) < 200:
+            q = o[-1]; o.append(min(((q[0] + i, q[1] + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (q[0] + i, q[1] + j) in D), key=lambda n: D[n]))
+        return o
+    def steer(x, y, s):
+        b = 8 if s.x < x - 2 else 4 if s.x > x + 2 else 0
+        v.joy(b | (16 if s.y > y and v.frames % 12 < 4 else 0)); v.frame()
+    def toward(c, r):                     # one frame on the way to that cell
+        s = S(); o = path(cell(s), (c, r)); n = o[min(2, len(o) - 1)]
+        for i in range(4):                # a hydra on the way that is awake: wait
+            hx, hy = H[i] if H else (99, 99)
+            if any(abs(q[0] - hx - .5) < 3 and abs(q[1] - hy - .5) < 3 for q in o[1:5]) and not any(abs(o[0][0] - hx - .5) < 3 and abs(o[0][1] - hy - .5) < 3 for _ in (0,)) and not 0 < Q('ht_', i) < 70: n = o[0]
+        steer(n[0] * 8 - 8, n[1] * 8 - 8, s)
+    def foes():
+        s = S(); F = []
+        for i in range(4):
+            if Q('os', i) in (1, 2) and Q('ot', i) == 0: F.append((abs(Q('ox', i) + 256 * Q('oxh', i) - s.x) + abs(Q('oy', i) - s.y), i))
+        return sorted(F)
+    v.begin(); hearts = S().h
+    while True:
+        s = S()
+        if s.h != hearts: say('HEARTS', s.h, 'air', Q('air')); hearts = s.h
+        if s.won or s.h == 0 or s.level != 4 + kind or v.frames > 8800: break
+        if v.frames % 250 == 0: say('left', s.left, 'air', Q('air'), 'foes', foes()[:2], 'nymph', Q('bs'), Q('bhp'))
+        if kind != 18 and mem['pause'] == 0 and foes() and foes()[0][0] < 44 and v.peek(0x48)[0] == 0: v.joy(18); v.frame(4); mem['pause'] = 70; v.joy(0); continue
+        mem['pause'] = max(0, mem['pause'] - 1)
+        if kind != 18 and foes() and foes()[0][0] < 40 and mem['pause']:      # out of its way
+            i = foes()[0][1]; x = Q('ox', i) + 256 * Q('oxh', i); c, r = cell(s); toward(c + (3 if s.x > x else -3), r - 2); continue
+        if Q('air') < 80 or mem.get('breathe'):
+            mem['breathe'] = Q('air') < 230; best = min(((len(path(cell(s), (c, r))), c, r) for c, r in free if A[r][c] == 4 and (c + r) % 3 == 0), default=None)
+            if best: toward(*best[1:]); continue
+        if kind == 18 and Q('os', 4):
+            bs, x, y = Q('bs'), Q('ox', 4) + 256 * Q('oxh', 4), Q('oy', 4)
+            if bs == 3: toward((x + 24) // 8, (y + 10) // 8); (v.joy(18), v.frame(4)) if abs(x + 12 - s.x) < 30 and abs(y - s.y) < 14 and v.peek(0x48)[0] == 0 else None; continue
+            if bs in (1, 2): steer(s.x, y - 44 if y > 90 else y + 44, s); continue
+            if bs == 4: toward(cell(s)[0], cell(s)[1] - 1); continue
+        T = [(v.peek(0x3700 + 24 + i)[0] // 4, v.peek(0x3700 + 30 + i)[0] // 8) for i in range(v.peek(0x3716)[0]) if not v.peek(L['taken'] + i)[0]]
+        if kind == 17: T += [(v.peek(C['lmp_x'] + i)[0] + 1, v.peek(C['lmp_y'] + i)[0] + 1) for i in range(5) if not Q('lit', i)]
+        if T: b = min(T, key=lambda t: len(path(cell(s), t))); toward(*b)
+        elif s.left and foes(): i = foes()[0][1]; toward((Q('ox', i) + 256 * Q('oxh', i)) // 8, Q('oy', i) // 8)
+        elif s.left: toward(20, 9)
+        else: toward(v.peek(0x3700 + 103)[0] // 4, v.peek(0x3700 + 104)[0] // 8)
+    say('DONE', 'level', S().level, 'won', S().won); rest(30) if S().level == 4 + kind else None; v.end()
+def aquatank(): to(20, 140); aqua(16)
+def aquacave(): to(21, 20); aqua(17)
+def aqualair(): to(22, 20); aqua(18)
 
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)

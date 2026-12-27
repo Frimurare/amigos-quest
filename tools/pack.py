@@ -46,7 +46,7 @@ def unpack(s):
         else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
         for _ in range(L): o.append(o[-off])
     return bytes(o)
-GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,13,14),(15,16),(17,),(18,),(19,)]; YARD=5; CELL=6; BED=7; LIV=8; BASE=0x7e00
+GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,13,14),(15,16),(17,),(18,),(19,),(20,21,22),(23,)]; YARD=5; CELL=6; BED=7; LIV=8; OFF=9; AQ=10; NAME=lambda g: '123456789abcdefgh'[g-1]; BASE=0x7e00
 if __name__=='__main__':
     B='../build/'
     for g,ls in enumerate(GROUPS,1):
@@ -55,23 +55,25 @@ if __name__=='__main__':
         elif g==CELL: f+=['l15b','cellar','cell_spr','cellar2']   # the drum, src/cellar.asm
         elif g==BED: f+=['l17b','bed','bed_spr','bed2']     # the painting, src/bed.asm
         elif g==LIV: f+=['l18b','liv','liv_spr']     # the moon, src/living.asm
+        elif g==AQ: f+=['aqua','aqua_spr','aqua2']     # src/aqua.asm
+        elif g==OFF: f+=['off','off_spr']     # src/office.asm
         elif sys.argv[1:]==['yard']: continue
         head=b''; body=b''
         for n in f:
             a=BASE+2*len(f)+len(body); head+=bytes((a&255,a>>8)); body+=pack(open(f'{B}{n}.bin','rb').read()) if os.path.exists(f'{B}{n}.bin') else b''
-        open(f'{B}g{g}.bin','wb').write(head+body); print('group',g,'levels',ls,len(head+body),'bytes')
-        assert BASE+len(head+body)<(0xb000 if g in (YARD,CELL,BED,LIV) else 0xc800)
+        open(f'{B}g{NAME(g)}.bin','wb').write(head+body); print('group',g,'levels',ls,len(head+body),'bytes')
+        assert BASE+len(head+body)<(0xb000 if g in (YARD,CELL,BED,LIV,OFF,AQ) else 0xc800)
     if sys.argv[1:]==['yard']: sys.exit()
     t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
     p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); assert len(p)<=0x1f00; f=pack(open(B+'face_raw.bin','rb').read()); assert len(f)<=0x800; p=p.ljust(0x1f00,b'\0')+f      # face for the loading picture at $9f00
     open(B+'ti.bin','wb').write(p); print('title',len(p),'face',len(f))
     import font
-    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','LOADING THE BASEMENT','LOADING THE BEDROOM','TO THE LIVING ROOM','ALMOST HOME','GOOD NIGHT AMIGO','BACK TO THE START']
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','LOADING THE BASEMENT','LOADING THE BEDROOM','TO THE LIVING ROOM','LOADING THE OFFICE','THE SHRIMP TANK','ALMOST HOME','GOOD NIGHT AMIGO','BACK TO THE START']
     line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
-    o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])+line('l_code',[{YARD:8,CELL:6,BED:4,LIV:4}.get(g,0) for g in range(1,len(GROUPS)+1)])
-    sec=[(len(open(f'{B}g{g}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
+    o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])+line('l_code',[{YARD:8,CELL:6,BED:4,LIV:4,OFF:2,AQ:6}.get(g,0) for g in range(1,len(GROUPS)+1)])
+    sec=[(len(open(f'{B}g{NAME(g)}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
     o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[45,39]])        # 45 = the ending, built later, 39 = the title
     o+=line('c_text',[A.index(c) for t in ('INFINITE LIVES ACTIVATED','YOU COWARD') for c in t.center(24)])
     from level import BONE

@@ -363,16 +363,23 @@ showload
         lda #>(LBMP+18*320)
         sta u_dst+1
         ldx t_grp
-        lda #236
+        lda #<(t_text-20)
+        sta .tx+1
+        lda #>(t_text-20)
+        sta .tx+2
 -       clc
+        lda .tx+1
         adc #20
-        dex
+        sta .tx+1
+        bcc +
+        inc .tx+2
++       dex
         bne -
-        sta .ch
+        stx .ch
         lda #20
         sta .cnt
 .lt     ldx .ch
-        lda t_text,x
+.tx     lda t_text,x
         inc .ch
         ldx #0
         stx u_cp+1

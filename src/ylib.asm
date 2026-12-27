@@ -121,6 +121,7 @@ ingas   lda gas
         sec
         rts
 
+        !ifndef NOTHINGS {      ; the tank and the office have no diamonds, no bonus room
 ; ---------------------------------------------------------------- apples and diamonds, two cells each
 things  ldx th_n
         dex
@@ -273,6 +274,7 @@ d_bits  +dl %000000000000000
         +dh %111001001001001
         +dh %111101111101111
 
+        }
 px      = $30
 pxh     = $31
 py      = $32

@@ -71,5 +71,5 @@ print('taken',list(v.peek(L['taken'],5)))
 KEEP=False; calm(); v.poke(L['lives'],[1]); v.poke(0x17,[1]); v.poke(C['os']+2,[2]); v.poke(C['ot']+2,[250]); v.poke(C['ox']+2,[120]); v.poke(C['oxh']+2,[0]); v.poke(C['oy']+2,[163]); v.poke(0x16,[0]); place(120,163); ok(until(lambda:v.peek(L['lives'])[0]==0,3),'game over'); time.sleep(2.5); shot('g1'); v.totitle(L)
 ok(until(lambda:v.peek(0x4d)[0]==1 and st()['h']==3 and st()['left']==5,40),'a new game',st()); time.sleep(3); shot('g2'); print('lives',v.peek(L['lives'])[0],'overlay',v.peek(L['ovlon'])[0])
 # all done: on to the conservatory
-level(18); calm(); v.poke(0x1e,[0]); v.poke(0x1c,[1]); time.sleep(1); shot('w1'); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==19 and s['won']==0 and s['x']==10,40); time.sleep(2); ok(v.peek(0x4d)[0]==19 and v.peek(L['ovlon'])[0]==0,'on to the conservatory',st(),'colour',v.peek(0xd027)[0]&15); shot('w2')
+level(18); calm(); v.poke(0x1e,[0]); v.poke(0x1c,[1]); time.sleep(1); shot('w1'); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==19 and s['won']==0 and kind()==15,40); time.sleep(2); ok(v.peek(0x4d)[0]==19 and kind()==15,'on to the office',st(),'colour',v.peek(0xd027)[0]&15); shot('w2')
 print('end',st(),sc())

@@ -104,7 +104,7 @@ def fartat(i,tries=6):                # stand beside guest i with the tail to it
 
 
 hot=lambda: v.poke(0x16,[0])
-v.poke(0x4d,[18]); nextlev(19,10,7)
+v.poke(0x4d,[22]); nextlev(23,10,7)
 
 v.poke(0x16,[250]); go(40); J('chair',44,139); J('table',84,115); go(100); J('lamp',104,67); shot('i1')
 def hop(name,x0,y0,x,y): v.poke(0x16,[250]); place(x0,y0); time.sleep(.3); J(name,x,y)

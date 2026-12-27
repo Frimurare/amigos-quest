@@ -205,9 +205,6 @@ Pictures tools/living.py after Ulf's photo (no christmas), sprites tools/livspr.
 - The moon, the LAST bonus room, once only: 16 bars of An der schoenen blauen Donau (Strauss 1867) = 15 seconds, low gravity, 14 diamonds, a fart in the air is a rocket. He is dark grey there with a glass helmet, black does not show in space. 39 of 39 notes checked against a recording (tools/pitchw.py).
 - Tests: play37 (the room, the moon), play38 (ember, a lost life, time up, game over, on to the last level); tools/record.py livall plays all of it with the stick alone: 11 of 11, 14 of 14 diamonds, 62 s, one heart lost.
 
-## Next: the last 11 levels (30 in all, the conservatory stays last)
-- Everything must fit on ONE disk (Ulf TG 20808): 240 blocks free after v0.20, so about 20 blocks for each new level.
-
 ## v0.21: after Ulf's first play through to the sauna
 - He never saw GAME OVER: it was only in the score line, and fire (he barks all the time) started the kitchen after a second and a half. Now the picture goes dark, GAME OVER in big letters (eight sprites, `big` in main.asm) for at least three seconds, then BACK TO THE START and the title. A lost life: 2 LIVES in the same letters.
 - The bucket: he bounced straight up and fell in again, so the three dips went in one go. Now no limit, but he has to stand on something between two dips. Water splashes out of it all the time, a lot when he jumps in.
@@ -215,3 +212,26 @@ Pictures tools/living.py after Ulf's photo (no christmas), sprites tools/livspr.
 - The foot got a big toe and a heel, it looked like an arm.
 - CANDY on the title: INFINITE LIVES ACTIVATED, YOU COWARD. The score line says COWARD instead of AMIGOx3 (`cheat`), until the computer is turned off.
 - Tests: play39 (lives, game over with hammering on fire, title, CANDY typed with xdotool). tools/vicemon.py looks at the number of lives during every test: never more than three.
+
+## v0.22 (2026-12-27): the office and the shrimp tank (Ulf TG 20843-20851), levels 19-22, the conservatory is now level 23
+Groups: 9 = level 19 (file ga, conservatory after it), 10 = levels 20-22 with code in two parts like the bedroom.
+### 19 the office - tools/office.py, offspr.py, src/office.asm
+- The desk chair rolls, a fart on it is the engine, it bounces at the walls. The printer prints a sheet: hop on it when it has become a paper plane and ride. Two computer mice (jump on them, a bark turns them), hot coffee, sparks along the cable.
+- Walk on the keyboard: every step types a letter of a mail to Ulf. All of it = 500 points and a heart, and it counts as a thing. A nap in his own bed heals one heart, once.
+- When all 8 are done the lid of the tank opens: that is the way out.
+### 20 the tank - tools/aqua.py, aquaspr.py, src/aqua.asm (for 20-22)
+- AIR: 8 bubbles, about 26 seconds. New air in the columns of bubbles and at the surface. Out of air = a heart at a time.
+- Three flatworms, never more than two whole ones at once. Down + fire (the bubble cloud) splits one in two small fast ones, the cloud kills those. The glass cleaner on its round pushes Amigo and squashes worms.
+- Four shrimps, kind. They dash away backwards, a worm eats one that has just dashed. 500 points for each that is left when the cave opens.
+### 21 the cave
+- Dark: the picture is kept in the RAM under the KERNAL ($e000) and shown cell by cell where he swims. Five jellyfish are lamps: touch one and a circle is lit, and it counts as a thing.
+- Four hydras: shut, tremble, reach out and burn; the cloud shuts them. Two cyclopes swim in jerks.
+### 22 the lair, boss: the dragonfly nymph
+- Keeps its distance and his height, shakes, shoots its jaw like a harpoon. Bites it into the rock it is stuck for three seconds: the cloud, or swim into it. Three hits, 500 each and 2000.
+### Music
+- Our own (tools/aquatune.py, src/aquatune.asm): slow notes over rippling chords behind a filter that opens and shuts like waves, F major with a raised fourth; the cave and the lair have a slower one in D minor.
+### Tests
+- play40 (office), 41 (tank), 42 (cave), 43 (lair, on to the last level); tools/record.py aquatank, aquacave, aqualair play each level through with the stick alone (25, 28 and 24 s).
+
+## Next: the last 7 levels (30 in all, the conservatory stays last)
+- Everything must fit on ONE disk (Ulf TG 20808): 173 blocks free after v0.22, so about 22 blocks for each new level. No more levels under water, no more bonus rooms.

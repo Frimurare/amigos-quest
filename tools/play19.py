@@ -104,7 +104,7 @@ def fartat(i,tries=6):                # stand beside guest i with the tail to it
 
 
 hot=lambda: v.poke(0x16,[0])
-v.poke(0x4d,[18]); nextlev(19,10,7)
+v.poke(0x4d,[22]); nextlev(23,10,7)
 
 fire=set(); Y=[]
 for k in range(60): v.poke(0x16,[250]); fire.add(v.peek(0x4800+18*40+26,1)[0]); Y.append(v.peek(L['gy'])[0]); time.sleep(.05)
