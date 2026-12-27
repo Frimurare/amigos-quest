@@ -124,4 +124,4 @@ hop('right rail',200,163,210,123); hop('upper rail',230,123,250,91); go(256); ho
 hop('lowest rail',260,163,282,131); go(290); print('left',st()['left'],'taken',Y('taken',6)); shot('r2')
 # the next level is the conservatory: the sprites of the crab and the rat are back where they were
 import zlib
-v.poke(0x1e,[0]); v.poke(0x4d,[16]); nextlev(17,10,7); a=bytes(v.peek(0x6400,0x900)); print('sprites back',zlib.crc32(a)==SPR,'code away',v.peek(L['ovlon'])[0]==0); shot('r3')
+v.poke(0x1e,[0]); v.poke(0x4d,[17]); nextlev(18,10,7); a=bytes(v.peek(0x6400,0x900)); print('sprites back',zlib.crc32(a)==SPR,'code away',v.peek(L['ovlon'])[0]==0); shot('r3')

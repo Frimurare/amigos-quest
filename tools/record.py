@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Films real play in VICE, picture and sound, stopped once a frame (after tools/vice_record.py of Crank It).
-usage next to vicemon.py: record.py amigo.d64 labels.txt outdir deer|tree|roof|kitchen|spa|laundry|drum|sauna (these need cellar.txt, too)      then tools/clip.py outdir name.mp4"""
+usage next to vicemon.py: record.py amigo.d64 labels.txt outdir deer|tree|roof|kitchen|spa|laundry|drum|sauna (these need cellar.txt, too)|bedroom|bedall (bed.txt)      then tools/clip.py outdir name.mp4"""
 import json, os, re, struct, sys, time, zlib
 from vicemon import Vice
 disk, labels, out, scene = sys.argv[1:5]
@@ -31,7 +31,7 @@ class Rec(Vice):
         for _ in range(n):
             self.run_to_stop(); d = self.cmd(0x84, b'\1\0'); self.w, self.h = struct.unpack('<HH', d[4:8])
             self.f.write(self.z.compress(d[-self.w * self.h:])); self.frames += 1
-            if self.frames > 2500: raise SystemExit('too long')
+            if self.frames > (9000 if scene == 'bedall' else 2600): raise SystemExit('too long')
     def end(self):
         self.resource('Sound', 0); self.f.write(self.z.flush()); self.f.close()
         json.dump(dict(w=self.w, h=self.h, frames=self.frames, fps=985248 / (63 * 312), pal=self.pal), open(f'{out}/rec.json', 'w'))
@@ -45,7 +45,11 @@ def wait(c, t=60):
         time.sleep(.1)
 def say(*a): print(v.frames, *a, S().__dict__, flush=True)
 def walk(x):
-    while abs(S().x - x) > 2: v.joy(8 if S().x < x else 4); v.frame()
+    n = 0
+    while abs(S().x - x) > 2:
+        v.joy(8 if S().x < x else 4); v.frame(); n += 1
+        if S().won: break
+        if n > 400: say('STUCK on the way to', x, bytes(v.peek(0x28, 8)).hex()); raise SystemExit('stuck')
     v.joy(0)
 def rest(n): v.joy(0); v.frame(n)
 def hop(x, upto=70, down=True):           # jump, and steer to x until he stands
@@ -114,7 +118,8 @@ def spa():
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
 
-C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open('cellar.txt')) if m} if os.path.exists('cellar.txt') else {}
+LF = 'bed.txt' if scene.startswith('bed') else 'cellar.txt'
+C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
 Q = lambda n, k=0: v.peek(C[n] + k)[0]
 def put(n, *b): v.poke(C[n], list(b))
 def till(f, n=300):
@@ -160,6 +165,61 @@ def sauna():
     v.joy(8); till(lambda: S().g and S().y != 59, 90); say('down'); walk(126) if S().x < 150 else walk(130)
     v.poke(C['heat'], [190]); rest(12); v.joy(9); till(lambda: S().x >= 150, 60); v.joy(0); till(lambda: Q('wet') > 0, 60); say('bucket', Q('wet')); rest(4); till(lambda: S().g, 80); rest(10)
     walk(178); till(lambda: S().g, 60); tap(16, 9, 20); say('steam', Q('sst')); v.joy(9); till(lambda: S().x >= 206, 60); v.joy(0); till(lambda: S().y <= 27, 120); rest(10); v.joy(8); till(lambda: S().g, 80); v.joy(0); rest(4); walk(262); rest(40); say('shelf'); v.end()
+
+DX = [164, 196, 228, 260, 292, 196, 228, 260]
+def dooropen(d, left=14): return Q('dst', d) == 2 and Q('dt', d) >= left
+def todoor(d, name=''):                   # waits for door d and jumps in
+    for k in range(6):
+        till(lambda: dooropen(d) and not Q('trap'), 900); hop(DX[d], 80); rest(3); s = S(); y = 51 if d < 5 else 83
+        say('door', d, 'noise', Q('noise'), 'bones', [Q('dbone', i) for i in (1, 4, 6)])
+        if s.y == y: return True
+        if s.y > 125: return False
+    return False
+def onchest():
+    walk(262); hop(288); rest(3); walk(290); rest(6); say('chest')
+def bedroom():                            # for the film: a bark too many, the wave, the painting
+    to(17, 216); v.poke(C['tmin'], [12]); v.begin(); rest(90); walk(178); rest(4); walk(148); rest(10); hop(118); rest(50); tap(16, 9, 60); say('noise', Q('noise')); rest(60); v.poke(0x48, [0]); tap(18, 5, 2)
+    till(lambda: Q('wst') and Q('wx') + 56 >= S().x - 4, 400); v.joy(1); v.frame(6); v.joy(5)
+    till(lambda: v.peek(0x3769)[0] == 12, 60); v.joy(0); say('painting'); rest(20); walk(50)
+    till(lambda: Q('bx') < 70 and Q('bd') == 0, 200); v.joy(8); till(lambda: Q('rid'), 60); v.joy(0); say('boat', Q('rid')); rest(8); till(lambda: S().x > 100, 60); hop(118, 50); say('leaf', Q('nth')); rest(4); hop(98, 50); say('branch', Q('nth')); walk(110); hop(150); say("top", Q("nth")); walk(160); hop(206); walk(220)
+    till(lambda: v.peek(0x3769)[0] == 11, 400); rest(60); say('out', Q('noise'))
+    for k in range(4):                    # and three barks: they wake up
+        if Q('cst'): break
+        tap(16, 9, 14)
+    till(lambda: Q('cst') == 0 and Q('noise') < 40, 300); rest(50); v.end()
+def bedlull():                            # the lullaby from its first bar
+    to(17, 216); v.poke(C['tmin'], [2]); v.begin(); rest(2300); v.end()
+def bedlast():                            # only the bone under the bed is left, from the window sill
+    to(17, 216); v.begin(); v.poke(0x1e, [1]); v.poke(0x0a, [3, 0]); v.poke(0x0d, [100]); rest(20); say('sill')
+    for r in range(6):
+        if S().won: break
+        if S().y < 150: walk(110); say('a'); walk(170); say('b')
+        till(lambda: S().g == 2, 90); walk(154); say('c', Q('os', 2), Q('ox', 2)); till(lambda: Q('os', 2) != 1 or Q('ox', 2) < 80, 600); say('d', Q('os', 2), Q('ox', 2)); walk(98); walk(154); say('under the bed', Q('noise'))
+    say('DONE', S().won); rest(60); v.end()
+def bedall():                             # the whole room with nothing but the stick
+    to(17, 216); v.begin(); t = 0; rest(20)
+    for r in range(16):
+        T = [v.peek(L['taken'] + i)[0] for i in range(4)]; B = [Q('dbone', i) == 2 for i in (1, 4, 6)]; say('ROUND', r, 'taken', T, 'doors', B, 'clock', Q('tmin'), 'hearts', S().h)
+        if S().won: break
+        if not all(B) or not T[3] or not T[0]:
+            if S().y > 60:
+                onchest()
+                if not todoor(7): continue
+                if not B[2]: todoor(6); rest(4)
+            if not B[1] and S().y == 83 and S().x > 240 or not B[1] and todoor(7): todoor(4)
+            if S().y == 83: todoor(2 if S().x < 245 else 3)
+            if S().y == 51:
+                while S().y == 51 and S().x > 180:
+                    d = DX.index(min(DX[:5], key=lambda x: abs(x - S().x)))
+                    if not todoor(d - 1): break
+            if S().y == 51: hop(140, 90); rest(20); say('lamp')
+            continue
+        if not T[2]:
+            if S().y > 150: walk(150); hop(118)
+            walk(80); rest(3); hop(60, 60); say('table'); walk(54); hop(18, 60); rest(4); hop(4, 60); rest(10); say('sill'); continue
+        if S().y < 150: walk(110); walk(170)
+        till(lambda: S().g == 2, 90); walk(154); till(lambda: Q('os', 2) != 1 or Q('ox', 2) < 80, 600); walk(98); walk(154); say('under the bed')
+    say('DONE', S().won, 'clock', Q('tmin')); v.end()
 
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)

@@ -35,13 +35,13 @@ B=lambda: list(v.peek(0x0340,16))
 def name(): return ''.join(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789=x!.'-"[c] for c in B()[8:])
 def push(j,t=.12): v.joy(j); time.sleep(t); v.joy(0); time.sleep(.12)
 def end(score):
-    v.poke(0x4800+14,[27+int(c) for c in score]); v.poke(0x4d,[17]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
+    v.poke(0x4800+14,[27+int(c) for c in score]); v.poke(0x4d,[18]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
     t=time.time(); c0=v.peek(0xd011)[0]
     while (v.peek(0xd011)[0]&0x20==0 or v.peek(0x5c00+22*40)[0]!=0x10) and time.time()-t<40: time.sleep(.1)
     print('ending up after',round(time.time()-t,1),'s'); time.sleep(2)
 # really go to the last level first, so that its file is the one in memory
-v.poke(0x4d,[16]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
-wait(lambda s:v.peek(0x4d)[0]==17 and s['x']==10 and s['won']==0,40); time.sleep(2.5); print('last level, kind',v.peek(0x3769)[0]); shot('e00')
+v.poke(0x4d,[17]); v.poke(0x1c,[1]); time.sleep(.4); push(16)
+wait(lambda s:v.peek(0x4d)[0]==18 and s["x"]==10 and s['won']==0,40); time.sleep(2.5); print('last level, kind',v.peek(0x3769)[0]); shot('e00')
 end('024650'); v.screenshot('/tmp/amigo/e0.png'); print('best',B(),'state',v.peek(0x34)[0])
 f=set()
 for _ in range(20): f.add(v.peek(0x30)[0]); time.sleep(.08)

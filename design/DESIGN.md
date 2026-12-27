@@ -183,5 +183,16 @@ Pictures: tools/cellar.py after Ulf's photos, sprites tools/cellspr.py, program 
 - Not built: Amigo in the mirror, the rats that gnaw the hole open again (belongs to the rat kingdom).
 - Tests: play31 (laundry room), play32 (drum, the way through the room, a lost life), play33 (sauna), play34 (game over in the basement).
 
-## Next: the last 13 levels (30 in all, the conservatory stays last)
-- The laundry room and the sauna are built, see v0.18 above.
+## v0.19 (2026-12-27): the bedroom (Ulf TG 20790-20798), level 17, the conservatory is now level 18
+"Do not wake them!" Pictures tools/bed.py after Ulf's photos, sprites tools/bedspr.py, program src/bed.asm (group 7, in two parts: $b000 and $c900), tune tools/lull.py + src/lull.asm (Brahms' lullaby as a music box, 50 notes checked against a recording).
+- The bed is seen from its foot (Ulf TG 20798): two pillows with a tuft of hair each, the duvet with two hills, four feet. No faces.
+- The noise meter: bark 110, hard landing on the floor 60, on wood 28, loose board 44, sneeze of the dust bunny 90, moth 14; one less every second frame. The duvet and the rug are silent. When it is high the music box stops and a yellow sign comes up. Full = the light goes on, a big hand carries Amigo to the start, one heart.
+- Somebody turns over now and then: a wave goes through the duvet. Jump on it and he flies up, into the painting or to the cupboards; stand still and it throws him on the floor. A fart starts the wave.
+- Eight wardrobe doors open and close by themselves and are the stairs. Bones in three of them. Shut in = noise until it opens again.
+- Moths push him; a bark (loud) or a fart (quiet) makes them dizzy. The clock starts at 06:00, one minute is three seconds; 07:00 rings: one heart, then snooze from 06:40.
+- The bonus room, in the painting: the river, eight seconds, two boats to ride, branches and lily pads, diamonds. In the water = out again, no heart lost. Once only.
+- The picture has exactly 256 characters: anything new in it must replace something.
+- Tests: play35 (the room), play36 (light, clock, a lost life, moth, bunny, river, on to the last level); tools/record.py bedall plays the room through with the stick alone.
+
+## Next: the last 12 levels (30 in all, the conservatory stays last)
+- The laundry room, the sauna and the bedroom are built, see above.
