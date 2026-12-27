@@ -15,7 +15,11 @@ z_root  = $40
 z_c     = $41                   ; three chord notes
 
 music_init
-        lda #<m_lead
+        lda lv_kind             ; the backyard has its own tune
+        cmp #4
+        bcc +
+        jmp OVL+15
++       lda #<m_lead
         sta z_lead
         lda #>m_lead
         sta z_lead+1
@@ -28,7 +32,11 @@ music_init
         sta z_bar
         rts
 
-music   inc z_lage
+music   lda lv_kind
+        cmp #4
+        bcc +
+        jmp OVL+18
++       inc z_lage
         inc z_v3age
         dec z_step
         beq .newstep

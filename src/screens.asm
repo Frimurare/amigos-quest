@@ -64,9 +64,25 @@ unpack  ldy #0
 
 ; ---------------------------------------------------------------- title: picture (screen $5c00, bitmap $6000), tune, until fire
 TITLEP  = $8000
+FACEP   = $9f00
+FACE    = $d000
 title   lda #<n_title
         jsr load
         sei
+        lda #$34                ; the face for the loading picture comes with the title; it is kept in the RAM under the I/O chips
+        sta $01
+        ldx #0
+        ldy #8
+.fcopy  lda FACEP,x
+.fto    sta FACE,x
+        inx
+        bne .fcopy
+        inc .fcopy+2
+        inc .fto+2
+        dey
+        bne .fcopy
+        lda #$36
+        sta $01
         lda #<TITLEP
         sta u_src
         lda #>TITLEP
@@ -173,15 +189,19 @@ showload
         sta $db00,x
         inx
         bne -
-        lda #<face
+        lda #<FACE
         sta u_src
-        lda #>face
+        lda #>FACE
         sta u_src+1
         lda #<LTMP
         sta u_dst
         lda #>LTMP
         sta u_dst+1
+        lda #$34
+        sta $01
         jsr unpack
+        lda #$36
+        sta $01
         ; the face: 16 rows of 20 cells at column 10, row 1
         lda #<LTMP
         sta u_src
@@ -392,4 +412,3 @@ fl_tick lda p_n
 +       rts
 wide    !byte $00,$01,$04,$05,$10,$11,$14,$15,$40,$41,$44,$45,$50,$51,$54,$55
         !source "build/loading.inc"
-face    !binary "build/face.bin"

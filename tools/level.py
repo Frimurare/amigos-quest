@@ -5,7 +5,7 @@ BONE=[".KKK....KKK.","KYYYK..KYYYK","KYYYYKKYYYYK",".KYYYYYYYYK.",".KYYYYYYYYK."
 BALL=["..KKKK..",".KOOOOK.","KOYOOOOK","KOOOOOOK","KOOOOOOK","KOOOOOOK",".KOOOOK.","..KKKK.."]
 class Level:
     def __init__(s,p,number,name):
-        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None; s.open=None
+        s.p=p; s.n=number; s.name=name; s.attr=[0]*1000; s.items=[]; s.mice=[]; s.wall=[]; s.split=233; s.water=0; s.ring=[]; s.foes=[]; s.exit=(0,0); s.kind=0; s.behind=[]; s.guest=0; s.mux=0; s.slots=[2,4,0,0]; s.guests=[]; s.door=None; s.open=None; s.extra=None; s.star=None; s.file='l%d'%number
         p.rect(0,15,320,1,Y)
         for c,t,k in((0,'AMIGOx3',W),(8,'~~~',LR),(14,'000000',W),(23,'<>',Y),(25,'x00',W),(33,'L=%02d'%number,W)): s.text(c,0,t,k)
     def text(s,col,row,t,c):
@@ -77,5 +77,20 @@ class Level:
                 if z not in chars: chars.append(z)
                 P.append(chars.index(z))
             assert len(P)==238 and len(chars)<=256; print(s.name,len(chars),'chars with the open cupboard')
+        if s.extra:                         # the backyard, LV+140: things of two cells (col, row, chars and colours behind), branches that break
+            n=len(s.extra['things']); z=[]
+            for c,row,w in s.extra['things']:
+                e=[]
+                for i in (0,1):
+                    for y in range(8): s.p.p[row*8+y][(c+i)*8:(c+i)*8+8]=w[i*8+y]
+                    r1=s.p.cell(c+i,row); assert r1,'wall behind a thing'
+                    if r1[0] not in chars: chars.append(r1[0])
+                    e.append((chars.index(r1[0]),r1[1]))
+                z.append((c,row,e[0][0],e[1][0],e[0][1],e[1][1]))
+            P+=[n]
+            for i in range(6): P+=([a[i] for a in z]+[0]*14)[:14]
+            br=s.extra['thin']; P+=[len(br)]+([b[0] for b in br]+[0]*4)[:4]+([b[1] for b in br]+[0]*4)[:4]
+            P+=[len(font.CHARS)+s.star if s.star is not None else 0]
+            assert len(P)==235 and n<=14 and len(br)<=4 and len(chars)<=256; print(s.name,len(chars),'chars with what is behind the things')
         pad=lambda b,n: bytes(b).ljust(n,b'\0')
-        open(f'../build/l{s.n}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))
+        open(f'../build/{s.file}.bin','wb').write(pad(P,256)+pad(col,1024)+pad(s.attr,1024)+pad(b''.join(chars),2048)+bytes(scr))

@@ -164,3 +164,13 @@ Loading picture = Amigo's face (ref/amigo-face.jpg) with "LOADING THE GARAGE"; p
 
 ## v0.16.1
 - Start again after the ending loaded the file of the last group, so level 1 was the conservatory. Fixed in `restart`; play23 now goes through the last level first and checks that level 1 is the kitchen.
+
+## v0.17: the backyard by night (Ulf TG 20715-20732), levels 12-14, the conservatory is now level 15
+- 12 The deer: walks between the grill and the apple tree, eats and turns; its back (line 163) is the only way up to the birch. A fart makes it bolt. The grill burns, a sausage hangs over it. The fox runs past every few seconds.
+- 13 The apple tree: five bones and eight apples, all wanted. Thin branches creak, break after 0.8 s and grow again. Two hooded crows: a cry, a moment, then they dive at the place where Amigo was. A bark frightens them away, a fart makes them dizzy.
+- 14 The roof, after ref/house-back.jpg: one crow guards the chimney, two bats flutter about and come to Amigo's height. Jump into the chimney: bonus room, eight seconds, red diamonds 200, blue 500, nothing dangerous. Then the smoke takes him up and the chimney smokes for good; no second time in the same life.
+- The big stars twinkle (three chars, st_c). Own slow tune: tools/night.py, src/night.asm; title/tune3.asm plays it alone.
+- Code: src/yard.asm at $b000 (limit $c000), packed in the level group (g5) with the sprites of the deer, crows and bats. They take the place of the crab and the big rat ($6400-$6cff), which are kept at $c000 meanwhile. Main program calls it when lv_kind >= 4: load, leave, init, frame, draw, music init, music. This is the way to add the coming levels.
+- The packed face of the loading picture is now in the RAM under $d000 and comes with the title: main program ends at $3041 (limit $3700).
+- Pictures: tools/yard.py, sprites tools/yardspr.py. Tests: play26 deer, 27 tree, 28 roof, 29 chimney. Films: tools/record.py on the emulator machine, tools/clip.py.
+

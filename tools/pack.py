@@ -1,6 +1,6 @@
 """Small LZ packer, best parse. Stream: 0 = end; 1-127 = that many plain bytes follow; 128-191 = copy 2-65 bytes from (next byte + 1) back;
 192-255 = copy 3-66 bytes from (next two bytes, low first) back. Unpacker: src/unpack.asm"""
-import sys
+import sys,os
 def pack(d):
     n=len(d); INF=1<<30
     best=[None]*n; tab={}
@@ -46,26 +46,30 @@ def unpack(s):
         else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
         for _ in range(L): o.append(o[-off])
     return bytes(o)
-GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,)]; BASE=0x7e00
+GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,13,14),(15,)]; YARD=5; BASE=0x7e00
 if __name__=='__main__':
     B='../build/'
     for g,ls in enumerate(GROUPS,1):
+        f=[f'l{l}' for l in ls]
+        if g==YARD: f+=['l14b','yard','yard_spr']      # the chimney, the program and the sprites, see src/yard.asm
+        elif sys.argv[1:]==['yard']: continue
         head=b''; body=b''
-        for l in ls:
-            a=BASE+2*len(ls)+len(body); head+=bytes((a&255,a>>8)); body+=pack(open(f'{B}l{l}.bin','rb').read())
+        for n in f:
+            a=BASE+2*len(f)+len(body); head+=bytes((a&255,a>>8)); body+=pack(open(f'{B}{n}.bin','rb').read()) if os.path.exists(f'{B}{n}.bin') else b''
         open(f'{B}g{g}.bin','wb').write(head+body); print('group',g,'levels',ls,len(head+body),'bytes')
-        assert BASE+len(head+body)<0xc800
+        assert BASE+len(head+body)<(0xb000 if g==YARD else 0xc800)
+    if sys.argv[1:]==['yard']: sys.exit()
     t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
-    p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); open(B+'ti.bin','wb').write(p); print('title',len(p))
+    p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); assert len(p)<=0x1f00; f=pack(open(B+'face_raw.bin','rb').read()); assert len(f)<=0x800; p=p.ljust(0x1f00,b'\0')+f      # face for the loading picture at $9f00
+    open(B+'ti.bin','wb').write(p); print('title',len(p),'face',len(f))
     import font
-    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','ALMOST HOME','GOOD NIGHT AMIGO']
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','ALMOST HOME','GOOD NIGHT AMIGO']
     line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
-    o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])
+    o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])+line('l_code',[8 if g==YARD else 0 for g in range(1,len(GROUPS)+1)])
     sec=[(len(open(f'{B}g{g}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
     o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[45]])        # 45 = the ending, built later
     from level import BONE
     o+=line('t_bone',[sum({'.':0,'Y':1,'K':2}[r[c*4+i]]<<(6-2*i) for i in range(4)) for c in range(3) for r in BONE])
     open(B+'loading.inc','w').write(o)
-    p=pack(open(B+'face_raw.bin','rb').read()); open(B+'face.bin','wb').write(p); print('face',len(p))

@@ -1,8 +1,9 @@
 ; Amigo - platform game for the Commodore 64 (PAL). Assemble with ACME, see build.sh
         !to "build/amigo.prg", cbm
         !source "build/frames.inc"
+        !source "build/yard_frames.inc"
 
-NLEVELS = 12
+NLEVELS = 15
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -31,7 +32,7 @@ lv_spd  = LV+99
 lv_bob  = LV+101
 lv_ex   = LV+103                ; the way out: middle in half pixels, line; 0 = none
 lv_ey   = LV+104
-lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow, 3 = the conservatory
+lv_kind = LV+105                ; 1 = the kitchen sink: tap, plug and a big rat, 2 = the garden in snow, 3 = the conservatory, 4 and more = src/yard.asm
 lv_mux  = LV+119                ; raster line between two sets of enemies, 0 = one set; others see guests.asm
 lv_slot = LV+120                ; first sprite of each enemy and guest: 2, 4 upper, 8, 10 lower half
 lv_ring = LV+92                 ; first of five moving chars: bubbles 2 + 2, surface; 0 = none
@@ -155,10 +156,12 @@ main    lda tick
         lda won
         beq +
         jsr winner
+        jsr ovdraw
         jmp main
 +       jsr readjoy
         jsr sink
         jsr amigo
+        jsr ovframe
         jsr mice
         jsr guests
         jsr items
@@ -168,7 +171,23 @@ main    lda tick
         jmp main
 +       jsr draw
         jsr snow
+        jsr ovdraw
         jmp main
+
+; code that is loaded with its levels, at OVL
+OVL     = $b000
+ovinit  ldy #6
+        bne .ov
+ovframe ldy #9
+        bne .ov
+ovdraw  ldy #12
+.ov     lda lv_kind
+        cmp #4
+        bcc +
+        sty .ovj+1
+.ovj    jmp OVL
++       rts
+ovlon   !byte 0
 
 ; the chars that move: two rings of 16 bytes roll up, the surface rolls sideways
 bubbles lda lv_kind
@@ -273,7 +292,7 @@ loadlevel
         sta $d40b
         sta $d412
         sta sfx
-        ldx #5
+        ldx #19
 -       sta taken,x
         dex
         bpl -
@@ -288,6 +307,13 @@ loadlevel
         beq +
         sta group
         pha
+        lda ovlon
+        beq ++
+        jsr OVL+3               ; puts the sprites back
+        lda #0
+        sta ovlon
+++      pla
+        pha
         jsr showload
         pla
         ora #$30
@@ -295,6 +321,13 @@ loadlevel
         lda #<n_lev
         jsr load
         sei
+        ldx group
+        ldy l_code-1,x
+        beq +
+        inc ovlon
+        lda #>OVL
+        jsr blob
+        jsr OVL
 +       lda #0
         sta $d011
         sta $d020
@@ -303,14 +336,14 @@ loadlevel
         sta $d018
         ldx level
         ldy l_idx-1,x
+        lda #>LV
+blob    sta u_dst+1             ; unpack number y / 2 of the group to page a
+        lda #0
+        sta u_dst
         lda PACKED,y
         sta u_src
         lda PACKED+1,y
         sta u_src+1
-        lda #<LV
-        sta u_dst
-        lda #>LV
-        sta u_dst+1
         jmp unpack
 PACKED  = $7e00
 
@@ -339,7 +372,7 @@ nextlevel
         lda level
         cmp #NLEVELS+1
         bcc +
-        lda #6                  ; that was the last one: the ending
+        lda #7                  ; that was the last one: the ending
         jsr showload
         lda #<n_end
         jsr load
@@ -450,16 +483,7 @@ startlevel
         stx won
         stx bedtime
         stx sfx
--       lda COLSRC,x
-        sta $d800,x
-        lda COLSRC+$100,x
-        sta $d900,x
-        lda COLSRC+$200,x
-        sta $da00,x
-        lda COLSRC+$300,x
-        sta $db00,x
-        inx
-        bne -
+        jsr colours
         lda open                ; shut the way out again
         beq +
         jsr swapexit
@@ -521,7 +545,20 @@ startlevel
         lda #100
         sta safe
         jsr guestinit
-        jmp snowinit
+        jsr snowinit
+        jmp ovinit
+colours ldx #0
+-       lda COLSRC,x
+        sta $d800,x
+        lda COLSRC+$100,x
+        sta $d900,x
+        lda COLSRC+$200,x
+        sta $da00,x
+        lda COLSRC+$300,x
+        sta $db00,x
+        inx
+        bne -
+        rts
 
 ; ---------------------------------------------------------------- joystick, port 2
 readjoy lda joy
@@ -928,8 +965,11 @@ fart    inc farted
         lda xh
         adc #0
         sta gasx+1
-.fsnd   lda #6
-        jmp startsfx
+.fsnd   lda #14
+        ldx swim
+        beq +
+        lda #13                 ; bubbles
++       jmp startsfx
 
 ; what is under the feet?  a = feet line -> a = 0 nothing, 1 platform, 2 floor
 under   lsr
@@ -1703,86 +1743,9 @@ msbbit  ldy lv_slot,x
         sta n_msb
         rts
 
-; ---------------------------------------------------------------- sound effects, voice 3
-startsfx
-        php
-        sei
-        sta sfx
-        sty tmp2
-        tay
-        lda s_len-1,y
-        sta sfxt
-        lda #0
-        sta $d412
-        lda s_ad-1,y
-        sta $d413
-        lda s_sr-1,y
-        sta $d414
-        lda #8
-        sta $d411
-        lda s_f-1,y
-        sta $d40f
-        lda s_wave-1,y
-        sta $d412
-        ldy tmp2
-        plp
-        rts
-sound   ldy sfx
-        beq +
-        cpy #11
-        bne ++
-        lda sfxt                ; miaaauu
-        lsr
-        lsr
-        tax
-        lda m_hi,x
-        sta $d40f
-        jmp .hold
-++      cpy #6
-        bne .plain
-        lda sfxt                ; the fart flutters
-        and #7
-        tax
-        lda f_hi,x
-        sta $d40f
-        lda f_lo,x
-        sta $d40e
-        jmp .hold
-.plain
-        lda sfxt
-        and #1
-        bne .hold
-        ldx s_f-1,y
-        clc
-        lda s_now
-        adc s_step-1,y
-        sta s_now
-        clc
-        adc s_f-1,y
-        sta $d40f
-.hold   dec sfxt
-        bne +
-        lda s_wave-1,y
-        and #$fe
-        sta $d412
-        lda #0
-        sta sfx
-        sta s_now
-+       rts
-s_now   !byte 0
-;             bark jump take hurt snore fart splash stroke buzz rumble meow
-s_len   !byte 9,   12,  14,  24,  28, 34, 16, 8, 44, 14, 47
-s_f     !byte 14,  12,  40,  22,  3, 4, 34, 6, 9, 5, 24
-s_step  !byte -2,  3,   6,   -1,  0, 0, -3, 2, 0, 1, 0
-s_wave  !byte $21, $11, $41, $21, $81, $21, $81, $11, $21, $81, $21
-s_ad    !byte $02, $02, $02, $04, $aa, $02, $04, $02, $44, $02, $44
-s_sr    !byte $f4, $a4, $a6, $a6, $18, $f6, $87, $84, $88, $a6, $a8
+        !source "src/sfx.asm"
 
         !source "src/music.asm"
-
-m_hi    !byte 19,22,25,28,32,35,38,40,40,36,30,24
-f_hi    !byte 2,4,2,3,5,2,3,1
-f_lo    !byte $40,$10,$c0,$80,$20,$90,$00,$f0
 
 ; ---------------------------------------------------------------- raster interrupts
 irq_bottom                      ; line 251: score line colours, sprites
@@ -1937,6 +1900,7 @@ n_msb   !byte 0
 m_bit   !byte 0,0,%001100,0,%110000,0,0,0,%001100,0,%110000        ; by first sprite, see lv_slot
 k_lo    !for i,0,5 { !byte <(keep+i*3) }
 taken   !fill 6,0
+th      !fill 14,0              ; apples and diamonds, src/yard.asm
 rowlo   !for i,0,24 { !byte <(ATTR+i*40) }
 rowhi   !for i,0,24 { !byte >(ATTR+i*40) }
         !align 255,0
@@ -1963,3 +1927,9 @@ mainend
         }
         !if * > $5000 { !error "too long: $4c00" }
 extraend
+        * = OVL                 ; the backyard, packed with its levels
+        !zone z_yard {
+        !source "src/yard.asm"
+        }
+yardend
+        !if * > $c000 { !error "too long: the backyard" }
