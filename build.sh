@@ -24,6 +24,6 @@ ${ACME:-$HOME/bin/acme} -l build/frid.txt src/fridge.asm
 ${ACME:-$HOME/bin/acme} -l build/food.txt src/food.asm
 ${ACME:-$HOME/bin/acme} -l build/king.txt src/king.asm
 (cd tools && python3 pack.py yard)
-grep -wE 'unpack|u_src|u_dst|SCREEN|DIGIT0' build/labels.txt > build/mainlab.inc
+grep -wE 'unpack|u_src|u_dst|SCREEN|DIGIT0|bfound' build/labels.txt > build/mainlab.inc
 ${ACME:-$HOME/bin/acme} title/ending.asm
 python3 tools/mkd64.py amigo.d64 "amigo" "amigo=build/amigo.prg" ti=build/ti.bin@8000 sp=build/sp.bin@4c00 g1=build/g1.bin@7e00 g2=build/g2.bin@7e00 g3=build/g3.bin@7e00 g4=build/g4.bin@7e00 g5=build/g5.bin@7e00 g6=build/g6.bin@7e00 g7=build/g7.bin@7e00 g8=build/g8.bin@7e00 g9=build/g9.bin@7e00 ga=build/ga.bin@7e00 gb=build/gb.bin@7e00 gc=build/gc.bin@7e00 gd=build/gd.bin@7e00 ge=build/ge.bin@7e00 gf=build/gf.bin@7e00 gg=build/gg.bin@7e00 gh=build/gh.bin@7e00 en=build/endcode.bin@8000

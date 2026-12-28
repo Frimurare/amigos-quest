@@ -67,4 +67,4 @@ def newgame(hurt,lvl,left):       # a lost life, then game over and a new game
     global KEEP
     KEEP=False; lv=v.peek(L['lives'])[0]; v.poke(0x17,[1]); hurt(); ok(until(lambda:v.peek(L['lives'])[0]==lv-1,8),'a life less',st()); time.sleep(1)
     ok(until(lambda:st()['h']==3 and v.peek(0xd011)[0]&0x10 and st()['left']==left,30),'the room again',st()); time.sleep(1.5); shot('again')
-    v.poke(L['lives'],[1]); v.poke(0x17,[1]); hurt(); time.sleep(7); v.totitle(L); s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5,60); time.sleep(2); ok(s['h']==3 and v.peek(0x4d)[0]==1 and v.peek(L['lives'])[0]==3,'a new game in the kitchen',s)
+    v.poke(L['lives'],[1]); v.poke(0x17,[1]); hurt(); time.sleep(7); v.totitle(L); s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5,60); time.sleep(2); ok(s['h']==3 and v.peek(0x4d)[0]==1 and v.peek(L['lives'])[0]==5,'a new game in the kitchen',s)

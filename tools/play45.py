@@ -60,5 +60,5 @@ def rob(x,d,state=1,t=0,*more): v.pokes((C['ox']+2,[x&255]),(C['oxh']+2,[x>>8]),
 def quiet(): v.poke(C['os'],[0,0]); v.poke(C['dt'],[255,255])
 level(LV); KEEP=False; quiet(); lv=v.peek(L['lives'])[0]; v.poke(0x17,[1]); P('inside',1); v.poke(C['skt'],[200]*4); place(60,163); time.sleep(.1); rob(120,2,3); v.poke(0x16,[0]); ok(until(lambda:v.peek(L['lives'])[0]==lv-1,6),'a life less',st()); time.sleep(1)
 ok(until(lambda:st()['h']==3 and v.peek(0xd011)[0]&0x10 and O1('inside')==3,30),'the room again',st(),O('skt',0,4)); time.sleep(1); shot('j1'); s=st(); ok(s['left']==8 and O('skt',0,4)==[0]*4 and O1('rs') in (0,1),'everything as before',s)
-v.poke(L['lives'],[1]); v.poke(0x17,[1]); quiet(); place(60,163); time.sleep(.1); rob(120,2,3); v.poke(0x16,[0]); time.sleep(6); shot('j2'); v.totitle(L); s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5,60); time.sleep(2); ok(s['h']==3 and v.peek(0x4d)[0]==1 and v.peek(L['lives'])[0]==3,'a new game in the kitchen',s); shot('j3')
+v.poke(L['lives'],[1]); v.poke(0x17,[1]); quiet(); place(60,163); time.sleep(.1); rob(120,2,3); v.poke(0x16,[0]); time.sleep(6); shot('j2'); v.totitle(L); s=wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5,60); time.sleep(2); ok(s['h']==3 and v.peek(0x4d)[0]==1 and v.peek(L['lives'])[0]==5,'a new game in the kitchen',s); shot('j3')
 print('end',st())

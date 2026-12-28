@@ -49,13 +49,13 @@ def intitle(t=60):
     return v.peek(L['intitle'])[0]==2
 def fire(): v.joy(16); time.sleep(.2); v.joy(0)
 def kitchen(): return wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['won']==0 and v.peek(0xd011)[0]&0x7f==0x1b and v.peek(L['intitle'])[0]==0,60)
-die(); time.sleep(.5); shot('a1'); ok(LV()==2,'two lives left',LV()); time.sleep(2); s=st(); shot('a2'); ok(hud()[:5]==[1,13,9,7,15] and hud()[6]==29 and s['h']==3 and s['x']==50,'the kitchen again, x2',hud(),s); ok(v.peek(0x7c00,0x200)==BIG,'the sprites are whole')
+ok(LV()==5,'five lives',LV()); v.poke(L['lives'],[3]); die(); time.sleep(.5); shot('a1'); ok(LV()==2,'two lives left',LV()); time.sleep(2); s=st(); shot('a2'); ok(hud()[:5]==[1,13,9,7,15] and hud()[6]==29 and s['h']==3 and s['x']==50,'the kitchen again, x2',hud(),s); ok(v.peek(0x7c00,0x200)==BIG,'the sprites are whole')
 die(); time.sleep(.5); shot('a3'); ok(LV()==1,'one life left'); time.sleep(2)
 v.poke(0x480e,[27,27,28,29,30,27]); die(); t=time.time(); n=0       # hammers on the button from the start
 while time.time()-t<2.0: v.joy(16); time.sleep(.06); v.joy(0); time.sleep(.06); n+=1
 shot('a4'); ok(hud(4)==[7,1,13,5] and v.peek(0xd015)[0]==255,'GAME OVER stays, however he barks',n,'lives',LV(),'d015',v.peek(0xd015)[0])
 time.sleep(1.6); shot('a5'); ok(hud(4)==[7,1,13,5],'waits for fire'); fire(); time.sleep(1.5); shot('a6'); t=time.time(); ok(intitle(),'the title again, after',round(time.time()-t+1.5,1)); time.sleep(.5); shot('a7'); fire(); s=kitchen(); time.sleep(2.5); shot('a8')
-ok(LV()==3 and v.peek(0x480e,6)==bytes([27]*6) and v.peek(0x7c00,0x200)==BIG and v.peek(0x6400,0x900)==SPR,'a new game: three lives, no points',LV(),s)
+ok(LV()==5 and v.peek(0x480e,6)==bytes([27]*6) and v.peek(0x7c00,0x200)==BIG and v.peek(0x6400,0x900)==SPR,'a new game: five lives, no points',LV(),s)
 # game over far away: basement, then the title and CANDY
 level(15); v.poke(L['lives'],[1]); v.poke(0x17,[1]); v.poke(0x16,[0]); e=time.time()+40
 while time.time()<e and hud(4)!=[7,1,13,5]: place(200,163); v.poke(0x17,[1]); time.sleep(.3)
@@ -77,4 +77,4 @@ for k in range(4):
     v.poke(0x17,[1]); e=time.time()+10
     while time.time()<e and st()['h']==1: m=v.peek(0x20,6); v.poke(0x16,[0]); place(min(296,m[0]+256*m[2]),m[4]); time.sleep(.02)
     time.sleep(.4); shot('b5') if k==0 else None; time.sleep(1.8)
-ok(LV()==3 and st()['h']==3 and hud()==[3,15,23,1,18,4,0],'four deaths, still alive',LV(),hud())
+ok(LV()==5 and st()['h']==3 and hud()==[3,15,23,1,18,4,0],'four deaths, still alive',LV(),hud())

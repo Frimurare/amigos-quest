@@ -141,7 +141,7 @@ print('crow bites after',round(time.time()-t,1),'s: hearts',h,'->',st()['h'],'st
 v.poke(0x17,[3]); time.sleep(.2); v.poke(0x16,[90]); print('crow dizzy',pfart(0) or pfart(1)); shot('t6')
 v.poke(0x16,[250]); g=oget(1); v.poke(L['os'],[1,1]); v.poke(L['ox'],[100,160]); v.poke(L['oxh'],[0,0]); v.poke(L['oy0'],[80,80]); place(130,91); time.sleep(.1); v.joy(16); time.sleep(.25); v.joy(0); print('bark: crows away',Y('os',2),Y('ocool',2))
 # dying puts everything back
-v.poke(0x17,[1]); v.poke(0x16,[0]); place(130,91); v.poke(L['ot'],[1,1]); t=time.time()
+v.poke(L['lives'],[3]); v.poke(0x17,[1]); v.poke(0x16,[0]); place(130,91); v.poke(L['ot'],[1,1]); t=time.time()
 while v.peek(L['lives'])[0]==3 and time.time()-t<25: v.poke(0x16,[0]) if st()['h']==1 else None; time.sleep(.05)
 time.sleep(1.5); print('life lost: lives',v.peek(L['lives'])[0],st()); shot('t7')
 v.poke(0x1e,[1]); v.poke(L['taken'],[1,1,1,1,0]); v.poke(L['th'],[1]*8); left=st()['left']; go(280); hop('last bone',250,163,284,163) if False else None

@@ -102,3 +102,4 @@ while kind()==14 and time.time()-t<30:
 v.joy(0); print('flight',m[::12]); print('time',round(time.time()-t,1),'diamonds',O1('nth'),sc()); time.sleep(1); shot('m9'); s=st(); ok(kind()==13,'home again',s,'used',O1('used')); time.sleep(1); print(st())
 chan(2); place(255,80); v.poke(0x10,[0]); time.sleep(.3); ok(kind()==13,'only once')
 print('end',st(),sc())
+print('ok  ' if v.peek(L['bfound']+3)[0]==14 else 'MISS','the bonus level is counted',list(v.peek(L['bfound'],4)))

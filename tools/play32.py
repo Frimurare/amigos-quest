@@ -82,3 +82,4 @@ all15(); print('taken',list(v.peek(L['taken'],6)),'left',st()['left']); shot('d8
 v.poke(0x17,[1]); v.poke(L['lives'],[3]); P('acool',1); v.poke(0x16,[0]); P('ouch',0); l0=v.peek(L['lives'])[0]
 v.poke(C['os']+1,[1]); s=st(); v.poke(C['ox']+1,[s['x']&255]); v.poke(C['oxh']+1,[s['x']>>8]); place(s['x'],163)
 KEEP=False; ok(until(lambda:v.peek(L['lives'])[0]==l0-1,6),'life lost'); time.sleep(4); s=st(); ok(kind()==8 and s['left']==7 and s['x']==110,'room is new again',s); shot('d9')
+print('ok  ' if v.peek(L['bfound']+1)[0]==10 else 'MISS','the bonus level is counted',list(v.peek(L['bfound'],4)))

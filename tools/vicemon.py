@@ -43,11 +43,11 @@ class Vice:
     def peek(self, a, n=1, bank=0):
         d = self.cmd(0x01, struct.pack('<BHHBH', 0, a, a + n - 1, 0, bank))[2:]
         self.np = getattr(self, 'np', 0) + 1
-        if self.lives and self.np % 25 == 0:           # never more than three lives, neither in the memory nor on the screen
+        if self.lives and self.np % 25 == 0:           # never more than five lives, neither in the memory nor on the screen
             h = self.cmd(0x01, struct.pack('<BHHBH', 0, 0x4800, 0x4806, 0, 0))[2:]; l = self.cmd(0x01, struct.pack('<BHHBH', 0, self.lives, self.lives, 0, 0))[2]
             if h[:5] == bytes((1, 13, 9, 7, 15)):
                 self.seen = getattr(self, 'seen', 0) + 1
-                if (l > 3 or not 27 <= h[6] <= 30) and (l, h[6]) != getattr(self, 'odd', 0): self.odd = (l, h[6]); print('MISS lives', l, 'on the screen', h[6] - 27, flush=True)
+                if (l > 5 or not 27 <= h[6] <= 32) and (l, h[6]) != getattr(self, 'odd', 0): self.odd = (l, h[6]); print('MISS lives', l, 'on the screen', h[6] - 27, flush=True)
         self.resume(); return d
     lives = 0
     def totitle(self, L):                              # after GAME OVER: fire until the title is there, then fire once more

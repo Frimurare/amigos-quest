@@ -125,7 +125,21 @@ e_wait  = $39                   ; frames before fire counts
         dex
         bpl -
         jsr name
-        jsr help
+        ldx #3                  ; how many bonus levels
+        ldy #DIGIT0
+-       lda bfound,x
+        beq +
+        iny
++       dex
+        bpl -
+        sty t_found+T_FN
+        cpy #DIGIT0+4
+        bne +
+        lda #<t_fall
+        sta t_help+4
+        lda #>t_fall
+        sta t_help+5
++       jsr help
         jsr breeze_init
         lda #251
 -       cmp $d012

@@ -8,8 +8,8 @@
 NOTHINGS = 1
 ROOMS   = 1
 NOBJ    = 5
-TOP     = 200                   ; how high, in cells
-HALF    = 100
+TOP     = 160                   ; how high, in cells
+HALF    = 80
 XMIN    = 92
 XMAX    = 204
 CYTOP   = 112                   ; he never gets further up on the screen
@@ -350,7 +350,7 @@ meter   lda hs
 wind    lda gust
         bne .blows
         lda hs
-        cmp #60
+        cmp #45
         bcc .rw
         lda clock
         and #1
@@ -601,9 +601,9 @@ odead   jsr drop
         rts
 
 ; what comes, by the height in cells
-sc_h    !byte 6,12,18,26,30,37,43,49,55,60,66,71,77,83,88,94,99,104,109,114,119,125,130,135,140,144,149,154,158,163,168,172,176,181,186,255
-sc_t    !byte O_BONE,O_WAIT,O_STUB,O_WAIT,O_MAG,O_STUB,O_SWING,O_BONE,O_WAIT,O_WAIT,O_MAG,O_STUB,O_BONE,O_SWING,O_WAIT,O_STUB,O_MAG,O_WAIT,O_STUB,O_BONE,O_SWING,O_WAIT,O_MAG,O_STUB,O_STUB,O_WAIT,O_BONE,O_SWING,O_MAG,O_WAIT,O_STUB,O_WAIT,O_MAG,O_SWING,O_BONE,0
-sc_x    !byte 130,150,150,110,0,120,148,190,130,170,2,170,104,140,180,140,0,120,180,150,156,110,2,110,150,190,120,148,0,150,130,180,2,148,148,0
+sc_h    !byte 6,12,18,26,30,37,43,49,55,60,66,71,77,83,88,94,99,104,109,114,119,125,130,135,140,144,255
+sc_t    !byte O_BONE,O_WAIT,O_STUB,O_WAIT,O_MAG,O_STUB,O_SWING,O_BONE,O_WAIT,O_WAIT,O_MAG,O_STUB,O_BONE,O_SWING,O_WAIT,O_STUB,O_MAG,O_WAIT,O_STUB,O_BONE,O_SWING,O_WAIT,O_MAG,O_STUB,O_STUB,O_WAIT,0
+sc_x    !byte 130,150,150,110,0,120,148,190,130,170,2,170,104,140,180,140,0,120,180,150,156,110,2,110,150,190,0
 
 ; ---------------------------------------------------------------- the top: another picture, he walks on the branches
 totop   ldy #P_TOP

@@ -27,8 +27,8 @@ clear(); b=v.peek(0x4800+27)[0]; obj(3,BO,st()['x'],O1('cy')); ok(until(lambda:v
 KEEP=True; seen=set(); e=time.time()+60; v.joy(1)
 while hs()<90 and time.time()<e: seen|=set(O('os',0,5)); v.poke(0x16,[250]); k=[i for i in range(5) if O1('os',i)==ST]; [v.poke(C['os']+i,[0]) for i in k]; time.sleep(.05)
 v.joy(0); shot('g1'); ok({1,2,3,4,5,6}<=seen,'everything has come',seen,hs())
-KEEP=False; clear(); up(102,20); clear(); lv=v.peek(L['lives'])[0]; v.poke(0x17,[1]); v.poke(0x16,[0]); obj(0,T,st()['x'],80); ok(until(lambda:v.peek(L['lives'])[0]==lv-1,6),'a life less'); time.sleep(1); ok(until(lambda:st()['h']==3 and v.peek(0xd011)[0]&0x10 and st()['y']>150,30),'begins halfway',hs(),O1('sp_')); time.sleep(1); shot('g2'); KEEP=True
-up(199,60); shot('h0'); up(200,5); ok(until(lambda:O1('attop')==1 and v.peek(0xd011)[0]&0x10 and st()['y']>150,5),'at the top',st()); time.sleep(.5); shot('h1'); ok(st()['left']==5,'five things',st())
+KEEP=False; clear(); up(82,20); clear(); lv=v.peek(L['lives'])[0]; v.poke(0x17,[1]); v.poke(0x16,[0]); obj(0,T,st()['x'],80); ok(until(lambda:v.peek(L['lives'])[0]==lv-1,6),'a life less'); time.sleep(1); ok(until(lambda:st()['h']==3 and v.peek(0xd011)[0]&0x10 and st()['y']>150,30),'begins halfway',hs(),O1('sp_')); time.sleep(1); shot('g2'); KEEP=True
+up(159,60); shot('h0'); up(160,5); ok(until(lambda:O1('attop')==1 and v.peek(0xd011)[0]&0x10 and st()['y']>150,5),'at the top',st()); time.sleep(.5); shot('h1'); ok(st()['left']==5,'five things',st())
 KEEP=True
 for name,x,y in (('branch 1',80,123),('trunk side',100,83),('left top',60,43)): clear(); J(name,x,y)
 place(150,155); time.sleep(.3); clear(); go(170); J('right low',190,115); J('right high',200,67); go(180); jump(150); time.sleep(.3); s=st(); ok(s['y']==35,'the nest',s); shot('i1')

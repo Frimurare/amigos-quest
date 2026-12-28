@@ -247,12 +247,18 @@ Group 11 (file gb, conservatory gc), lv_kind 19: tools/robot.py, robspr.py, src/
 ## v0.24 (2026-12-28): all 29 levels, the conservatory is level 29 and the last one
 Groups 12-16 (files gc-gg, conservatory gh). Shared by them: tools/newlev.py (blocks of cells, sprites), src/vlib.asm (falling, blocks, meets: jump on it, bark, cloud, bite), src/tracks.asm + tools/tracks.py (old tunes for three voices). tools/tlib.py = the start of their tests (#lib).
 - 24 the server corner (ref/server-rack.jpg, TG 20886), lv_kind 20: fans that lift and blow, displays, plugs, the power switch. src/server.asm.
-- 25 the giant birch (ref/birch.jpg, TG 20888, 20894: like Aztec Challenge but easier), lv_kind 21: 25 metres of trunk that rolls down, twigs (they shake first), hanging twigs, stubs, magpies (bark), wind; a lost life begins half way or at the top. Then the crown with the nest. Tune: Grieg, Morgenstemning. src/birch.asm.
+- 25 the giant birch (ref/birch.jpg, TG 20888, 20894: like Aztec Challenge but easier), lv_kind 21: 20 metres of trunk that rolls down (25 was too long, TG 20921), twigs (they shake first), hanging twigs, stubs, magpies (bark), wind; a lost life begins half way or at the top. Then the crown with the nest. Tune: Grieg, Morgenstemning. src/birch.asm.
 - 26 the refrigerator (invented, TG 20905), lv_kind 22: icy shelves, eggs that roll down from shelf to shelf, the lamp goes out and the mould wakes up (his head against the lamp lights it), a tin of herring that swells and bursts and throws him up. src/fridge.asm.
 - 27 the food cellar (ref/food-cellar.jpg, TG 20892), lv_kind 23: stand on a bottle with a violet label: it shakes, the foam lifts him; the bottle that lies down shoots its cork, the champagne shoots one that bounces; a ghost lives in the bottle with the blue label: comes behind his back, shy when he looks, a bark sends it home, the cloud ends it. Tune: Bellman, Gubben Noak. No brand names. src/food.asm.
 - 28 the Rat King, lv_kind 24: walks after him, throws cheese to where he stands, jumps so that the floor shakes. The cloud makes him dizzy (picture on the wall), jump on his head = the crown. He has two more on the wall, gets angrier, the music faster (Grieg, I Dovregubbens hall). Without a crown he is a small rat. Amigo wears the crown, the tune of Du gamla, Du fria. src/king.asm.
 - SPACE at the title: how to play (TG 20903), tools/help.py; loaded with the title at $a700, src/screens.asm tpic.
 - The score line says LEVEL 25 instead of L=25: Ulf had read it as lives (TG 20910).
 - Group 16 and up: the letter in the file name is $30 + group (an ORA was wrong there).
-- Tests: play46 server, 47 birch, 48 refrigerator, 49 food cellar, 50 king, 51 how to play. Films: tools/record.py serverall, birchall, fridgeall, foodall, kingall, each with the stick alone (19, 46, 23, 15, 30 s).
-- Everything on ONE disk (Ulf TG 20808): 39 blocks free.
+- Tests: play46 server, 47 birch, 48 refrigerator, 49 food cellar, 50 king, 51 how to play, 52 the count of bonus levels. Films: tools/record.py serverall, birchall, fridgeall, foodall, kingall, each with the stick alone (19, 38, 23, 15, 30 s).
+- Everything on ONE disk (Ulf TG 20808): 38 blocks free.
+- Five lives (TG 20925): everybody should be able to play it through. The ending tells how many of the 4 bonus levels he has found (bfound in src/main.asm, set when lv_kind is 7, 10, 12 or 14; emptied by newgame), test play52.
+- Ulf wants to release it at 00:01 on 2027-01-01 (TG 20926).
+
+## Later (not now, Ulf TG 20940, 2026-12-28)
+- An indie release on cartridge (EasyFlash, 1 MB; the game is about 160 kB): another loader in place of src/fastload.asm, all tests again. With 2-3 Amigo demos on the same cartridge.
+- Not tried yet on a real 1541 drive, only in VICE (true drive emulation) and on a C64 Ultimate.

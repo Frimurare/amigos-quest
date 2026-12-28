@@ -44,7 +44,7 @@ SPRPTR  = $4bf8
 DIGIT0  = 27                    ; char number of "0"
 HEART   = 43
 MICE    = 2
-LIVES   = 3
+LIVES   = 5
 
 ; --- zero page ---
 tick    = $02
@@ -154,6 +154,13 @@ main    lda tick
 -       cmp tick
         beq -
         inc clock
+        ldy #3                  ; in a bonus room? the ending tells how many he has found
+-       lda lv_kind
+        cmp b_kind,y
+        bne +
+        sta bfound,y
++       dey
+        bpl -
         jsr bubbles
         jsr home
         lda won
@@ -711,10 +718,17 @@ oneframe
         rts
 t_over  !byte 7,1,13,5,0,15,22,5,18,0,0,0      ; GAME OVER
 lives   !byte 0
+b_kind  !byte 7,10,12,14        ; the chimney, the drum, the river, the moon
+bfound  !fill 4,0               ; not 0 = has been there
 atstart !fill 8,0
 
 newgame lda #LIVES
         sta lives
+        lda #0
+        ldx #3
+-       sta bfound,x
+        dex
+        bpl -
         lda #DIGIT0
         ldx #5
 -       sta SCREEN+14,x

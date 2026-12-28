@@ -85,3 +85,4 @@ P('used',0); place(80,163); time.sleep(.6); P('wt',200); place(80,40); v.poke(0x
 # all taken: on to the conservatory
 v.poke(0x1e,[0]); v.poke(0x1c,[1]); time.sleep(1); shot('w1'); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==18 and s['won']==0 and s['x']==200,40); time.sleep(2); ok(v.peek(0x4d)[0]==18 and kind()==13,'on to the living room',st()); shot('w2')
 print('end',st(),sc())
+print('ok  ' if v.peek(L['bfound']+2)[0]==12 else 'MISS','the bonus level is counted',list(v.peek(L['bfound'],4)))
