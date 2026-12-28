@@ -46,7 +46,7 @@ def unpack(s):
         else: L=t-189; off=s[i]|s[i+1]<<8; i+=2
         for _ in range(L): o.append(o[-off])
     return bytes(o)
-GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,13,14),(15,16),(17,),(18,),(19,),(20,21,22),(23,),(24,),(25,),(26,),(27,)]; YARD=5; CELL=6; BED=7; LIV=8; OFF=9; AQ=10; ROB=11; NEW={12:'srv',13:'birch',14:'frid'}; TWO={13:'l25b'}; NAME=lambda g: '123456789abcdefgh'[g-1]; BASE=0x7e00
+GROUPS=[(1,2),(3,4,5),(6,7,8,9,10),(11,),(12,13,14),(15,16),(17,),(18,),(19,),(20,21,22),(23,),(24,),(25,),(26,),(27,),(28,)]; YARD=5; CELL=6; BED=7; LIV=8; OFF=9; AQ=10; ROB=11; NEW={12:'srv',13:'birch',14:'frid',15:'food'}; TWO={13:'l25b'}; NAME=lambda g: '123456789abcdefgh'[g-1]; BASE=0x7e00
 if __name__=='__main__':
     B='../build/'
     for g,ls in enumerate(GROUPS,1):
@@ -70,7 +70,7 @@ if __name__=='__main__':
     p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); assert len(p)<=0x1f00; f=pack(open(B+'face_raw.bin','rb').read()); assert len(f)<=0x800; p=p.ljust(0x1f00,b'\0')+f      # face for the loading picture at $9f00
     open(B+'ti.bin','wb').write(p); print('title',len(p),'face',len(f))
     import font
-    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','LOADING THE BASEMENT','LOADING THE BEDROOM','TO THE LIVING ROOM','LOADING THE OFFICE','THE SHRIMP TANK','LIVING ROOM AT NIGHT','THE SERVER CORNER','THE GIANT BIRCH','THE REFRIGERATOR','ALMOST HOME','GOOD NIGHT AMIGO','BACK TO THE START']
+    A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','LOADING THE BASEMENT','LOADING THE BEDROOM','TO THE LIVING ROOM','LOADING THE OFFICE','THE SHRIMP TANK','LIVING ROOM AT NIGHT','THE SERVER CORNER','THE GIANT BIRCH','THE REFRIGERATOR','THE FOOD CELLAR','ALMOST HOME','GOOD NIGHT AMIGO','BACK TO THE START']
     line=lambda n,b:n+' !byte '+','.join(map(str,b))+'\n'
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])

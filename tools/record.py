@@ -558,6 +558,49 @@ def fridgeall():
         if S().left and Q('taken') == 0 if False else False: pass
     say('DONE', 'left', S().left); rest(50); v.end()
 
+def foodall():
+    to(27, 20); v.begin(); rest(20); b = Bot(0)
+    ob = lambda i: (Q('os', i), Q('ox', i) + 256 * Q('oxh', i), Q('oy', i))
+    def threat(s):                        # a cork that comes along: jump
+        for i in (0, 1):
+            o, x, y = ob(i)
+            if o == 2 and abs(y - s.y) < 16 and 0 < abs(x - s.x) < 40 and (Q('od', i) == 2) == (x > s.x): return True
+    def go(x, n=600, tol=2, air=0):
+        for _ in range(n):
+            s = S()
+            if b.look() or abs(s.x - x) <= tol and s.g: break
+            j = 8 if s.x < x - tol else 4 if s.x > x + tol else 0; m = [i for i in (0, 1) if v.peek(0x2a + i)[0] == 0 and v.peek(0x28 + i)[0] == 0 and abs(v.peek(0x24 + i)[0] - s.y) < 12 and abs(v.peek(0x20 + i)[0] + 256 * v.peek(0x22 + i)[0] - s.x) < 50]
+            o, gx, gy = ob(2)
+            if s.g and o == 1 and abs(gx - s.x) < 26 and abs(gy - s.y) < 14 and v.peek(0x48)[0] == 0: v.joy(18); v.frame(4); v.joy(0); v.frame(10); say('puff', Q('os', 2)); continue
+            if s.g and o == 1 and abs(gx - s.x) < 40 and v.peek(0x13)[0] == 0 and v.peek(0x48)[0]: v.joy(16); v.frame(9); v.joy(0); v.frame(2); continue
+            if m and s.g and v.peek(0x13)[0] == 0: v.joy(j); v.frame(); v.joy(16); v.frame(9); v.joy(0); v.frame(3); say('bark', m); continue
+            v.joy(j | (1 if threat(s) or not s.g and air else 0)); v.frame()
+        v.joy(0); v.frame(); return S()
+    def lift(i):                          # onto the bottle, up with the foam
+        x = (76, 212)[i]; c = 0
+        while S().y > 70 and c < 12 and not b.look():
+            c += 1
+            go(x + (22 if i == 0 else -22)); b.until(lambda: Q('ls', i) == 0, 700); go(x + (22 if i == 0 else -22))
+            hop(x)
+            if Q('rid') != i + 1: continue
+            b.until(lambda: Q('ls', i) == 3 or not Q('rid'), 200); say('up', i, Q('rid')); break
+    go(100); [go(v.peek(0x20)[0], tol=6) for _ in range(6) if v.peek(0x2a)[0] == 0]; go(112); say('floor'); go(150); hop(150); say('shelf'); go(238); say('sausage'); lift(1); go(256); say('bone right')
+    go(236); v.joy(5); b.until(lambda: S().x < 200, 60, 5); b.until(lambda: S().g, 60)
+    for _ in range(6):
+        if v.peek(0x2b)[0] == 0: go(v.peek(0x21)[0], tol=6)
+    go(176); hop(176); say('high bone')
+    go(104)
+    if S().y == 59: v.joy(5); b.until(lambda: S().x < 74, 60, 5); b.until(lambda: S().g, 60)
+    if S().y > 70: lift(0)
+    go(56); say('left bone')
+    for _ in range(20):
+        if S().won or b.look(): break
+        if S().y > 70: lift(0); go(56)
+        o, gx, gy = ob(2)
+        if o == 1: d = 8 if gx < S().x else 4; v.joy(d); v.frame(2); v.joy(0); b.until(lambda: abs(ob(2)[1] - S().x) < 20 and abs(ob(2)[2] - S().y) < 14, 200); v.joy(18); v.frame(4); v.joy(0); v.frame(20); say('puff', Q('os', 2))
+        else: rest(30)
+    say('DONE', 'left', S().left); rest(60); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)

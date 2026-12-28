@@ -3,7 +3,7 @@
         !source "build/frames.inc"
         !source "build/yard_frames.inc"
 
-NLEVELS = 27
+NLEVELS = 28
 LV      = $3700                 ; level file: parameters, colour RAM, attributes, charset, screen (tools/level.py)
 lv_bg   = LV                    ; $d021-$d023 of the room, then of the floor
 lv_sx   = LV+6
@@ -321,7 +321,8 @@ loadlevel
         pha
         jsr showload
         pla
-        ora #$30                ; g1 - g9, then ga, gb ...
+        clc
+        adc #$30                ; g1 - g9, then ga, gb ...
         cmp #$3a
         bcc .gname
         adc #6
@@ -380,7 +381,7 @@ nextlevel
         lda level
         cmp #NLEVELS+1
         bcc +
-        lda #16                 ; that was the last one: the ending
+        lda #17                 ; that was the last one: the ending
         jsr showload
         lda #<n_end
         jsr load
@@ -465,7 +466,7 @@ gameover
         sta $d404
         sta $d40b
         sta $d412
-        lda #17
+        lda #18
         jsr showload
         jsr title
         jmp restart

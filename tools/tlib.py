@@ -60,7 +60,7 @@ def fire(t=.12): v.joy(16); time.sleep(t); v.joy(0)
 def cloud(x,y): v.pokes((0x44,[50]),(0x45,[x&255,x>>8]),(0x47,[y]))
 def take(n=5):                   # the ordinary things, by hand
     for i in range(n):
-        if not v.peek(L['taken']+i)[0]: x=v.peek(0x3700+24+i)[0]; y=v.peek(0x3700+30+i)[0]; v.poke(0x16,[250]); place(x*2-12,y-10); v.poke(0x10,[0]); time.sleep(.4)
+        if not v.peek(L['taken']+i)[0]: x=v.peek(0x3700+24+i)[0]; y=v.peek(0x3700+30+i)[0]; v.poke(0x16,[250]); place(x*2-12,min(y-10,163)); v.poke(0x10,[0]); time.sleep(.4)
 def onward(n,x,what='on to the next level'):
     ok(st()['won']==1,'won',st()); time.sleep(1); shot('won'); until(lambda:st()['g'],4); fire(.2); s=wait(lambda s:v.peek(0x4d)[0]==n and s['won']==0 and s['x']==x,40); time.sleep(2); ok(v.peek(0x4d)[0]==n,what,st()); shot('next')
 def newgame(hurt,lvl,left):       # a lost life, then game over and a new game
