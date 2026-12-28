@@ -2,7 +2,7 @@
 import random
 from c64pic import Pic
 from level import *
-N=24
+N=25
 BANDS=[(0,K,DG,O),(2,LG,K,O),(23,O,K,BR)]
 p=Pic(BANDS,hires_rows=(0,1)); L=Level(p,N,'conserv'); r=p.rect; q=random.Random(30)
 # ---- outside: grey winter sky, bare trees, lawn, paving

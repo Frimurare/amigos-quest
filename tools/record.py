@@ -31,7 +31,7 @@ class Rec(Vice):
         for _ in range(n):
             self.run_to_stop(); d = self.cmd(0x84, b'\1\0'); self.w, self.h = struct.unpack('<HH', d[4:8])
             self.f.write(self.z.compress(d[-self.w * self.h:])); self.frames += 1
-            if self.frames > (9000 if scene in ('bedall', 'livall', 'aquatank', 'aquacave', 'aqualair', 'robotall') else 2600): raise SystemExit('too long')
+            if self.frames > (9000 if scene in ('bedall', 'livall', 'aquatank', 'aquacave', 'aqualair', 'robotall') or scene[:3] in ('ser', 'bir', 'fri', 'foo', 'kin') else 2600): raise SystemExit('too long')
     def end(self):
         self.resource('Sound', 0); self.f.write(self.z.flush()); self.f.close()
         json.dump(dict(w=self.w, h=self.h, frames=self.frames, fps=985248 / (63 * 312), pal=self.pal), open(f'{out}/rec.json', 'w'))
@@ -118,7 +118,7 @@ def spa():
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
 
-LF = 'rob.txt' if scene.startswith('robot') else 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
+LF = {'ser': 'srv.txt', 'bir': 'birch.txt', 'fri': 'frid.txt', 'foo': 'food.txt', 'kin': 'king.txt'}[scene[:3]] if scene[:3] in ('ser', 'bir', 'fri', 'foo', 'kin') else 'rob.txt' if scene.startswith('robot') else 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
 C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
 Q = lambda n, k=0: v.peek(C[n] + k)[0]
 def put(n, *b): v.poke(C[n], list(b))
@@ -460,6 +460,36 @@ def aqua(kind):
 def aquatank(): to(20, 140); aqua(16)
 def aquacave(): to(21, 20); aqua(17)
 def aqualair(): to(22, 20); aqua(18)
+
+class Bot:                                # a player with a stick for the last levels: walks, waits, barks at what is in his way
+    def __init__(s, n): s.n = n; s.h = S().h
+    def foes(s): return [(Q('ox', i) + 256 * Q('oxh', i), Q('oy', i), Q('os', i), i) for i in range(s.n) if Q('os', i)]
+    def look(s):
+        h = S().h
+        if h != s.h: say('HEARTS', h); s.h = h
+        return S().won or h == 0
+    def go(s, x, n=500, bad=(1, 4), hold=0, stop=None):
+        y = S().y
+        for _ in range(n):
+            a = S()
+            if s.look() or abs(a.x - x) <= 2 or a.g and a.y > y + 12 or stop and stop(): break
+            b = 8 if a.x < x else 4; near = [f for f in s.foes() if f[2] in bad and abs(f[1] - a.y) < 14 and abs(f[0] - a.x) < 52 and (f[0] > a.x) == (b == 8)]
+            if near and a.g and v.peek(0x13)[0] == 0: v.joy(b); v.frame(); v.joy(16); v.frame(9); v.joy(0); v.frame(3); continue
+            v.joy(b | hold); v.frame()
+        v.joy(0); v.frame()
+        return S()
+    def until(s, f, n=500, joy=0):
+        for _ in range(n):
+            if f() or s.look(): break
+            v.joy(joy); v.frame()
+        v.joy(0)
+    def fall(s): v.joy(2); v.frame(8); v.joy(0); s.until(lambda: S().g, 90)
+def serverall():
+    to(24, 192); v.begin(); rest(20); b = Bot(4); calm = lambda k: (lambda: Q('sf', k) == 0 and ((v.peek(0x1d)[0] + [0, 90, 170][k]) & 255) < 190)
+    b.go(120); say('floor bone'); b.go(204); b.go(238); b.until(lambda: S().y < 29, 200); rest(25); b.go(188); say('upper machine'); b.until(calm(0)); b.go(156); say('yellow'); rest(20); b.go(100); b.go(136); b.fall()
+    say('middle'); b.go(146); b.until(calm(1)); b.go(172); say('purple'); rest(20); b.go(108); b.go(130); b.fall(); say('lower'); b.go(154); b.until(calm(2)); b.go(180); say('red'); rest(20)
+    b.go(120); hop(116); b.go(60); b.until(lambda: S().y < 29, 200); rest(20); b.go(92, hold=0); say('left fan')
+    b.go(206); b.go(214); b.until(lambda: S().g, 80, 2); b.go(236); b.until(lambda: S().y < 100, 300); b.go(276); b.until(lambda: S().g, 80); b.go(276); say('DONE', 'left', S().left); rest(60); v.end()
 
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)

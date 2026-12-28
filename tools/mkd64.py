@@ -29,8 +29,8 @@ def main(out, label, files):
             sec[2:2+len(part)] = part
             img[ofs(t, s):ofs(t, s)+256] = sec
         entries.append((name, chain[0], len(chain)))
-    assert len(entries) <= 16
-    dirsec = [1, 4] if len(entries) > 8 else [1]
+    assert len(entries) <= 32
+    dirsec = [1, 4, 7, 10][:(len(entries) + 7) // 8]
     for k, sector in enumerate(dirsec):
         free[18].discard(sector)
         d = bytearray(256); d[0:2] = bytes((18, dirsec[k+1])) if k + 1 < len(dirsec) else b'\x00\xff'
