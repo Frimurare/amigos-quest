@@ -31,7 +31,7 @@ class Rec(Vice):
         for _ in range(n):
             self.run_to_stop(); d = self.cmd(0x84, b'\1\0'); self.w, self.h = struct.unpack('<HH', d[4:8])
             self.f.write(self.z.compress(d[-self.w * self.h:])); self.frames += 1
-            if self.frames > (9000 if scene in ('bedall', 'livall', 'aquatank', 'aquacave', 'aqualair') else 2600): raise SystemExit('too long')
+            if self.frames > (9000 if scene in ('bedall', 'livall', 'aquatank', 'aquacave', 'aqualair', 'robotall') else 2600): raise SystemExit('too long')
     def end(self):
         self.resource('Sound', 0); self.f.write(self.z.flush()); self.f.close()
         json.dump(dict(w=self.w, h=self.h, frames=self.frames, fps=985248 / (63 * 312), pal=self.pal), open(f'{out}/rec.json', 'w'))
@@ -118,7 +118,7 @@ def spa():
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
 
-LF = 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
+LF = 'rob.txt' if scene.startswith('robot') else 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
 C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
 Q = lambda n, k=0: v.peek(C[n] + k)[0]
 def put(n, *b): v.poke(C[n], list(b))
@@ -297,6 +297,104 @@ def livall():                             # the whole living room with nothing b
         else: walk(170 if s.x > 130 else 50)
         till(lambda: S().g and S().y != s.y, 40)
     say('DONE', S().won); rest(40); v.end()
+
+# ---- the living room at night: pushes socks down, jumps on the robot when it chokes, then takes the rest. Nothing but the stick
+def robotall():
+    to(23, 110); v.begin(); rest(20)
+    took = lambda i: v.peek(L['taken'] + i)[0]
+    rx = lambda: Q('ox', 2) + 256 * Q('oxh', 2) + 12          # so that Amigo's x is the same when he is over its middle
+    hearts = S().h
+    def step(x, up=0):                    # one frame towards x, jumps over the robot when it comes
+        s = S(); b = 8 if s.x < x - 1 else 4 if s.x > x + 1 else 0
+        if s.y > 140 and s.g and not Q('riding') and Q('rs') in (1, 2, 3):
+            d = rx() - s.x; to_me = (Q('od', 2) == 0) == (d < 0)
+            if abs(d) < (62 if Q('rs') == 3 else 46) and (to_me or b == (8 if d > 0 else 4)):
+                v.joy(1 | b); v.frame(3)
+                for _ in range(50):
+                    s = S()
+                    if s.g or Q('riding'): break
+                    v.joy(1 | (4 if to_me and d > 0 and s.x > 8 else 8 if to_me and s.x < 288 else 0) if False else 1 | b); v.frame()
+                return
+        v.joy(b | up); v.frame()
+    def go(x, n=300):
+        y = S().y
+        for _ in range(n):
+            s = S()
+            if abs(s.x - x) <= 2 and s.g or s.won or s.h == 0 or Q('rs') == 4 and Q('tk') == 0 and s.y > 140: break
+            if y < 140 and s.y > y + 12 and s.g: break
+            step(x)
+        v.joy(0); v.frame()
+    def bounce(top, x):                   # on the sofa, as in livall
+        t = 255
+        for _ in range(600):
+            s = S(); t = min(t, s.y) if not s.g else t
+            v.joy(1 | (8 if s.x < 105 else 4 if s.x > 115 else 0)); v.frame()
+            if s.y > 117 and t < 200:
+                if t <= top + 14: break
+                t = 255
+        for _ in range(90):
+            s = S(); v.joy(1 | (8 if s.x < x - 1 else 4 if s.x > x + 1 else 0)) if s.y < 112 else v.joy(1); v.frame()
+            if S().g and S().y < 118: break
+        v.joy(0); v.frame(3); say('bounced to', x)
+    def pump():                           # it chokes: down to it and on to its back
+        for _ in range(260):
+            s = S()
+            if Q('rs') != 4 or Q('tk') or s.won or s.h == 0: break
+            x = rx(); b = 8 if s.x < x - 2 else 4 if s.x > x + 2 else 0
+            if not s.g: v.joy(b); v.frame(); continue
+            if s.y > 150 and abs(s.x - x) < 36 and not Q('riding'): v.joy(1 | b); v.frame(3); continue
+            if s.y < 150 and abs(s.x - x) < 14 or Q('riding') and False: v.joy(2); v.frame(7); v.joy(0); v.frame(2); continue
+            if Q('riding'): v.joy(1); v.frame(3); continue
+            v.joy(b); v.frame()
+        v.joy(0); say('pumped', 'inside', Q('inside'), 'tk', Q('tk'))
+    for r in range(120):
+        s = S()
+        if s.h != hearts: say('HEARTS', s.h); hearts = s.h
+        if s.won or s.h == 0 or v.frames > 8500: break
+        T = [took(i) for i in range(5)]
+        if r % 1 == 0: say('ROUND', r, T, 'robot', Q('rs'), rx(), 'inside', Q('inside'), 'tk', Q('tk'), 'socks', [Q('skt', i) for i in range(4)])
+        if Q('rs') == 4 and Q('tk') == 0: pump(); continue
+        if Q('tk') in (3, 4):             # the bone
+            for _ in range(140):
+                if Q('tk') not in (3, 4): break
+                x = Q('ox', 3) + 256 * Q('oxh', 3); s = S()
+                if s.y < 150 and s.g and not Q('riding') and abs(s.x - x) < 30: v.joy(2); v.frame(7); continue
+                step(x)
+            v.joy(0); continue
+        if Q('inside') and Q('tk') in (1, 2):     # up out of its way until it has taken the sock
+            if s.y > 150: go(200); hop(200); continue
+            rest(6); continue
+        if s.y > 140 and s.g:             # from the floor: the table, or the sofa for the branch to the left
+            if Q('inside') and Q('skt', 2) == 0 or not all((T[4], T[2], T[3])) and (not Q('inside') or Q('skt', 3) == 0): go(205); hop(205) if S().y > 150 else None
+            else: go(120); hop(112) if S().y > 150 else None
+            continue
+        if s.y == 131:                    # the table
+            if not T[4] and s.x < 206: go(208)
+            hop(180); continue
+        if s.y == 83:                     # the lower branch, a sock at its end
+            if Q('inside') and Q('skt', 2) == 0: go(190); continue
+            if not (T[2] and T[3]) or Q('inside') and Q('skt', 3) == 0: go(180); hop(185); continue
+            go(150); continue
+        if s.y == 35:
+            if not T[2]: go(176); continue
+            if not T[3] or Q('inside') and Q('skt', 3) == 0: go(206); hop(246); continue
+            go(150); continue
+        if s.y == 43:                     # on the television
+            if not T[3] or Q('inside') and Q('skt', 3) == 0: go(276); continue
+            go(210); continue
+        if s.y == 123 or s.y == 107:      # the sofa
+            if not (T[0] and T[1]) or Q('inside') and (Q('skt', 1) == 0 or Q('skt', 0) == 0): bounce(59, 100); continue
+            go(170); continue
+        if s.y == 59:
+            if not T[1]: go(80); hop(80); continue
+            if not T[0] or Q('inside') and Q('skt', 0) == 0: go(76); go(38); continue
+            if Q('inside') and Q('skt', 1) == 0: go(102); continue
+            go(140); continue
+        if s.y == 75: go(22) if not T[0] else go(74); continue
+        if s.y == 115: go(212); continue
+        if Q('riding') or s.y == 151: hop(200 if s.x > 160 else 112); continue
+        go(s.x + 20); rest(2)
+    say('DONE', S().won, 'hearts', S().h); rest(60); v.end()
 
 # ---- the shrimp tank, the cave and the lair, nothing but the stick: finds its way through the water by itself
 def aqua(kind):

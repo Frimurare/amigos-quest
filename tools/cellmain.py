@@ -4,6 +4,7 @@ SRC={'cellmain':('src/cellar.asm','src/ylib.asm','src/night.asm','build/hot.inc'
      'bedmain':('src/bed.asm','src/ylib.asm','src/lull.asm','build/lull.inc','build/bed_tiles.inc','build/bed_frames.inc'),
      'livmain':('src/living.asm','src/ylib.asm','src/waltz.asm','build/waltz.inc','build/liv_tiles.inc','build/liv_frames.inc'),
      'offmain':('src/office.asm','src/ylib.asm','build/off_tiles.inc','build/off_frames.inc'),
+     'robmain':('src/robot.asm','src/ylib.asm','build/rob_tiles.inc','build/rob_frames.inc'),
      'aquamain':('src/aqua.asm','src/ylib.asm','src/aquatune.asm','build/aquatune.inc','build/aqua_tiles.inc','build/aqua_frames.inc')}
 for name,files in SRC.items():
     own={'i','r','c'}        # loop counters

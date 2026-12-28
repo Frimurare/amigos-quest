@@ -233,5 +233,20 @@ Groups: 9 = level 19 (file ga, conservatory after it), 10 = levels 20-22 with co
 ### Tests
 - play40 (office), 41 (tank), 42 (cave), 43 (lair, on to the last level); tools/record.py aquatank, aquacave, aqualair play each level through with the stick alone (25, 28 and 24 s).
 
-## Next: the last 7 levels (30 in all, the conservatory stays last)
-- Everything must fit on ONE disk (Ulf TG 20808): 173 blocks free after v0.22, so about 22 blocks for each new level. No more levels under water, no more bonus rooms.
+## v0.23 (2026-12-28): the living room at night, the robot vacuum cleaner (Ulf TG 20884), level 23, the conservatory is now level 24
+Group 11 (file gb, conservatory gc), lv_kind 19: tools/robot.py, robspr.py, src/robot.asm.
+- The robot has eaten three bones (they are shown on the television, with its face: asleep, happy, angry, choking; now and then a hint: a sock falls on a robot).
+- It cleans to and fro. Amigo on the floor in front of it: red eyes, half a second, then it charges faster than he runs, until it hits the wall. The fewer bones left in it, the faster.
+- Four socks on the furniture: touch one and it falls. The robot chokes on it for four seconds, stars; jump on it and a bone comes out. A bone left on the floor is eaten again. A sock comes back after a while, so it can always be done.
+- Stand on it and ride; after two seconds it throws him up to the ceiling. A bark turns it round, the fart cloud chases it away. Empty: it goes home to its dock and sleeps.
+- Dust rats drift down from the ceiling, sit, leap on. Jump on them, bark them away, or the cloud.
+- The sofa is still a trampoline. The flowers are shut, the way up is the table and the branches.
+- main.asm brakes everybody who does not hold up: `flung` in robot.asm adds the rest when the robot throws him.
+- Tests: play44 (everything), play45 (lost life, game over); tools/record.py robotall plays it with the stick alone: 30 s, one heart lost.
+
+## Next: 5 more levels, 29 in all (Ulf 2026-12-28), the conservatory stays last
+- 24 the server corner (ref/server-rack.jpg, TG 20886): two fans in the ceiling, blue displays, cables in all colours, the red power switch.
+- 25 the giant birch (ref/birch.jpg, TG 20888) instead of behind the walls: a climb to the top like Aztec Challenge but easier (TG 20894), hanging branches, magpies, wind.
+- 26 the refrigerator: slippery, the lamp goes out when the door shuts. 27 the food cellar (ref/food-cellar.jpg, TG 20892) instead of the rats' underground: shelves of home-made beer, corks fly, foam lifts him, the ghost out of the bottle. No brand names.
+- 28 the Rat King. 29 the conservatory.
+- Everything must fit on ONE disk (Ulf TG 20808): 150 blocks free after v0.23. No more levels under water, no more bonus rooms.
