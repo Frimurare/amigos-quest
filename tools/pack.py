@@ -67,7 +67,7 @@ if __name__=='__main__':
         assert BASE+len(head+body)<(0xb000 if g in (YARD,CELL,BED,LIV,OFF,AQ,ROB,*NEW) else 0xc800)
     if sys.argv[1:]==['yard']: sys.exit()
     t=open(B+'title.bin','rb').read(); t=t[9000:]+bytes(24)+t[8000:9000]+bytes(24)+t[:8000]          # colours $5800, screen $5c00, bitmap $6000
-    p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); assert len(p)<=0x1f00; f=pack(open(B+'face_raw.bin','rb').read()); assert len(f)<=0x800; p=p.ljust(0x1f00,b'\0')+f      # face for the loading picture at $9f00
+    p=pack(t); assert len(p)<=0x1400; p=p.ljust(0x1400,b'\0')+open(B+'blues.bin','rb').read(); assert len(p)<=0x1f00; f=pack(open(B+'face_raw.bin','rb').read()); assert len(f)<=0x800; p=p.ljust(0x1f00,b'\0')+f; h=open(B+'help.bin','rb').read(); h=pack(h[9000:]+bytes(24)+h[8000:9000]+bytes(24)+h[:8000]); p=p.ljust(0x2700,b'\0')+h; assert len(p)<0x3f00       # how to play at $a700,      # face for the loading picture at $9f00
     open(B+'ti.bin','wb').write(p); print('title',len(p),'face',len(f))
     import font
     A=' ABCDEFGHIJKLMNOPQRSTUVWXYZ'; T=['LOADING THE KITCHEN','LOADING THE GARAGE','LOADING THE HOT TUB','LOADING THE GARDEN','LOADING THE BACKYARD','LOADING THE BASEMENT','LOADING THE BEDROOM','TO THE LIVING ROOM','LOADING THE OFFICE','THE SHRIMP TANK','LIVING ROOM AT NIGHT','THE SERVER CORNER','THE GIANT BIRCH','THE REFRIGERATOR','THE FOOD CELLAR','THE RAT KING','ALMOST HOME','GOOD NIGHT AMIGO','BACK TO THE START']
@@ -76,7 +76,7 @@ if __name__=='__main__':
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
     o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])+line('l_code',[{YARD:8,CELL:6,BED:4,LIV:4,OFF:2,AQ:6,ROB:2,**{k:4 if k in TWO else 2 for k in NEW}}.get(g,0) for g in range(1,len(GROUPS)+1)])
     sec=[(len(open(f'{B}g{NAME(g)}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
-    o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[45,39]])        # 45 = the ending, built later, 39 = the title
+    o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[45,47]])        # 45 = the ending, built later, 47 = the title
     o+=line('c_text',[A.index(c) for t in ('INFINITE LIVES ACTIVATED','YOU COWARD') for c in t.center(24)])
     from level import BONE
     o+=line('t_bone',[sum({'.':0,'Y':1,'K':2}[r[c*4+i]]<<(6-2*i) for i in range(4)) for c in range(3) for r in BONE])

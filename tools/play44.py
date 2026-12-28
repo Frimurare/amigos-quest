@@ -95,5 +95,5 @@ KEEP=True; quiet(); place(200,131); time.sleep(.2); J('the lower branch',185,83)
 T=v.peek(L['taken'],5); print('taken',list(T),st())
 for i in range(5):
     if not v.peek(L['taken']+i)[0]: x=v.peek(0x3700+24+i)[0]; y=v.peek(0x3700+30+i)[0]; quiet(); place(x*2-12,y-10); v.poke(0x10,[0]); time.sleep(.4)
-s=st(); ok(s['won']==1,'won',s); time.sleep(1); shot('i1'); until(lambda:st()['g'],4); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==24 and s['won']==0 and s['x']==10,40); time.sleep(2); ok(v.peek(0x4d)[0]==24 and v.peek(L['ovlon'])[0]==0,'the last level',s); shot('i2')
+s=st(); ok(s['won']==1,'won',s); time.sleep(1); shot('i1'); until(lambda:st()['g'],4); v.joy(16); time.sleep(.2); v.joy(0); s=wait(lambda s:v.peek(0x4d)[0]==24 and s['won']==0 and s['x']==192,40); time.sleep(2); ok(v.peek(0x4d)[0]==24 and v.peek(L['ovlon'])[0]==1,'the next level',s); shot('i2')
 print('end',st(),sc())

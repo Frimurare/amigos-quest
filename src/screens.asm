@@ -87,32 +87,12 @@ title   lda #<n_title
         bne .fcopy
         lda #$36
         sta $01
-        lda #<TITLEP
-        sta u_src
-        lda #>TITLEP
-        sta u_src+1
-        lda #<$5800
-        sta u_dst
-        lda #>$5800
-        sta u_dst+1
-        jsr unpack
-        ldx #0
--       lda $5800,x
-        sta $d800,x
-        lda $5900,x
-        sta $d900,x
-        lda $5a00,x
-        sta $da00,x
-        lda $5b00,x
-        sta $db00,x
-        inx
-        bne -
+        lda #0
+        sta h_on
+        jsr tpic
         lda #0
         sta c_n
-        lda cheat
-        beq +
-        jsr coward
-+       lda #2
+        lda #2
         sta $dd00
         lda #$78
         sta $d018
@@ -123,13 +103,7 @@ title   lda #<n_title
         lda #0
         sta $d020
         sta $d021
-        lda #$d8
-        sta $d016
-        lda #251
--       cmp $d012
-        bne -
-        lda #$3b
-        sta $d011
+        jsr tshow
         ldx #1
         stx intitle
 .frame  lda #226                ; the text is hires
@@ -140,10 +114,29 @@ title   lda #<n_title
         lda #251
 -       cmp $d012
         bne -
-        lda #$d8
+        lda h_mode
         sta $d016
         jsr $9403
+        lda h_on
+        bne +
         jsr candy
++       lda #$7f                ; space: how to play, and back
+        sta $dc00
+        lda $dc01
+        ldy #255
+        sty $dc00
+        and #$10
+        cmp h_key
+        beq .nosp
+        sta h_key
+        cmp #0
+        bne .nosp
+        lda h_on
+        eor #1
+        sta h_on
+        jsr tpic
+        jsr tshow
+.nosp
         lda $dc00
         and #$10
         bne .up
@@ -162,10 +155,61 @@ title   lda #<n_title
         sta intitle
         bne .frame
 intitle !byte 0
+h_on    !byte 0                 ; 1 = the page that tells how to play, tools/help.py
+h_mode  !byte 0
+h_key   !byte 0
+HELPP   = $a700
+; unpack the picture, title or help
+tpic    lda #0
+        sta $d011
+        sta $d404
+        sta $d40b
+        sta $d412
+        lda #>TITLEP
+        ldy h_on
+        beq +
+        lda #>HELPP
++       sta u_src+1
+        lda #0
+        sta u_src
+        sta u_dst
+        lda #$58
+        sta u_dst+1
+        jsr unpack
+        ldx #0
+-       lda $5800,x
+        sta $d800,x
+        lda $5900,x
+        sta $d900,x
+        lda $5a00,x
+        sta $da00,x
+        lda $5b00,x
+        sta $db00,x
+        inx
+        bne -
+        lda #$c8                ; all of it hires
+        ldy h_on
+        bne +
+        lda cheat
+        beq ++
+        jsr coward
+++      lda #$d8
++       sta h_mode
+        rts
+tshow   lda h_mode
+        sta $d016
+        lda #251
+-       cmp $d012
+        bne -
+        lda #$3b
+        sta $d011
+        rts
 ; the word CANDY on the title: lives without end
 candy   ldx c_n
         cpx #5
-        beq .cr
+        bne .kk
+        rts                     ; .cr
+.kk
         lda c_col,x
         sta $dc00
         lda $dc01
@@ -182,6 +226,12 @@ coward  lda #<(TBMP+23*320+64)  ; two lines of 24 letters
         sta u_dst
         lda #>(TBMP+23*320+64)
         sta u_dst+1
+        lda #0                  ; the rest of the line about SPACE
+        ldx #7
+-       sta TSCR+23*40,x
+        sta TSCR+23*40+32,x
+        dex
+        bpl -
         ldx #0
 .wl     stx .cx
         lda #0

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.."; mkdir -p "$2"
 N=$(basename "$1" .py); D=/tmp/amigo_$N; P=$((6510+$(printf %s "$N" | cksum | cut -d" " -f1)%400))
 case $N in play[0-9]*) P=$((7000+${N#play}));; esac     # a port of its own: play8 and play12 used to get the same one
-[ "$N" = play39 ] && NOPORT1=1      # it types on the keyboard
+case $N in play39|play51) NOPORT1=1;; esac      # it types on the keyboard
 ssh c64lab "rm -rf $D; mkdir -p $D"
 { grep -q "^#lib" "$1" && cat tools/tlib.py; cat "$1"; } | sed "s#/tmp/amigo/#$D/#g" > "$2/$N.run.py"
 scp -q ${SNAP:-.}/amigo.d64 ${SNAP:-build}/labels.txt tools/vicemon.py c64lab:$D/; scp -q ${SNAP:-build}/cellar.txt ${SNAP:-build}/bed.txt ${SNAP:-build}/liv.txt ${SNAP:-build}/off.txt ${SNAP:-build}/aqua.txt ${SNAP:-build}/rob.txt ${SNAP:-build}/srv.txt ${SNAP:-build}/birch.txt ${SNAP:-build}/frid.txt ${SNAP:-build}/food.txt ${SNAP:-build}/king.txt c64lab:$D/ || true; scp -q "$2/$N.run.py" c64lab:$D/run.py

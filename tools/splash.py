@@ -133,6 +133,6 @@ def text(row,s,cols):
 for a in range(880,1000):
     sc_[a]=0; bm[a*8:a*8+8]=bytes(8)
 view[176:]=0
-if 1: s='PRESS FIRE ON JOYSTICK TO START'; text(22,s,[7 if 6<=i<10 else 1 for i in range(len(s))]); s='CREATED BY MANVARG'; text(24,s,[7]*len(s))
+if 1: s='PRESS FIRE ON JOYSTICK TO START'; text(22,s,[7 if 6<=i<10 else 1 for i in range(len(s))]); s='PRESS SPACE TO SEE HOW TO PLAY'; text(23,s,[7 if 6<=i<11 else 15 for i in range(len(s))]); s='CREATED BY MANVARG'; text(24,s,[7]*len(s))
 open('../build/title.bin','wb').write(bytes(bm)+bytes(sc_)+bytes(co)); print('title: cells with too many colours',bad)
 o=Image.fromarray(np.array(PAL,'uint8')[view]); o.resize((960,600),0).save('../build/title.png')
