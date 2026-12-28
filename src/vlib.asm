@@ -341,3 +341,39 @@ room    lda #$0b
         rts
 hudy    !fill 22,0
         }
+
+        !ifdef FLUNG {
+; thrown up (thr, thrf = his speed): main.asm brakes everybody who does not hold up, so the rest of the way is added here
+flung   lda thr
+        beq .fr2
+        lda ground
+        bne .fend
+        clc
+        lda thrf
+        adc #GR
+        sta thrf
+        bcc +
+        inc thr
++       lda thrf
+        sta vyf
+        lda thr
+        sta vyl
+        cmp #$fe
+        bcs .fend
+        lda #0
+        sta vyf
+        lda #$fe
+        sta vyl
+        lda thr
+        clc
+        adc #2
+        adc yl
+        cmp #18
+        bcs +
+        lda #18
++       sta yl
+        rts
+.fend   lda #0
+        sta thr
+.fr2    rts
+        }

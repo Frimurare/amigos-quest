@@ -514,6 +514,50 @@ def birchall():
         if S().left and not S().won: b.go(x); b.until(lambda: S().g, 90); say('left', S().left)
     say('DONE', 'left', S().left); rest(60); v.end()
 
+def fridgeall():
+    to(26, 60); v.begin(); rest(20); b = Bot(3)
+    egg = lambda: (Q('ox', 3) + 256 * Q('oxh', 3), Q('oy', 3)) if Q('os', 3) else None
+    def ice(x, tol=6, n=400, y=None):     # skates to x and brakes in time; jumps over eggs, and mould when it is dark
+        for _ in range(n):
+            s = S(); w = Q('svf') + 256 * Q('svl'); w = (w - 65536 if w > 32767 else w) / 256; e = egg()
+            if b.look() or abs(s.x - x) <= tol and abs(w) < .5 and s.g or y and s.g and s.y > y: break
+            stop = s.x + w * abs(w) * 256 / 9 / 2 * .7; j = (8 if stop < x - 2 else 4 if stop > x + 2 else 0)
+            bad = [e] if e else []; bad += [(Q('ox', i) + 256 * Q('oxh', i), Q('oy', i)) for i in range(3) if Q('os', i) == 1 and Q('dark')]
+            up = any(abs(q[1] - s.y) < 14 and abs(q[0] - s.x) < 34 for q in bad) if s.g else s.y > 16 and v.peek(0x0f)[0] > 127
+            v.joy(j | (1 if up else 0)); v.frame()
+        v.joy(0)
+    def leap(x):                          # up through the shelf above, x afterwards
+        v.joy(1); v.frame(2)
+        for _ in range(70):
+            s = S()
+            if s.g or b.look(): break
+            w = Q('svf') + 256 * Q('svl'); w = (w - 65536 if w > 32767 else w) / 256; t = s.x + w * 16; v.joy(1 | (8 if t < x - 2 else 4 if t > x + 2 else 0)); v.frame()
+        v.joy(0); v.frame(); say('leap', x)
+    def climb(y, x):                      # to the shelf at height y
+        for _ in range(8):
+            s = S()
+            if s.y <= y or b.look(): break
+            tgt = {163: 190, 123: 160, 83: 170}.get(s.y, s.x) if s.y != y else x
+            ice(tgt, 14); leap(tgt)
+    def lamp():
+        if Q('dark') and S().y == 43: ice(122, 10); leap(122); say('the lamp', Q('dark'))
+    def squash(i, y):
+        for _ in range(10):
+            if Q('os', i) != 1 or b.look(): return
+            climb(y, 0); lamp() if S().y == 43 else None
+            if Q('dark'): climb(43, 122); lamp(); (ice(262, 8, y=60) if y > 43 else None); rest(10); 
+            while S().y < y and not b.look(): v.joy(2); v.frame(8); v.joy(0); b.until(lambda: S().g, 80)
+            x = Q('ox', i) + 256 * Q('oxh', i); s = S(); side = x - 34 if x > 60 else x + 34
+            if abs(s.x - x) > 60: ice(side, 12)
+            leap(x); say('mould', i, Q('os', i))
+    ice(226, 5); say('floor bone')
+    climb(123, 60); ice(34, 6); say('left', S().left); squash(2, 123); climb(83, 200); ice(214, 6); squash(1, 83); climb(43, 140); ice(134, 6); squash(0, 43); lamp()
+    for _ in range(12):
+        if S().won or b.look(): break
+        climb(43, 200); ice(190, 8); v.joy(8); b.until(lambda: S().x > 212, 60, 8); v.joy(9); b.until(lambda: S().x > 262, 50, 9); say('across', S().left); b.until(lambda: S().g, 80)
+        if S().left and Q('taken') == 0 if False else False: pass
+    say('DONE', 'left', S().left); rest(50); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)

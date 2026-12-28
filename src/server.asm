@@ -619,6 +619,7 @@ vdraw   jsr vblack
         lsr
         lsr
         and #2
+        clc
         adc #8
 .f      clc
         adc #F_BUG

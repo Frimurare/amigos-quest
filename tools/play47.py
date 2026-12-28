@@ -9,7 +9,7 @@ def up(n,t=20):                  # climbs to height n with nothing in the way
 v.joy(1); time.sleep(.5); y0=st()['y']; shot('a1'); until(lambda:hs()>=2,6); shot('a2'); until(lambda:hs()>=4,6); v.joy(0); shot('a3'); s=st(); ok(s['y']==112 and hs()>=4,'climbs',y0,s,hs())
 v.joy(8); time.sleep(2); x1=st()['x']; v.joy(4); time.sleep(3); x0=st()['x']; v.joy(0); ok(x0==92 and x1==204,'stays on the trunk',x0,x1)
 v.joy(2); time.sleep(.5); v.joy(0); ok(st()['y']>120,'down',st()['y'])
-def obj(k,kind_,x,y,ot=0,od=0,*more): v.pokes((C['os']+k,[kind_]),(C['ox']+k,[x&255]),(C['oxh']+k,[x>>8]),(C['oy']+k,[y]),(C['ot']+k,[ot]),(C['od']+k,[od]),(C['ob']+k,[x&255]),(C['ovl']+k,[1]),(C['ovf']+k,[0]),*more)
+def obj(k,kind_,x,y,ot=0,od=0,*more): v.pokes((C['os']+k,[kind_]),(C['ox']+k,[x&255]),(C['oxh']+k,[x>>8]),(C['oy']+k,[y]),(C['ot']+k,[ot]),(C['od']+k,[od]),(C['ob']+k,[y if O1('attop') else x&255]),(C['ovl']+k,[1]),(C['ovf']+k,[0]),*more)
 W,T,M,SW,ST,BO,LE,DE=range(1,9)
 # a twig: shakes, falls, hurts
 KEEP=False; clear(); v.poke(0x17,[3]); place(150,112); v.poke(0x16,[0]); obj(0,W,150,22,40); time.sleep(.3); shot('b1'); ok(until(lambda:O1('os')==T,2),'falls'); time.sleep(.3); shot('b2'); ok(until(lambda:st()['h']==2,3),'hit',st())
@@ -34,8 +34,8 @@ for name,x,y in (('branch 1',80,123),('trunk side',100,83),('left top',60,43)): 
 place(150,155); time.sleep(.3); clear(); go(170); J('right low',190,115); J('right high',200,67); go(180); jump(150); time.sleep(.3); s=st(); ok(s['y']==35,'the nest',s); shot('i1')
 # magpies up there: bite, stomp, cloud
 KEEP=False; v.poke(0x17,[3]); clear(); place(100,155); v.poke(0x10,[2]); time.sleep(.2); v.poke(0x16,[0]); obj(0,M,40,155); ok(until(lambda:st()['h']==2,4),'bitten',st()); shot('j1')
-v.poke(0x16,[250]); clear(); time.sleep(.1); obj(1,M,70,150,0,0,(0x0a,[100,0]),(0x0d,[120]),(0x10,[0]),(0x0e,[0,1]),(C['ob']+1,[150])); ok(until(lambda:O1('os',1)==DE,2),'stomped',sc()); obj(1,M,100,120); cloud(100,120); ok(until(lambda:O1('os',1)==DE,2),'the cloud')
+v.poke(0x16,[250]); clear(); time.sleep(.1); obj(1,M,136,150,0,0,(0x0a,[150,0]),(0x0d,[120]),(0x10,[0]),(0x0e,[0,1]),(C['ob']+1,[150])); ok(until(lambda:O1('os',1)==DE,2),'stomped',sc()); obj(1,M,100,120); cloud(100,120); ok(until(lambda:O1('os',1)==DE,2),'the cloud')
 # a lost life begins at the top
 lv=v.peek(L['lives'])[0]; v.poke(0x17,[1]); clear(); v.poke(0x16,[0]); obj(0,M,st()['x']-30,st()['y']); ok(until(lambda:v.peek(L['lives'])[0]==lv-1,6),'a life less'); time.sleep(1); ok(until(lambda:st()['h']==3 and v.peek(0xd011)[0]&0x10 and st()['left']==5,30),'at the top again',st(),O1('attop')); time.sleep(1); shot('k1')
-take(); onward(26,10)
+take(); onward(26,60)
 print('end',st(),sc())
