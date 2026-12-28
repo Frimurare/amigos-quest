@@ -601,6 +601,32 @@ def foodall():
         else: rest(30)
     say('DONE', 'left', S().left); rest(60); v.end()
 
+def kingall():
+    to(28, 40); v.begin(); rest(10); b = Bot(0); kx = lambda: Q('ox') + 256 * Q('oxh') + 12; k = lambda: Q('ks')
+    def fight():                              # keeps away, turns his tail to the king and lets go when he is near
+        for _ in range(3000):
+            s = S(); st = k(); d = kx() - s.x
+            if b.look() or st in (6, 8, 9): return
+            ch = (Q('os', 1) == 1, Q('ox', 1) + 256 * Q('oxh', 1), Q('oy', 1))
+            if st == 4 and s.g and s.y > 150 and Q('oy') > 112 and Q('ovl') < 128: v.joy(1); v.frame(); continue
+            if not s.g: v.joy(1); v.frame(); continue
+            if ch[0] and abs(ch[1] - s.x) < 40 and abs(ch[2] - s.y) < 60 and Q('ovl', 1) < 128: v.joy(4 if ch[1] > s.x and s.x > 30 or s.x > 270 else 8); v.frame(); continue
+            if v.peek(0x48)[0] == 0 and abs(d) < 62 and st < 4 and s.y > 150:
+                v.joy(4 if d > 0 else 8); v.frame(2); v.joy(0); v.frame(1); v.joy(18); v.frame(4); v.joy(0); say('puff', st); v.frame(3); continue
+            if abs(d) < 60 and v.peek(0x48)[0]:                               # not ready yet: away
+                j = 4 if d > 0 else 8
+                if s.x < 26 and j == 4 or s.x > 276 and j == 8: v.joy(1 | (8 if j == 4 else 4)); v.frame(); continue
+                v.joy(j); v.frame(); continue
+            v.joy(0); v.frame()
+    for n in range(8):
+        fight()
+        if b.look() or k() in (8, 9): break
+        say('dizzy', n); s = S(); side = -34 if s.x < kx() else 34
+        b.go(max(20, min(280, kx() + side)), 200); hop(kx()); say('crowns', Q('crowns')); b.until(lambda: S().g, 60)
+        if k() == 7: b.go(kx() - 90 if kx() > 150 else kx() + 90, 80)
+    say('small rat', S().left); rest(30); b.go(60); hop(60); b.go(46); b.go(72); hop(88); say('balcony', S().left); b.go(72); hop(72); b.go(214); hop(214); say('up', S().left); b.go(240); b.until(lambda: S().g, 90); b.go(246)
+    say('DONE', 'left', S().left); rest(150); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)

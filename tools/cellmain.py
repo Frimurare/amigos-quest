@@ -9,6 +9,7 @@ SRC={'cellmain':('src/cellar.asm','src/ylib.asm','src/night.asm','build/hot.inc'
      'birchmain':('src/birch.asm','src/ylib.asm','src/vlib.asm','src/tracks.asm','build/tune_dawn.inc','build/birch_tiles.inc','build/birch_frames.inc'),
      'fridmain':('src/fridge.asm','src/ylib.asm','src/vlib.asm','build/frid_tiles.inc','build/frid_frames.inc'),
      'foodmain':('src/food.asm','src/ylib.asm','src/vlib.asm','build/food_tiles.inc','build/food_frames.inc', 'src/tracks.asm', 'build/tune_noak.inc'),
+     'kingmain':('src/king.asm','src/ylib.asm','src/vlib.asm','build/king_tiles.inc','build/king_frames.inc', 'src/tracks.asm', 'build/tune_king.inc', 'build/tune_song.inc'),
      'aquamain':('src/aqua.asm','src/ylib.asm','src/aquatune.asm','build/aquatune.inc','build/aqua_tiles.inc','build/aqua_frames.inc')}
 for name,files in SRC.items():
     own={'i','r','c'}        # loop counters
