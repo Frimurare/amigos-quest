@@ -491,6 +491,29 @@ def serverall():
     b.go(120); hop(116); b.go(60); b.until(lambda: S().y < 29, 200); rest(20); b.go(92, hold=0); say('left fan')
     b.go(206); b.go(214); b.until(lambda: S().g, 80, 2); b.go(236); b.until(lambda: S().y < 100, 300); b.go(276); b.until(lambda: S().g, 80); b.go(276); say('DONE', 'left', S().left); rest(60); v.end()
 
+def birchall():
+    to(25, 144); v.begin(); rest(20); b = Bot(5); X = range(92, 205, 8); goal = 144
+    while not Q('attop') and not b.look() and v.frames < 5000:
+        s = S(); cy = Q('cy'); F = [(Q('os', i), Q('ox', i) + 256 * Q('oxh', i), Q('oy', i), Q('ot', i), Q('ob', i)) for i in range(5)]; cost = {}
+        for x in X:
+            c = abs(x - s.x) / 8 + abs(x - 148) / 60
+            for k, ox, oy, ot, ob in F:
+                if k in (1, 2) and oy < cy + 14 and abs(ox - x) < 20: c += 60
+                if k == 5 and cy - 70 < oy < cy - 2 and abs(ox - x) < 22: c += 40
+                if k == 4 and cy - 40 < oy < cy + 12 and abs(ox - x) < 26: c += 30
+                if k == 6 and oy < cy + 6: c += abs(ox - x) / 4 - 10
+            cost[x] = c
+        goal = min(X, key=cost.get); m = [f for f in F if f[0] == 3 and f[3] == 0 and abs(f[1] - s.x) < 80 or f[0] == 3 and not Q('ot', 0) and abs(f[1] - s.x) < 60]
+        if m and v.peek(0x13)[0] == 0: v.joy(16); v.frame(8); v.joy(0); v.frame(1); continue
+        v.joy((8 if s.x < goal - 1 else 4 if s.x > goal + 1 else 0) | 1); v.frame()
+        if v.frames % 200 == 0: say('height', Q('hs'))
+    v.joy(0); say('at the top'); b.until(lambda: S().level == 25 and v.peek(0xd011)[0] & 0x10 and S().y > 150, 200); rest(20); goto = lambda *a: [b.go(a[0]), hop(a[1])]
+    b.n = 2
+    goto(76, 82); goto(96, 104); b.go(80); goto(84, 60); b.go(44); b.go(100, hold=0); b.until(lambda: S().g, 90); b.go(176); goto(178, 192); b.go(236); goto(212, 216); b.go(230); b.go(184); goto(180, 150); say('nest', S().left)
+    for x in (44, 230):
+        if S().left and not S().won: b.go(x); b.until(lambda: S().g, 90); say('left', S().left)
+    say('DONE', 'left', S().left); rest(60); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)

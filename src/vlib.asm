@@ -314,3 +314,30 @@ gets    ldy #3
         jsr score
         lda #3
         jmp startsfx
+
+        !ifdef ROOMS {
+; another picture in the middle of a level: y = its place in the list. The music goes on
+room    lda #$0b
+        sta $d011
+        lda #0
+        sta s_on
+        sta l_on
+        sta $d015
+        ldx #21
+-       lda SCREEN+6,x
+        sta hudy,x
+        dex
+        bpl -
+        lda #>LV
+        jsr blob
+        ldx #21
+-       lda hudy,x
+        sta SCREEN+6,x
+        dex
+        bpl -
+        jsr colours
+        lda #$1b
+        sta $d011
+        rts
+hudy    !fill 22,0
+        }

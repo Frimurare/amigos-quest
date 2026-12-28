@@ -27,5 +27,5 @@ def bug(k,x,s=1,t=99,*more): v.pokes((C['os']+k,[s]),(C['ot']+k,[t]),(C['ox']+k,
 quiet(); v.poke(0x17,[3]); place(150,91); time.sleep(.2); v.poke(0x16,[0]); bug(1,154); ok(until(lambda:st()['h']==2,2),'bitten',st())
 v.poke(0x16,[250]); quiet(); place(120,163); v.poke(0x11,[0]); time.sleep(.2); bug(3,160); fire(); print('bark',v.peek(0x13)[0],O('os',0,4),O('ox',0,4),st()); ok(until(lambda:O1('os',3)==2,1),'on its back',O('os',0,4)); time.sleep(.1); shot('g1'); a=sc(); v.joy(8); ok(until(lambda:O1('os',3)==3,2),'kicked',a,sc()); v.joy(0)
 quiet(); bug(2,150,1,99,(0x0a,[150,0]),(0x0d,[100]),(0x10,[0]),(0x0e,[0,1])); ok(until(lambda:O1('os',2)==3,2),'stomped',sc()); quiet(); bug(1,150); cloud(150,91); ok(until(lambda:O1('os',1)==3,2),'bug spray',sc())
-take(); onward(25,10)
+take(); onward(25,144)
 print('end',st(),sc())
