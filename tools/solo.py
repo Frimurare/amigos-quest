@@ -1,6 +1,6 @@
 """Timing check: records each SID voice alone in VICE and measures when every note really starts, against the score's grid."""
 import subprocess,sys,os,re
-R='/home/ulf/c64dev/amigo'; os.chdir(R)
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); os.chdir(R)
 src=open('src/music.asm').read()
 EXTRA=sys.argv[2:]
 def build(v):          # the other voices write to unused addresses

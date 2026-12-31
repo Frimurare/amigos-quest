@@ -45,7 +45,9 @@ def die(barks=False):             # the last heart goes, by the wasp or a mouse;
     return time.time()
 def intitle(t=60):
     e=time.time()+t
-    while time.time()<e and v.peek(L['intitle'])[0]!=2: time.sleep(.1)
+    while time.time()<e and v.peek(L['intitle'])[0]!=2:                  # through the churchyard
+        time.sleep(.3)
+        if v.peek(L['intitle'])[0]==0 and v.peek(0xdd00)[0]&3==2 and v.peek(0x5c00+22*40)[0]==0x10: v.joy(16); time.sleep(.15); v.joy(0)
     return v.peek(L['intitle'])[0]==2
 def fire(): v.joy(16); time.sleep(.2); v.joy(0)
 def kitchen(): return wait(lambda s:v.peek(0x4d)[0]==1 and s['h']==3 and s['left']==5 and s['won']==0 and v.peek(0xd011)[0]&0x7f==0x1b and v.peek(L['intitle'])[0]==0,60)

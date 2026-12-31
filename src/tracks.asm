@@ -75,8 +75,27 @@ tr_play dec k_fr
 +       ldx k_voi
         sta k_dur,x
         pla
+        !ifdef TR_INS {
+        cmp #253                ; another instrument: what follows is its place in the list
+        bne +
+        ldy k_dur,x
+        lda i_ad,y
+        sta t_ad,x
+        lda i_sr,y
+        sta t_sr,x
+        lda i_wave,y
+        sta t_wave,x
+        lda i_pw,y
+        sta t_pw,x
+        jmp .new
++       cmp #255
+        bne +
+        jmp .nv
++
+        } else {
         cmp #255
         beq .nv
+        }
         cpx #2
         bne +
         ldy sfx
@@ -99,5 +118,9 @@ tr_play dec k_fr
         sta $d406,y
         lda t_wave,x
         sta $d404,y
+        !ifdef TR_INS {
+        jmp .nv
+        } else {
         bne .nv
+        }
 voff    !byte 0,7,14

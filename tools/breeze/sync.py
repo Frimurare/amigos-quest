@@ -1,6 +1,6 @@
 # do bass, second voice and melody begin together? attack of each pitch against the tables; and which pitches sound wrong
 import re,sys,numpy as np,librosa
-F=985248/(63*312); s=open('/home/ulf/c64dev/amigo/src/breeze.inc').read(); T=lambda a,c:[int(x) for x in re.findall(r'\d+',re.search(a+r'(.*?)'+c,s,re.S)[1])]
+F=985248/(63*312); s=open('src/breeze.inc').read(); T=lambda a,c:[int(x) for x in re.findall(r'\d+',re.search(a+r'(.*?)'+c,s,re.S)[1])]
 D=T('p_dur','p_lead'); L=T('p_lead','p_bass'); B=T('p_bass','p_box'); X=T('p_box','p_drum'); st=np.concatenate([[0],np.cumsum(D)])/F
 y,sr=librosa.load(sys.argv[1],sr=22050); sh=int(sys.argv[2]) if len(sys.argv)>2 else 0; i0=np.where(abs(y)>.02)[0][0]/sr
 C=np.abs(librosa.cqt(y,sr=sr,hop_length=64,fmin=librosa.midi_to_hz(24),n_bins=72))

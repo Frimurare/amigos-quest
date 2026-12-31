@@ -1,5 +1,5 @@
 """The GAME OVER picture: a churchyard at night and a French bulldog skeleton that dances. 320 x 200 hires.
--> build/overpic.bin (colours, screen, bitmap packed), build/skel.bin (8 frames of 12 x 14 cells, packed together), build/over.png"""
+-> build/overpic.bin (colours, screen, bitmap packed), build/skel.bin (4 frames of 12 x 14 cells, packed together), build/over.png"""
 import math,random,sys
 from PIL import Image,ImageDraw
 import font
@@ -69,10 +69,11 @@ POSE=[
  dict(hx=2,tilt=9,lean=6,la=(95,165,175),ra=(-60,35,60),ll=(8,-4,60),rl=(-40,24,-60),jaw=2,dy=1),
  dict(hx=5,tilt=-6,lean=-10,la=(110,75,70),ra=(-115,-80,-75),ll=(35,35,70),rl=(-24,10,-60),jaw=0,dy=1),             # both arms out
 ]
+# only four are stored, the four others are mirrored by the program
 mir=lambda g: [r[::-1] for r in g]
 G=[frame(**p) for p in POSE]; FR=[z for g in G for z in (g,mir(g))]
 def cells(g): return bytes(sum(g[r*8+y][c*8+x]<<(7-x) for x in range(8)) for r in range(H//8) for c in range(W//8) for y in range(8))
-sk=b''.join(cells(g) for g in FR); ps=pack(sk); open(B+'skel.bin','wb').write(ps); print('skeleton',len(sk),'->',len(ps),'bytes')
+sk=b''.join(cells(g) for g in G); ps=pack(sk); open(B+'skel.bin','wb').write(ps); print('skeleton',len(sk),'->',len(ps),'bytes')
 # ---- the churchyard
 K,W1,R,G5,B6,Y,OR,BR,LR,DG,GR,LG,LB,LGR=0,1,2,5,6,7,8,9,10,11,12,13,14,15
 P=[[K]*320 for _ in range(200)]
@@ -117,7 +118,6 @@ if 1:
             for i in range(w):
                 r=w/2; d=math.hypot(i-r+.5,j-r+.5)
                 if j>=r or d<=r: px(x+i,y+j,c)
-        for k in range(26): px(x+rnd.randrange(3,w-3),y+rnd.randrange(12,h),K)
     stone(24,64,96,72,GR); stone(240,56,104,64,GR); 
     text(44,110,'RIP',K); 
     def bone(x,y,c):
@@ -125,14 +125,14 @@ if 1:
             for i,ch in enumerate(r):
                 if ch=='#': px(x+i,y+j,c)
     bone(47,124,K); text(40,136,'GOOD',K); text(44,145,'BOY',K)
-    text(252,122,'HERE',K); text(252,131,'LIES',K); text(244,140,'A MOUSE'[:6].strip().center(6) if 0 else 'A CAT ',K)
+    text(252,122,'HERE',K); text(252,131,'LIES',K); text(248,140,'A CAT',K)
     # a cross and a fence far away
     rect(104,128,4,40,BR); rect(96,136,20,4,BR)
     for x in range(208,232,8): rect(x+2,140,3,28,DG); px(x+3,139,DG); 
     rect(208,146,24,2,DG); rect(208,158,24,2,DG)
     # the ground
     for x in range(320):
-        h=rnd.choice((0,1,2,2,3,4,5)); rect(x,165-h if not 112<=x<208 else 165,1,11+h,G5)
+        h=rnd.choice((0,1,2,2,3,4,5)); rect(x,165-h if not 112<=x<208 else 160,1,(11+h) if not 112<=x<208 else 15,G5)
     rect(0,168,320,7,G5)
     for k in range(260): px(rnd.randrange(320),rnd.randrange(168,175),K)
 def hires(P):

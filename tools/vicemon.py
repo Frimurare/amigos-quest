@@ -9,7 +9,7 @@ class Vice:
     def __init__(self, disk, warp=True, extra=()):
         env = dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':99'))
         args = ['x64sc', '-controlport1device', '0' if os.environ.get('NOPORT1') else '37', '-controlport2device', '37', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{PORT}', '+sound'] \
-               + (['-warp'] if warp else []) + list(extra) + ['-autostart', disk]
+               + (['-warp'] if warp else []) + (['-attach8ro'] if os.environ.get('RO') else []) + list(extra) + ['-autostart', disk]
         self.p = subprocess.Popen(args, env=env, stdout=open(f'/tmp/vice{PORT}.log', 'w'), stderr=subprocess.STDOUT)
         for _ in range(100):
             try: self.s = socket.create_connection(('127.0.0.1', PORT), timeout=30); break
@@ -53,7 +53,9 @@ class Vice:
     def totitle(self, L):                              # after GAME OVER: fire until the title is there, then fire once more
         e = time.time() + 60
         while time.time() < e and self.peek(0xd018)[0] & 0xfe == 0x20: self.joy(16); time.sleep(.2); self.joy(0); time.sleep(.3)      # until the loading picture
-        while time.time() < e and self.peek(L['intitle'])[0] != 2: time.sleep(.1)
+        while time.time() < e and self.peek(L['intitle'])[0] != 2:                       # the churchyard, perhaps with a name to write and save
+            if self.peek(L['intitle'])[0] == 0 and self.peek(0xdd00)[0] & 3 == 2 and self.peek(0x5c00 + 22 * 40)[0] == 0x10: self.joy(16); time.sleep(.15); self.joy(0)
+            time.sleep(.4)
         print('ok  ' if self.peek(L['intitle'])[0] == 2 else 'MISS', 'back to the title', flush=True); time.sleep(.6); self.joy(16); time.sleep(.3); self.joy(0)
     def poke(self, a, data, bank=0):
         self.cmd(0x02, struct.pack('<BHHBH', 0, a, a + len(data) - 1, 0, bank) + bytes(data)); self.resume()

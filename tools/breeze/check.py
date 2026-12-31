@@ -3,7 +3,7 @@ import librosa,sys
 y,sr=librosa.load(sys.argv[1] if len(sys.argv)>1 else 'sid.wav',sr=22050); o,_=librosa.load('tonal.wav',sr=22050); bb,_=librosa.load(D+'bass.wav',sr=22050); o=o+bb
 i=np.where(abs(y)>.02)[0][0]/sr; print('starts',round(i,2),'len',round(len(y)/sr,1),'peak',abs(y).max().round(2))
 h=512; F=985248/(63*312)
-import re; m=re.search(r'p_dur(.*?)p_lead',open('/home/ulf/c64dev/amigo/src/breeze.inc').read(),re.S)[1]; du=[int(x) for x in re.findall(r'\d+',m)]
+import re; m=re.search(r'p_dur(.*?)p_lead',open('src/breeze.inc').read(),re.S)[1]; du=[int(x) for x in re.findall(r'\d+',m)]
 TB=np.concatenate([[0],np.cumsum(du)])[::2]/F; TA=np.load('pulses.npy')[1:]; n=min(len(TB),len(TA))-3       # the pulses in the C64 and in the recording
 CO=librosa.feature.chroma_cqt(y=o,sr=sr,hop_length=h); CS=librosa.feature.chroma_cqt(y=y,sr=sr,hop_length=h)
 def st(C,t0,p): 

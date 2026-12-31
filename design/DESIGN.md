@@ -265,6 +265,17 @@ Groups 12-16 (files gc-gg, conservatory gh). Shared by them: tools/newlev.py (bl
 - Food cellar: the ghost peeps out of its bottle, is back after two seconds, and waits in sight when it is the last one. Test play56.
 - Bones count past 99 (bone1 in main.asm: the first digit takes the place of the x). room keeps the whole top line, also COWARD.
 
+## v0.26 (2026-12-31): game over in the churchyard, a list of the best scores on the disk (TG 21315-21332)
+- Game over: the big letters, then "REST IN PIECES" on the loading picture and the file "go": title/ending.asm assembled with OVER=1. Picture and skeleton: tools/skeleton.py. The skeleton is drawn from a list
+  of angles, four frames of 12 x 14 cells are stored, four more are mirrored by the program; a step on every quarter note (table dance).
+- Tune: Danse macabre, Saint-Saens 1874 (tools/danse.py), own setting for src/tracks.asm; TR_INS adds note 253 = change instrument. Call of the violin, the bones, the violin, bones an octave up, 68 s.
+- Both the ending and the game over go to the title (present in main.asm). Both write names into the list.
+- The list: five places at $0340, file "hi" (title/hsfile.asm, 1 block). Saved with S0:HI and the KERNAL's SAVE, the drive's answer is read afterwards. On a write protected disk nothing happens and the game goes on.
+  It is read the first time the title is shown. H at the title shows it: title/hiscore.asm at $ae00, behind the help page in "ti".
+- The disk has 2 blocks left. main ends at $36ca of $3700.
+- Tests: play57 (churchyard, name, saved), play58 (H and SPACE at the title), play59 (the same as 57 on a protected disk, RO=1), play60 (started from a disk with a saved name, then the ending). Film: tools/record.py over
+  (labels.txt with o_frame out of build/over.txt).
+
 ## Later (not now, Ulf TG 20940, 2026-12-28)
 - An indie release on cartridge (EasyFlash, 1 MB; the game is about 160 kB): another loader in place of src/fastload.asm, all tests again. With 2-3 Amigo demos on the same cartridge.
 - Not tried yet on a real 1541 drive, only in VICE (true drive emulation) and on a C64 Ultimate.

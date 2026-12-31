@@ -291,6 +291,7 @@ n_spr   !pet "sp"
 n_lev   !pet "g1"
 n_title !pet "ti"
 n_end   !pet "en"
+n_over  !pet "go"
 group   !byte 0
 
 ; everything dark and quiet, then the next level file
@@ -388,12 +389,9 @@ nextlevel
         lda level
         cmp #NLEVELS+1
         bcc +
-        lda #18                 ; that was the last one: the ending
-        jsr showload
-        lda #<n_end
-        jsr load
-        jsr $8000
-        jmp restart
+        ldx #<n_end             ; that was the last one: the ending
+        lda #18
+        jmp present
 +       jsr loadlevel
         ldx #19
 -       lda hud,x
@@ -453,28 +451,25 @@ gameover
         bpl -
         lda #4
         jsr startsfx
-        lda #0
-        sta s_on
-        sta l_on
-        ldx #T_OVER             ; long enough to be seen by somebody who barks all the time, then fire
+        ldx #T_OVER             ; big letters, then the churchyard, title/ending.asm
         ldy #16
-        lda #150
+        lda #110
         jsr big
--       jsr oneframe
-        jsr readjoy
-        lda joyold
-        eor #$ff
-        and joy
-        and #$10
-        beq -
-        jsr bigoff              ; back to the title. The sprites and the code of the levels are loaded again after that
-        sei
+        jsr bigoff
+        ldx #<n_over
+        lda #20
+; a picture of its own ($8000), then back to the title. The sprites and the code of the levels are loaded again after that
+present stx .pn+1
+        jsr showload
         lda #0
         sta sfx
         sta ovlon
         sta $d404
         sta $d40b
         sta $d412
+.pn     lda #0
+        jsr load
+        jsr $8000
         lda #19
         jsr showload
         jsr title
@@ -2211,7 +2206,7 @@ keep    !fill 18,0
         !zone z_screens {
         !source "src/screens.asm"
         }
-        !if >n_spr != >(n_end+1) { !error "names on two pages" }
+        !if >n_spr != >(n_over+1) { !error "names on two pages" }
 mainend
         !if * > LV { !error "too long" }
         * = $4c00               ; between the level and the sprites: loaded with the sprites, see build.sh

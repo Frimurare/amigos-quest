@@ -627,6 +627,13 @@ def kingall():
     say('small rat', S().left); rest(30); b.go(60); hop(60); b.go(46); b.go(72); hop(88); say('balcony', S().left); b.go(72); hop(72); b.go(214); hop(214); say('up', S().left); b.go(240); b.until(lambda: S().g, 90); b.go(246)
     say('DONE', 'left', S().left); rest(150); v.end()
 
+def over():                               # the churchyard: labels.txt with o_frame out of build/over.txt
+    v.poke(L['lives'], [1]); v.poke(0x17, [1]); v.poke(0x4800+14, [27, 27, 34, 28, 27, 27]); v.poke(0x4d, [18]) if 0 else None
+    while v.peek(0x4800, 4) != bytes([7, 1, 13, 5]): v.poke(0x16, [0]); d = v.peek(0x20)[0]; v.poke(0x0a, [d, 0]); v.poke(0x0d, [163]); time.sleep(.1)
+    v.poke(0x4d, [18]); wait(lambda: v.peek(0x5c00+22*40)[0] == 0x10 and v.peek(0xd011)[0] & 0x30 == 0x30 and v.peek(0xdd00)[0] & 3 == 2); L['sound'] = L['o_frame']; v.begin(); v.frame(420)
+    for c in 'ULF': v.pokes((0x0277, [ord(c)]), (0xc6, [1])); v.frame(25)
+    v.frame(1500); v.end()
+
 try:
     wait(lambda: v.peek(L['intitle'])[0] == 2); time.sleep(.6); v.joy(16); time.sleep(.3); v.joy(0)
     wait(lambda: S().h == 3 and S().left == 5 and v.peek(0xd011)[0] & 0x10); time.sleep(2)
