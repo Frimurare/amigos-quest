@@ -52,6 +52,10 @@ binit   lda #1
 -       sta b_vars,x
         dex
         bpl -
+        lda bfound+2            ; every bonus room once in a game, a lost life does not open it again
+        beq +
+        inc used
++       lda #0
         sta s7_exp
         lda nitems
         clc
@@ -834,14 +838,8 @@ inside  ldx #NDOORS-1
         bcs .in
         inc dbone,x
         jsr drawdoor
-        inc SCREEN+27           ; two digits
-        lda SCREEN+27
-        cmp #DIGIT0+10
-        bcc +
-        lda #DIGIT0
-        sta SCREEN+27
-        inc SCREEN+26
-+       ldy #3
+        jsr bone1
+        ldy #3
         lda #1
         jsr score
         lda #3

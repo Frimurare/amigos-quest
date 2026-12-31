@@ -211,23 +211,23 @@ room    lda #$0b
         sta s_on
         sta l_on
         sta $d015
-        ldx #21
--       lda SCREEN+6,x
+        ldx #27
+-       lda SCREEN,x  
         sta hudy,x
         dex
         bpl -
         lda #>LV
         jsr blob
-        ldx #21
+        ldx #27
 -       lda hudy,x
-        sta SCREEN+6,x
+        sta SCREEN,x  
         dex
         bpl -
         jsr colours
         lda #$1b
         sta $d011
         rts
-hudy    !fill 22,0
+hudy    !fill 28,0             ; the whole line, also COWARD
 
 ; the seconds, 3 x 5 cells at column 18, row 3: only the colours change
 digit   ldx csec

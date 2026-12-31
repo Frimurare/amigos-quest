@@ -410,10 +410,13 @@ ghost   ldx #GHOST
         bne .rg
         inc os,x
 .rg     rts
-.home   lda yl                  ; comes when he is up there
+.home   lda left                ; the last one: it shows itself wherever he is
+        cmp #1
+        beq +
+        lda yl                  ; comes when he is up there
         cmp #70
         bcs .rg
-        lda clock
++       lda clock
         and #1
         bne .rg
         dec ot,x
@@ -445,12 +448,18 @@ ghost   ldx #GHOST
         bcs .rg
         lda #0
         sta os,x
-        lda #150
+        lda #50                 ; two seconds
         sta ot,x
         rts
 .about  lda yl
         cmp #100
-        bcs .leave
+        bcc +
+        lda left                ; he has gone down: home, but the last one waits for him
+        cmp #1
+        bne .leave
+        sta tx
+        rts
++
         jsr fromhim             ; od = the side it is on
         lda od,x
         cmp dir
@@ -545,8 +554,20 @@ vdraw   jsr vblack
         jsr vspr
 +       ldx #GHOST
         ldy os,x
-        beq .rv
-        cpy #4
+        bne +
+        lda clock               ; at home: it peeps out of its bottle now and then, so that everybody sees who lives there
+        and #127
+        cmp #45
+        bcs .rv
+        lda #HOMEX
+        sta ox,x
+        lda #HOMEY+4
+        sta oy,x
+        lda #0
+        sta oxh,x
+        sta od,x
+        sta tx
++       cpy #4
         beq .rv
         cpy #3
         bne +

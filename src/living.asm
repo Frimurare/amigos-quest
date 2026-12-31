@@ -57,6 +57,10 @@ vinit   lda #1
 -       sta v_vars,x
         dex
         bpl -
+        lda bfound+3            ; every bonus room once in a game, a lost life does not open it again
+        beq +
+        inc used
++
         lda nitems
         clc
         adc #NRATS

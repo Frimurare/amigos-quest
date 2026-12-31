@@ -259,6 +259,12 @@ Groups 12-16 (files gc-gg, conservatory gh). Shared by them: tools/newlev.py (bl
 - Five lives (TG 20925): everybody should be able to play it through. The ending tells how many of the 4 bonus levels he has found (bfound in src/main.asm, set when lv_kind is 7, 10, 12 or 14; emptied by newgame), test play52.
 - Ulf wants to release it at 00:01 on 2027-01-01 (TG 20926).
 
+## v0.25 (2026-12-31): after Ulf's play through of all levels (TG 21303-21314)
+- Level 10: the fish swims between the grating and the rock. tools/level.py swim() stops the build when a fish or a bacterium patrols through rock.
+- Each bonus room once per game (bfound decides, also after a lost life). Tests play54, play55.
+- Food cellar: the ghost peeps out of its bottle, is back after two seconds, and waits in sight when it is the last one. Test play56.
+- Bones count past 99 (bone1 in main.asm: the first digit takes the place of the x). room keeps the whole top line, also COWARD.
+
 ## Later (not now, Ulf TG 20940, 2026-12-28)
 - An indie release on cartridge (EasyFlash, 1 MB; the game is about 160 kB): another loader in place of src/fastload.asm, all tests again. With 2-3 Amigo demos on the same cartridge.
 - Not tried yet on a real 1541 drive, only in VICE (true drive emulation) and on a C64 Ultimate.

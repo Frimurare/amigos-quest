@@ -440,6 +440,8 @@ die     ldx #T_COW              ; the cheat of the title: they never run out
         sta SCREEN+26
         lda atstart+7
         sta SCREEN+27
+        lda atstart+8
+        sta SCREEN+25
         jmp newlife
 gameover
         ldx #11
@@ -709,6 +711,22 @@ T_LIVES = *-b_text
 T_LIFE  = *-b_text
         !byte 0,DIGIT0+1,0,12,9,6,5,0
 T_COW   = *-b_text
+XCHAR   = DIGIT0+11             ; the x in front of the bones
+bone1   inc SCREEN+27           ; one bone more: two digits, from 100 on the first one takes the place of the x
+        lda SCREEN+27
+        cmp #DIGIT0+10
+        bcc +
+        lda #DIGIT0
+        sta SCREEN+27
+        inc SCREEN+26
+        lda SCREEN+26
+        cmp #DIGIT0+10
+        bcc +
+        lda #DIGIT0
+        sta SCREEN+26
+        lda #DIGIT0+1
+        sta SCREEN+25
++       rts
 t_cow   !byte 0,3,15,23,1,18,4,0
 cheat   !byte 0                 ; CANDY on the title
 oneframe
@@ -720,7 +738,7 @@ t_over  !byte 7,1,13,5,0,15,22,5,18,0,0,0      ; GAME OVER
 lives   !byte 0
 b_kind  !byte 7,10,12,14        ; the chimney, the drum, the river, the moon
 bfound  !fill 4,0               ; not 0 = has been there
-atstart !fill 8,0
+atstart !fill 9,0
 
 newgame lda #LIVES
         sta lives
@@ -736,6 +754,8 @@ newgame lda #LIVES
         bpl -
         sta SCREEN+26
         sta SCREEN+27
+        lda #XCHAR
+        sta SCREEN+25
 newlife lda #3
         sta hearts
         lda #HEART
@@ -763,6 +783,8 @@ startlevel
         sta atstart+6
         lda SCREEN+27
         sta atstart+7
+        lda SCREEN+25
+        sta atstart+8
         ldx #0
         stx won
         stx bedtime
@@ -1542,14 +1564,7 @@ items   ldx nitems
         lda #2
         jsr score
         jmp .snd
-.bone   inc SCREEN+27           ; two digits
-        lda SCREEN+27
-        cmp #DIGIT0+10
-        bcc +
-        lda #DIGIT0
-        sta SCREEN+27
-        inc SCREEN+26
-+
+.bone   jsr bone1
         ldy #3
         lda #1
         jsr score

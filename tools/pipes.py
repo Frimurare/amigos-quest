@@ -91,7 +91,7 @@ g.stream(5,1,24); g.stream(12,11,24); g.stream(20,11,35)
 g.way_out(38,18,22,'left')
 g.L.bone(14,4,DG); g.L.bone(34,12,DG); g.L.bone(6,16,DG); g.L.bone(22,21,DG)
 g.L.fish(190,35,70,210,B,150,0); g.L.fish(60,91,48,240,B,170,0)
-g.L.guest=3; g.L.mux=170; g.L.slots=[2,4,8,10]; g.L.guests=[(80,144,76,170,15),(284,145,196,284,15)]     # bacteria in the lowest pipe
+g.L.guest=3; g.L.mux=170; g.L.slots=[2,4,8,10]; g.L.guests=[(80,144,76,170,15),(280,145,196,280,15)]     # bacteria in the lowest pipe
 g.finish(10,7)
 # ---------------------------------------------------------------- level 8: up and down the pipes
 g=Water(9,'pipes2',C,LG,'pipe',8)
@@ -102,7 +102,7 @@ g.stream(5,12,18); g.stream(20,22,27)
 g.way_out(38,3,7,'left')
 g.L.bone(8,12,DG); g.L.bone(14,3,DG); g.L.bone(23,12,DG); g.L.bone(25,21,DG); g.L.bone(29,12,DG)
 g.L.fish(120,35,50,156,B,180,0); g.L.fish(190,155,138,244,B,190,0)
-g.L.guest=3; g.L.mux=150; g.L.slots=[2,10,8,4]; g.L.guests=[(226,111,223,251,7),(150,62,135,163,7)]     # one in each shaft
+g.L.guest=3; g.L.mux=150; g.L.slots=[2,10,8,4]; g.L.guests=[(226,111,224,248,7),(150,62,136,160,7)]     # one in each shaft
 g.finish(4,22)
 # ---------------------------------------------------------------- level 9: the crab
 g=Water(10,'crab',G,N,'marble',9)
@@ -115,5 +115,5 @@ for c,o in ((18,0),(19,1),(20,0),(21,1)): g.column(c,12,21,RA,o)
 g.jet(18,22,4); g.column(5,15,21,RB); g.column(34,15,21,RB,1); g.jet(5,22); g.jet(34,22)
 g.way_out(19,3,4,'below')
 g.L.bone(4,10,DG); g.L.bone(33,10,DG); g.L.bone(9,5,DG); g.L.bone(28,5,DG)
-g.L.crab(200,163,18,278,8); g.L.fish(60,58,24,270,14,150,7)
+g.L.crab(200,163,18,278,8); g.L.fish(60,42,24,270,14,150,7)     # between the grating and the rock
 g.finish(20,6)

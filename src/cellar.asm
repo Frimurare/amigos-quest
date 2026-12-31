@@ -63,6 +63,10 @@ cinit   lda #1
 -       sta c_vars,x
         dex
         bpl -
+        lda bfound+1            ; every bonus room once in a game, a lost life does not open it again
+        beq +
+        inc used
++
         lda nitems
         ldx lv_kind
         cpx #9

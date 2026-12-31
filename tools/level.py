@@ -25,6 +25,14 @@ class Level:
         for i,h in enumerate('AB'): s.mice.append((x+24*i,row*8-21,lo+24*i,hi+24*i)); s.foes.append(('RAT%s1'%h,9,0,215,0))
     def thing(s,col,row,art,key,kind): s.keep(col,row); s.p.art(col*8,row*8,art,key); s.items.append((col,row,kind,12))
     def crab(s,x,y,lo,hi,lives): s.mice.append((x,y,lo,hi)); s.foes.append(('CRAB1',R,lives,128,0))
+    def swim(s):                         # nobody that swims to and fro may go through the rock (attribute 3)
+        if not s.water: return
+        bob=[0,1,2,4,6,8,9,10,10,9,8,6,4,2,1,0]
+        who=[(m,f[4]) for m,f in zip(s.mice,s.foes) if f[0]=='FISH1']+[(g[:4],g[4]) for g in s.guests if s.guest==3]
+        for (x,y,lo,hi),b in who:
+            for dy in {bob[i&b] for i in range(16)}:
+                for row in range((y+dy+5)//8,(y+dy+16)//8+1):
+                    for c in range(lo//8,(hi+23)//8+1): assert s.attr[row*40+c]!=3,(s.name,'swims through the rock',(x,y,lo,hi),c,row)
     def write(s,room,floor,start):       # room, floor = d021,d022,d023; start = x, row
         chars,scr,col,bad=s.p.convert(list(font.CHARS)+s.ring)
         s.p.image().resize((960,600),0).save(f'../build/{s.name}.png')
@@ -41,6 +49,7 @@ class Level:
             z=bytes(sum(m[x]<<(6-2*i) for i,x in enumerate(r)) for r in t)
             if z not in chars: chars.append(z)
             bc.append(chars.index(z)); bk.append(8|f)
+        s.swim()
         print(s.name,len(chars),'chars',len(bad),'bad cells'); [print(' ',b) for b in bad[:30]]
         assert not bad and len(chars)<=256 and len(s.mice)==2 and len(s.items)<=6
         q=lambda f:[f(m) for m in s.mice]

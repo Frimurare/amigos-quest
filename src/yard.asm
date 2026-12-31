@@ -47,6 +47,13 @@ yinit   lda #1
 -       sta y_vars,x
         dex
         bpl -
+        ldy lv_kind             ; the roof
+        cpy #6
+        bne +
+        lda bfound+0            ; every bonus room once in a game, a lost life does not open it again
+        beq +
+        inc used
++
         lda lv_kind
         cmp #4
         bne .crows
@@ -115,6 +122,7 @@ ocool   !byte 0,0,0
 oacc    !byte 0,0,0
 ovisit  !byte 0
 used    !byte 0                 ; been down the chimney
+lid     !byte 0                 ; there is a lid of smoke on it
 csec    !byte 0                 ; the bonus room: seconds and frames left, 255 = on the way up
 cfrm    !byte 0
 cx_     !byte 0
@@ -874,7 +882,27 @@ chimney lda used
         jsr startsfx
         jmp digit
 .chr    rts
-.smokes lda clock               ; it smokes for good now
+.smokes lda lid
+        bne .puffs
+        inc lid
+        ldy #23                 ; a lid of smoke
+-       lda #1
+        sta ATTR+5*40,y
+        ldx #1
+        txa
+        sta $d800+2*40,y
+        sta $d800+3*40,y
+        sta $d800+4*40,y
+        lda lv_ring
+        sta SCREEN+2*40,y
+        sta SCREEN+4*40,y
+        clc
+        adc #1
+        sta SCREEN+3*40,y
+        iny
+        cpy #27
+        bne -
+.puffs  lda clock               ; it smokes for good now
         and #1
         bne .chr
         jsr ringptr
@@ -949,24 +977,7 @@ bonus7  jsr things
         beq +
         jsr erase
 +       dex
-        bpl -
-        ldy #23                 ; a lid of smoke
--       lda #1
-        sta ATTR+5*40,y
-        ldx #1
-        txa
-        sta $d800+2*40,y
-        sta $d800+3*40,y
-        sta $d800+4*40,y
-        lda lv_ring
-        sta SCREEN+2*40,y
-        sta SCREEN+4*40,y
-        clc
-        adc #1
-        sta SCREEN+3*40,y
-        iny
-        cpy #27
-        bne -
+        bpl -                   ; chimney puts the lid of smoke on
         lda #188
         sta xl
         lda #18
