@@ -265,7 +265,7 @@ Groups 12-16 (files gc-gg, conservatory gh). Shared by them: tools/newlev.py (bl
 - Food cellar: the ghost peeps out of its bottle, is back after two seconds, and waits in sight when it is the last one. Test play56.
 - Bones count past 99 (bone1 in main.asm: the first digit takes the place of the x). room keeps the whole top line, also COWARD.
 
-## v0.26 (2026-12-31): game over in the churchyard, a list of the best scores on the disk (TG 21315-21332)
+## v1.0 (2026-12-31, tested as v0.26): game over in the churchyard, a list of the best scores on the disk (TG 21315-21332)
 - Game over: the big letters, then "REST IN PIECES" on the loading picture and the file "go": title/ending.asm assembled with OVER=1. Picture and skeleton: tools/skeleton.py. The skeleton is drawn from a list
   of angles, four frames of 12 x 14 cells are stored, four more are mirrored by the program; a step on every quarter note (table dance).
 - Tune: Danse macabre, Saint-Saens 1874 (tools/danse.py), own setting for src/tracks.asm; TR_INS adds note 253 = change instrument. Call of the violin, the bones, the violin, bones an octave up, 68 s.
