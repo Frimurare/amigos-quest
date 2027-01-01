@@ -54,11 +54,14 @@ if __name__=='__main__':
         if g==YARD: f+=['l14b','yard','yard_spr']      # the chimney, the program and the sprites, see src/yard.asm
         elif g==CELL: f+=['l15b','cellar','cell_spr','cellar2']   # the drum, src/cellar.asm
         elif g==BED: f+=['l17b','bed','bed_spr','bed2']     # the painting, src/bed.asm
-        elif g==LIV: f+=['l18b','liv','liv_spr']     # the moon, src/living.asm
+        elif g==LIV: f+=['l18b','liv','liv_spr','paws']     # the moon, src/living.asm
         elif g==AQ: f+=['aqua','aqua_spr','aqua2']     # src/aqua.asm
-        elif g==ROB: f+=['rob','rob_spr']     # src/robot.asm
-        elif g in NEW: f+=([TWO[g]] if g in TWO else [])+[NEW[g],NEW[g]+'_spr']
-        elif g==OFF: f+=['off','off_spr']     # src/office.asm
+        elif g==2: f+=['paws']     # src/paws.asm for the garages, place 6
+        elif g==3: f+=['doom','paws']     # src/doom.asm for the crab, place 10, src/paws.asm for the pipes, 12
+        elif g==4: f+=['dash']     # src/dash.asm for the snow, place 2
+        elif g==ROB: f+=['rob','rob_spr','dash']     # src/robot.asm
+        elif g in NEW: f+=([TWO[g]] if g in TWO else [])+[NEW[g],NEW[g]+'_spr']+(['paws'] if g in (12,14) else [])
+        elif g==OFF: f+=['off','off_spr','paws']     # src/office.asm
         elif sys.argv[1:]==['yard']: continue
         head=b''; body=b''
         for n in f:
@@ -75,7 +78,7 @@ if __name__=='__main__':
     o='; made by tools/pack.py\n'+line('lf',[v for c in A for v in font.glyph(c)])
     o+=line('t_text',[A.index(c) for t in T for c in t.center(20)])
     o+=line('l_grp',[g for g,ls in enumerate(GROUPS,1) for _ in ls])+line('l_idx',[i*2 for ls in GROUPS for i in range(len(ls))])+line('l_code',[{YARD:8,CELL:6,BED:4,LIV:4,OFF:2,AQ:6,ROB:2,**{k:4 if k in TWO else 2 for k in NEW}}.get(g,0) for g in range(1,len(GROUPS)+1)])
-    sec=[(len(open(f'{B}g{NAME(g)}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sprites.bin','rb').read())+253)//254
+    sec=[(len(open(f'{B}g{NAME(g)}.bin','rb').read())+253)//254 for g in range(1,len(GROUPS)+1)]; sec[0]+=(len(open(B+'sp.bin','rb').read())+253)//254
     o+=line('t_add',[min(255,-(-12*256//x)) for x in sec+[50,54,30]])        # the ending and the game over, built later, between them the title
     o+=line('c_text',[A.index(c) for t in ('INFINITE LIVES ACTIVATED','YOU COWARD') for c in t.center(24)])
     from level import BONE

@@ -27,7 +27,7 @@ CATWAIT = 1500                  ; frames between two visits
 DROWS   = 18
 DROW0   = 5
 STUN    = 170
-ANGRY   = 4                     ; the crab: when so many hits are left
+ANGRY   = 3                     ; the crab: when so many hits are left
 WASPLOW = 118                   ; its sprites are used again below
 
 gx      !fill 2,0
@@ -1108,7 +1108,7 @@ drawguests
 .ahead  !byte 24+5,24-5
 
 ; ---------------------------------------------------------------- the angry crab swims after Amigo, through everything but walls
-rage    !byte 0,250,230,212,196 ; speed / 256 by hits left
+rage    !byte 0,230,212,196     ; speed / 256 by hits left
 chase   lda clock               ; orange with anger, yellow flashes
         and #14
         cmp #1

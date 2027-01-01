@@ -12,7 +12,7 @@ SRC={'cellmain':('src/cellar.asm','src/ylib.asm','src/night.asm','build/hot.inc'
      'kingmain':('src/king.asm','src/ylib.asm','src/vlib.asm','build/king_tiles.inc','build/king_frames.inc', 'src/tracks.asm', 'build/tune_king.inc', 'build/tune_song.inc'),
      'aquamain':('src/aqua.asm','src/ylib.asm','src/aquatune.asm','build/aquatune.inc','build/aqua_tiles.inc','build/aqua_frames.inc')}
 for name,files in SRC.items():
-    own={'i','r','c'}        # loop counters
+    own={'i','r','c','TR_INS'}        # loop counters
     for f in files: own|=set(re.findall(r'^([A-Za-z_]\w*)',open(f).read(),re.M))
     o=''
     for m in re.finditer(r'^\s*(\w+)\s*=\s*(\S+)',open('build/labels.txt').read(),re.M):

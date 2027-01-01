@@ -23,6 +23,7 @@ TVR     = 9
 
 P_ROOM  = 0                     ; places in the list at PACKED
 P_MOON  = 2
+P_PAWS  = 8
 P_SPR   = 6
 
 vload   lda #>YSPR
@@ -40,7 +41,8 @@ vleave  lda #0
         jmp copy9
 vminit  lda #0                  ; the usual tune, a waltz on the moon
         sta onmoon
-        jmp minit2
+pawson  ldy #P_PAWS
+        jmp piniy
 vmusic  lda onmoon
         bne +
         jmp music2
@@ -808,7 +810,7 @@ inmoon  jsr things
         sta pgr
         rts
 .home   sei
-        jsr minit2
+        jsr pawson
         lda #0
         sta onmoon
         sta $d404

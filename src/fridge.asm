@@ -16,7 +16,7 @@ SPLAT   = 4
         jmp vinit
         jmp vframe
         jmp vdraw
-        jmp minit2
+        jmp pinit
         jmp music2
 P_SPR   = 4                     ; place in the list at PACKED
 

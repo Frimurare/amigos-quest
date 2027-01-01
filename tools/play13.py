@@ -119,5 +119,5 @@ for tx,ty,name in ((30,40,'top left'),(270,40,'top right'),(150,100,'under the r
         time.sleep(.05)
     print('chases to',name,'reached' if d<14 else 'NOT REACHED',round(time.time()-a,1),'s',tr[0],tr[-1],flush=True)
 for q in range(3): v.poke(0x17,[3]); v.poke(0x16,[0]); place(60+80*q,120); time.sleep(.05); shot('c%d'%(1+q))
-for _ in range(4): hit(); print('lives',v.peek(HP)[0],st()['mg'],'left',st()['left'],flush=True); time.sleep(1.4)
+for _ in range(3): hit(); print("lives",v.peek(HP)[0],st()["mg"],"left",st()['left'],flush=True); time.sleep(1.4)
 print('crab gone',st()['mg'])

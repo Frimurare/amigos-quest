@@ -1,26 +1,6 @@
-; ---------------------------------------------------------------- music player, called by the raster interrupt
+; ---------------------------------------------------------------- the player of Doggy Dash, called by the raster interrupt, see src/dash.asm
 STEPLEN = 5
-z_lead  = $34                   ; pointer
-z_step  = $36                   ; frames left of the step
-z_s16   = $37                   ; step in the bar 0-15
-z_bar   = $38
-z_dur   = $39                   ; steps left of the lead note
-z_lnote = $3a
-z_lage  = $3b                   ; frames since the note began
-z_pw    = $3c
-z_v3    = $3d                   ; drum on voice 3
-z_v3age = $3e
-z_arp   = $3f
-z_root  = $40
-z_c     = $41                   ; three chord notes
-
-music_init
-        lda lv_kind             ; the backyard has its own tune
-        cmp #4
-        bcc +
-        jmp OVL+15
-+
-minit2  lda #<m_lead            ; the usual tune, also for the laundry room
+dinit   lda #<m_lead
         sta z_lead
         lda #>m_lead
         sta z_lead+1
@@ -33,12 +13,7 @@ minit2  lda #<m_lead            ; the usual tune, also for the laundry room
         sta z_bar
         rts
 
-music   lda lv_kind
-        cmp #4
-        bcc +
-        jmp OVL+18
-+
-music2  inc z_lage
+dplay   inc z_lage
         inc z_v3age
         dec z_step
         beq .newstep

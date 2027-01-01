@@ -115,5 +115,5 @@ for c,o in ((18,0),(19,1),(20,0),(21,1)): g.column(c,12,21,RA,o)
 g.jet(18,22,4); g.column(5,15,21,RB); g.column(34,15,21,RB,1); g.jet(5,22); g.jet(34,22)
 g.way_out(19,3,4,'below')
 g.L.bone(4,10,DG); g.L.bone(33,10,DG); g.L.bone(9,5,DG); g.L.bone(28,5,DG)
-g.L.crab(200,163,18,278,8); g.L.fish(60,42,24,270,14,150,7)     # between the grating and the rock
+g.L.crab(200,163,18,278,7); g.L.fish(60,42,24,270,14,150,7)     # between the grating and the rock
 g.finish(20,6)

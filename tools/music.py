@@ -33,7 +33,8 @@ if __name__=='__main__':
     L=[]
     for c,s,d in SONG: 
         for m,n in lead(s): L+=[255 if m is None else m-24,n]
-    o='; made by tools/music.py\n'+line('nlo',[x&255 for x in f])+line('nhi',[x>>8 for x in f])
+    open('../build/freq.inc','w').write('; made by tools/music.py\n'+line('nlo',[x&255 for x in f])+line('nhi',[x>>8 for x in f]))
+    o='; made by tools/music.py\n'
     o+=line('m_lead',L+[254])+line('m_chord',[names.index(c) for c,_,_ in SONG])+line('m_fill',[d*16 for *_,d in SONG])
     o+=line('c_root',[midi(CH[n][0])-24 for n in names])
     for k in range(3): o+=line(f'c_n{k}',[midi(CH[n][1][k])-24 for n in names])

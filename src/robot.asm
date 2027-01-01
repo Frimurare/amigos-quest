@@ -22,10 +22,11 @@ NBONE   = 3
         jmp vinit
         jmp vframe
         jmp vdraw
-        jmp minit2
-        jmp music2
+        jmp rinit
+        jmp DASH+3
 
 P_SPR   = 4                     ; place in the list at PACKED
+P_RDASH = 6
 ROB     = 2                     ; the objects: 0 and 1 dust rats, the robot, the sock or the bone
 THG     = 3
 
@@ -35,6 +36,8 @@ vload   lda #>YSPR
         ldy #P_SPR
         lda #>YSPR
         jmp blob
+rinit   ldy #P_RDASH
+        jmp dashon
 vleave  lda #0
         sta $d027
         sta $d029

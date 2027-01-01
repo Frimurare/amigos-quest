@@ -167,8 +167,8 @@ lift    ldy ls,x
         sta ls,x
         lda #190
         sta lt,x
-        lda #T_li0
-        bne .neck
+        lda #T_li0              ; 0: no branch here
+        jmp .neck
 ; the topmost piece of the foam of bottle x
 piece   lda lh,x
         jsr row

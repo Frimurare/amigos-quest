@@ -111,8 +111,14 @@ restart ldx #255
         ldx #$31                ; after the ending the name is that of the last group
         stx n_lev+1
         jsr showload
-        lda #<n_spr
+        lda #<n_spr             ; packed
         jsr load
+        ldx #3
+-       lda spr_at,x
+        sta u_src,x
+        dex
+        bpl -
+        jsr unpack
         lda #<n_lev
         jsr load
         jsr loadlevel
@@ -293,6 +299,7 @@ n_title !pet "ti"
 n_end   !pet "en"
 n_over  !pet "go"
 group   !byte 0
+spr_at  !byte 0,$90,0,$4c           ; from, to
 
 ; everything dark and quiet, then the next level file
 loadlevel
@@ -2039,7 +2046,7 @@ msbbit  ldy lv_slot,x
 
         !source "src/sfx.asm"
 
-        !source "src/music.asm"
+        !source "src/tunes.asm"
 
 ; ---------------------------------------------------------------- raster interrupts
 irq_bottom                      ; line 251: score line colours, sprites

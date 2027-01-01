@@ -279,3 +279,13 @@ Groups 12-16 (files gc-gg, conservatory gh). Shared by them: tools/newlev.py (bl
 ## Later (not now, Ulf TG 20940, 2026-12-28)
 - An indie release on cartridge (EasyFlash, 1 MB; the game is about 160 kB): another loader in place of src/fastload.asm, all tests again. With 2-3 Amigo demos on the same cartridge.
 - Not tried yet on a real 1541 drive, only in VICE (true drive emulation) and on a C64 Ultimate.
+
+## v1.1 (2027-01-01): more tunes, after the review by Louie from Australia
+- He found the usual tune too much for this kind of game and liked the soft one of level 12. Doggy Dash is now only in the snow (11) and with the robot (23).
+- New, made for the game, all for src/tracks.asm (now a part of the main program): Amigo's Stroll (tools/stroll.py) 1, 2, 6, 7, 15, 29; Paws in the Dark (tools/paws.py) 3-5, 8, 9, 18, 19, 24, 26;
+  The Claws of Fate (tools/doom.py), a dark choir, for the crab (10). src/tunes.asm chooses. Notes of the last two and the player of Doggy Dash (src/dash.asm) are packed with their levels and unpacked to $c900.
+- The crab takes 7 farts, angry for the last 3; the fastest round is gone.
+- The file sp is packed (4918 bytes, was 12800), loaded at $9000: 18 blocks free, and it loads faster.
+- Listening: title/tune4.asm, -DPAWS=1 or -DDOOM=1. Tests play61, play62: every level has its tune. Film: tools/record.py crab.
+- Food cellar: when the foam had sunk the neck of the bottle was drawn with `lda #T_li0 / bne`, T_li0 = 0, so it fell through into `piece` with height 0 and wrote two bytes outside the screen. In v1.0 they landed at $f705,
+  harmless; in v1.1 in the program. Now a jmp. Found by play49 and play56.

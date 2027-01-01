@@ -117,6 +117,17 @@ def spa():
         v.frame()
         if P('swim'): break
     rest(35); swim(32, 108); swim(80, 90, 60); tap(18, 5, 45); swim(168, 84); swim(210, 110, 70); tap(18, 5, 40); swim(256, 84); rest(30); v.end()
+def crab():                                # the crab at the last jet, with its choir; keeps near it and farts
+    to(10, 20); v.begin(); v.joy(8)
+    for _ in range(1150):
+        s = S(); m = v.peek(0x20, 6); cx = m[0] + 256 * m[2]; cy = m[4]
+        if v.peek(L['mgone'])[0] if 'mgone' in L else v.peek(0x2a)[0]: break
+        tx = max(20, min(280, cx + (34 if s.x > cx else -34))); ty = cy - 10; k = v.frames
+        near = abs(s.x - cx) < 46 and abs(s.y - cy) < 26 and v.peek(0x48)[0] == 0
+        if near: v.joy(4 if s.x < cx else 8); v.frame(3); v.joy(18); v.frame(5); v.joy(0); v.frame(6); continue
+        b = 8 if s.x < tx - 4 else 4 if s.x > tx + 4 else 0
+        v.joy(b | (16 if s.y > ty and k % 12 < 4 else 0)); v.frame()
+    rest(60); say('crab', P('hp')); v.end()
 
 LF = {'ser': 'srv.txt', 'bir': 'birch.txt', 'fri': 'frid.txt', 'foo': 'food.txt', 'kin': 'king.txt'}[scene[:3]] if scene[:3] in ('ser', 'bir', 'fri', 'foo', 'kin') else 'rob.txt' if scene.startswith('robot') else 'aqua.txt' if scene.startswith('aqua') else 'bed.txt' if scene.startswith('bed') else 'liv.txt' if scene.startswith('liv') else 'cellar.txt'
 C = {m.group(1): int(m.group(2), 16) for m in (re.match(r'\s*(\S+)\s*=\s*\$([0-9a-fA-F]+)', l) for l in open(LF)) if m} if os.path.exists(LF) else {}
