@@ -8,3 +8,9 @@ A platform game for the Commodore 64 (PAL), written in 6502 assembly. Amigo, a b
 - Build: `./build.sh` (Python 3 with Pillow and numpy, ACME). The title and loading pictures are made from photos that are not in this repository.
 
 Game and music by Manvarg.
+
+## License
+
+© 2026–2027 Ulf Holmström (Manvarg). All rights reserved, see [LICENSE](LICENSE).
+
+You may download, play, stream and review the game for free, and share the unmodified `.d64` file free of charge. You may not sell it, or reuse, modify or redistribute the source code, graphics, music or the Amigo character without written permission.
